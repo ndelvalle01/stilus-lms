@@ -24,3 +24,19 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.lesson p { margin: 0.9rem 0; line-height: 1.7; }
+.lesson h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2rem; }
+.lesson h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.5rem; }
+.lesson ul { list-style: disc; padding-left: 1.5rem; }
+.lesson ol { list-style: decimal; padding-left: 1.5rem; }
+.lesson a { text-decoration: underline; }
+.lesson figure { margin: 1.5rem 0; }
+.lesson img { max-width: 100%; height: auto; }
+.lesson figcaption, .lesson .title { font-size: 0.875rem; }
+.lesson .title { font-weight: 600; }
+.lesson aside.note, .lesson .example { border-left: 4px solid currentColor; padding: 0.5rem 1rem; margin: 1.5rem 0; }
+.lesson table { border-collapse: collapse; margin: 0.5rem 0; }
+.lesson th, .lesson td { border: 1px solid; padding: 0.3rem 0.6rem; text-align: left; }
+.lesson dt { font-weight: 600; margin-top: 0.75rem; }
+.lesson .exercise { margin: 1rem 0; }

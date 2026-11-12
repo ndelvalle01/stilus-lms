@@ -24,7 +24,7 @@ async function Outline() {
               </summary>
               <ul className="ml-6 mt-2 list-disc text-sm">
                 {m.lessons.map((l) => (
-                  <li key={l.id}>{l.title}</li>
+                  <li key={l.id}><a className="underline" href={`/lessons/${l.id}`}>{l.title}</a></li>
                 ))}
               </ul>
             </details>
