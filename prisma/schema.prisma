@@ -11,3 +11,126 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum AssessmentKind {
+  EXERCISE
+  EXAM
+}
+
+model Course {
+  id             Int          @id @default(autoincrement())
+  slug           String       @unique
+  title          String
+  sourceBook     String
+  license        String
+  attributionUrl String
+  modules        Module[]
+  enrollments    Enrollment[]
+}
+
+model Module {
+  id          Int          @id @default(autoincrement())
+  courseId    Int
+  position    Int
+  title       String
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+  assessments Assessment[]
+
+  @@unique([courseId, position])
+}
+
+model Lesson {
+  id          Int          @id @default(autoincrement())
+  moduleId    Int
+  position    Int
+  title       String
+  sourceUrl   String
+  content     String
+  module      Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  assessments Assessment[]
+
+  @@unique([moduleId, position])
+}
+
+model Assessment {
+  id               Int            @id @default(autoincrement())
+  kind             AssessmentKind
+  title            String
+  moduleId         Int
+  lessonId         Int?
+  timeLimitMinutes Int?
+  module           Module         @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  lesson           Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  questions        Question[]
+  attempts         Attempt[]
+}
+
+model Question {
+  id           Int        @id @default(autoincrement())
+  assessmentId Int
+  position     Int
+  prompt       String
+  explanation  String?
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  choices      Choice[]
+  responses    Response[]
+
+  @@unique([assessmentId, position])
+}
+
+model Choice {
+  id         Int        @id @default(autoincrement())
+  questionId Int
+  position   Int
+  text       String
+  isCorrect  Boolean    @default(false)
+  question   Question   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  responses  Response[]
+
+  @@unique([questionId, position])
+}
+
+model Learner {
+  id          Int          @id @default(autoincrement())
+  email       String       @unique
+  name        String
+  createdAt   DateTime     @default(now())
+  enrollments Enrollment[]
+  attempts    Attempt[]
+}
+
+model Enrollment {
+  id         Int      @id @default(autoincrement())
+  learnerId  Int
+  courseId   Int
+  enrolledAt DateTime @default(now())
+  learner    Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerId, courseId])
+}
+
+model Attempt {
+  id           Int        @id @default(autoincrement())
+  learnerId    Int
+  assessmentId Int
+  startedAt    DateTime   @default(now())
+  submittedAt  DateTime?
+  score        Float?
+  learner      Learner    @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  responses    Response[]
+}
+
+model Response {
+  id         Int      @id @default(autoincrement())
+  attemptId  Int
+  questionId Int
+  choiceId   Int
+  attempt    Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id])
+  choice     Choice   @relation(fields: [choiceId], references: [id])
+
+  @@unique([attemptId, questionId])
+}
