@@ -6,7 +6,10 @@ async function Outline() {
     include: {
       modules: {
         orderBy: { position: "asc" },
-        include: { lessons: { orderBy: { position: "asc" } } },
+        include: {
+          lessons: { orderBy: { position: "asc" } },
+          assessments: { where: { kind: "EXAM" } },
+        },
       },
     },
   });
@@ -24,7 +27,14 @@ async function Outline() {
               </summary>
               <ul className="ml-6 mt-2 list-disc text-sm">
                 {m.lessons.map((l) => (
-                  <li key={l.id}><a className="underline" href={`/lessons/${l.id}`}>{l.title}</a></li>
+                  <li key={l.id}>
+                    <a className="underline" href={`/lessons/${l.id}`}>{l.title}</a>
+                  </li>
+                ))}
+                {m.assessments.map((a) => (
+                  <li key={`exam-${a.id}`} className="font-semibold">
+                    <a className="underline" href={`/exams/${a.id}`}>{a.title}</a>
+                  </li>
                 ))}
               </ul>
             </details>

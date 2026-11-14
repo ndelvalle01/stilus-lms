@@ -1,0 +1,56 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { getOrCreateDefaultLearner } from "@/lib/learner";
+
+const GRACE_MS = 30_000; // allowance for network delay on a timed exam
+
+export async function startAttempt(formData: FormData) {
+  const assessmentId = Number(formData.get("assessmentId"));
+  const exam = await prisma.assessment.findFirst({ where: { id: assessmentId, kind: "EXAM" } });
+  if (!exam) throw new Error("Exam not found");
+
+  const learner = await getOrCreateDefaultLearner();
+  const attempt = await prisma.attempt.create({
+    data: { learnerId: learner.id, assessmentId },
+  });
+  redirect(`/exams/${assessmentId}/attempts/${attempt.id}`);
+}
+
+export async function submitAttempt(formData: FormData) {
+  const attemptId = Number(formData.get("attemptId"));
+  const attempt = await prisma.attempt.findUnique({
+    where: { id: attemptId },
+    include: { assessment: { include: { questions: { include: { choices: true } } } } },
+  });
+  if (!attempt) throw new Error("Attempt not found");
+
+  const url = `/exams/${attempt.assessmentId}/attempts/${attempt.id}`;
+  if (attempt.submittedAt) redirect(url); // already graded; never grade twice
+
+  const limit = attempt.assessment.timeLimitMinutes;
+  const late =
+    limit !== null && Date.now() > attempt.startedAt.getTime() + limit * 60_000 + GRACE_MS;
+
+  // Grade against the answer key held in the database, not anything the browser claims.
+  const responses: { attemptId: number; questionId: number; choiceId: number }[] = [];
+  let correct = 0;
+  for (const q of attempt.assessment.questions) {
+    const choiceId = Number(formData.get(`q-${q.id}`));
+    const choice = late ? undefined : q.choices.find((c) => c.id === choiceId);
+    if (!choice) continue; // unanswered, or submitted after the deadline
+    if (choice.isCorrect) correct++;
+    responses.push({ attemptId, questionId: q.id, choiceId: choice.id });
+  }
+  const score = (correct / attempt.assessment.questions.length) * 100;
+
+  await prisma.$transaction([
+    prisma.response.createMany({ data: responses }),
+    prisma.attempt.update({
+      where: { id: attemptId },
+      data: { submittedAt: new Date(), score },
+    }),
+  ]);
+  redirect(url);
+}
