@@ -1,0 +1,25 @@
+// How chapters are grouped into tabs on the landing page.
+// Presentation only: OpenStax's source has no units above the chapter level.
+export type Theme = "amber" | "emerald" | "rose" | "violet";
+
+export type Unit = {
+  key: string;
+  label: string;
+  blurb: string;
+  from: number; // first chapter number
+  to: number; // last chapter number
+  theme: Theme;
+};
+
+export const UNITS: Record<string, Unit[]> = {
+  "astronomy-2e": [
+    { key: "foundations", label: "Foundations", from: 1, to: 6, theme: "amber",
+      blurb: "How science works, the sky above, gravity, light, and telescopes." },
+    { key: "solar-system", label: "Solar System", from: 7, to: 14, theme: "emerald",
+      blurb: "Planets, moons, rings, comets, and how the solar system formed." },
+    { key: "stars", label: "Sun & Stars", from: 15, to: 24, theme: "rose",
+      blurb: "The Sun, starlight, the lives and deaths of stars, and black holes." },
+    { key: "cosmos", label: "Galaxies & Cosmos", from: 25, to: 30, theme: "violet",
+      blurb: "The Milky Way, other galaxies, the Big Bang, and life in the universe." },
+  ],
+};
