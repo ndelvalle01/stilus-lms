@@ -1,18 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { recordExerciseResult } from "@/app/progress/actions";
 
 type Choice = { id: number; text: string; isCorrect: boolean };
 type Question = { id: number; prompt: string; explanation: string | null; choices: Choice[] };
+type Props = { assessmentId: number; title: string; questions: Question[] };
 
-export default function Exercise({ title, questions }: { title: string; questions: Question[] }) {
+export default function Exercise({ assessmentId, title, questions }: Props) {
   // Maps a question's id to the id of the choice the learner picked.
   const [picked, setPicked] = useState<Record<number, number>>({});
+  const [saved, setSaved] = useState<"idle" | "saved" | "guest">("idle");
+  const reported = useRef(false);
 
   const answered = Object.keys(picked).length;
   const correct = questions.filter(
     (q) => q.choices.find((c) => c.id === picked[q.id])?.isCorrect
   ).length;
+  const finished = questions.length > 0 && answered === questions.length;
+
+  // Report the result once each time the set is completed.
+  useEffect(() => {
+    if (!finished || reported.current) return;
+    reported.current = true;
+    recordExerciseResult(assessmentId, correct)
+      .then((r) => setSaved(r.saved ? "saved" : "guest"))
+      .catch(() => setSaved("idle"));
+  }, [finished, assessmentId, correct]);
+
+  function retry() {
+    reported.current = false;
+    setSaved("idle");
+    setPicked({});
+  }
 
   return (
     <section>
@@ -29,7 +49,7 @@ export default function Exercise({ title, questions }: { title: string; question
               </p>
               <div className="mt-2 space-y-2">
                 {q.choices.map((c) => {
-                  let style = "border-gray-400";
+                  let style = "border-slate-300 dark:border-slate-700";
                   if (done && c.isCorrect) style = "border-green-600 bg-green-600/15";
                   else if (done && c.id === pick) style = "border-red-600 bg-red-600/15";
                   return (
@@ -37,7 +57,7 @@ export default function Exercise({ title, questions }: { title: string; question
                       key={c.id}
                       disabled={done}
                       onClick={() => setPicked({ ...picked, [q.id]: c.id })}
-                      className={`block w-full rounded border px-3 py-2 text-left ${style} ${done ? "" : "hover:bg-gray-500/10"}`}
+                      className={`block w-full rounded-lg border px-3 py-2 text-left ${style} ${done ? "" : "hover:bg-slate-500/10"}`}
                     >
                       {c.text}
                     </button>
@@ -53,12 +73,17 @@ export default function Exercise({ title, questions }: { title: string; question
           );
         })}
       </ol>
-      {answered === questions.length && (
+
+      {finished && (
         <div className="mt-6">
           <p className="font-semibold">
             Score: {correct} of {questions.length}
           </p>
-          <button className="mt-2 rounded border px-3 py-1 text-sm" onClick={() => setPicked({})}>
+          <p className="mt-1 text-sm" role="status">
+            {saved === "saved" && "Saved to your dashboard."}
+            {saved === "guest" && "Sign in to save your results."}
+          </p>
+          <button className="mt-2 rounded-full border border-slate-300 px-4 py-1 text-sm dark:border-slate-700" onClick={retry}>
             Try again
           </button>
         </div>

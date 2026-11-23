@@ -14,6 +14,7 @@ async function AccountBar() {
   }
   return (
     <form action={logout} className="flex items-center gap-4">
+      <a className="hover:underline" href="/dashboard">Dashboard</a>
       <span>Signed in as {learner.name}</span>
       <button className="underline">Sign out</button>
     </form>

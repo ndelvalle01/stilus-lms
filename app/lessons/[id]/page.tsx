@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { unitFor } from "@/lib/units";
+import { getCurrentLearner } from "@/lib/auth";
 import { splitPages } from "@/lib/paging";
-import { THEMES } from "@/app/themes";
+import Banner, { chapterFrame } from "@/app/Banner";
 import Exercise from "./Exercise";
 import LessonSummary from "./LessonSummary";
 
@@ -14,7 +14,6 @@ type Props = {
 
 const CARD =
   "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
-const TAB = "rounded-t-lg bg-white/15 px-4 py-2 hover:bg-white/30";
 const BTN = "rounded-full border border-slate-300 px-3 py-1 dark:border-slate-700";
 
 function Pager(props: { lessonId: number; page: number; total: number; current: string; label: string }) {
@@ -89,6 +88,23 @@ async function LessonView({ params, searchParams }: Props) {
   const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pages.length) : 1;
   const isLastPage = page === pages.length;
 
+  // Reaching the last page completes the lesson for a signed-in learner.
+  const learner = await getCurrentLearner();
+  if (learner && isLastPage) {
+    await prisma.lessonProgress.upsert({
+      where: { learnerId_lessonId: { learnerId: learner.id, lessonId: lesson.id } },
+      update: {},
+      create: { learnerId: learner.id, lessonId: lesson.id },
+    });
+  }
+  const completed = learner
+    ? await prisma.lessonProgress.findMany({
+        where: { learnerId: learner.id, lessonId: { in: chapter.lessons.map((l) => l.id) } },
+        select: { lessonId: true },
+      })
+    : [];
+  const done = new Set(completed.map((p) => p.lessonId));
+
   // Every lesson in reading order, so Previous/Next can cross chapter boundaries.
   const all = await prisma.lesson.findMany({
     where: { module: { courseId: course.id } },
@@ -99,48 +115,23 @@ async function LessonView({ params, searchParams }: Props) {
   const prev = all[index - 1];
   const next = all[index + 1];
 
-  const unit = unitFor(course.slug, chapter.position);
-  const theme = THEMES[unit?.theme ?? "violet"];
+  const { theme, crumbs } = chapterFrame(course, chapter);
+  const tabs = [
+    { label: "⌂ Course home", href: "/" },
+    ...(prev ? [{ label: "← Previous lesson", href: `/lessons/${prev.id}`, title: prev.title }] : []),
+    ...(next ? [{ label: "Next lesson →", href: `/lessons/${next.id}`, title: next.title }] : []),
+  ];
+  const position = `Lesson ${lesson.position} of ${chapter.lessons.length}`;
 
   return (
     <>
-      <header
-        className="text-white"
-        style={{ backgroundImage: "linear-gradient(135deg, #312e81, #7e22ce 55%, #c026d3)" }}
-      >
-        <div className="mx-auto max-w-6xl px-6 pt-8">
-          <nav aria-label="Breadcrumb" className="text-sm opacity-90">
-            <a className="underline-offset-2 hover:underline" href="/">{course.title}</a>
-            <span aria-hidden="true"> › </span>
-            {unit && (
-              <>
-                {unit.label}
-                <span aria-hidden="true"> › </span>
-              </>
-            )}
-            Chapter {chapter.position}: {chapter.title}
-          </nav>
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{lesson.title}</h1>
-          <p className="mt-2 text-sm opacity-90">
-            Lesson {lesson.position} of {chapter.lessons.length}
-            {pages.length > 1 && ` · Page ${page} of ${pages.length}`}
-          </p>
-        </div>
-
-        <nav
-          aria-label="Lesson navigation"
-          className="mx-auto mt-6 flex max-w-6xl flex-wrap gap-1 px-6 text-sm font-semibold"
-        >
-          <a className={TAB} href="/">⌂ Course home</a>
-          {prev && (
-            <a className={TAB} href={`/lessons/${prev.id}`} title={prev.title}>← Previous lesson</a>
-          )}
-          {next && (
-            <a className={TAB} href={`/lessons/${next.id}`} title={next.title}>Next lesson →</a>
-          )}
-        </nav>
-        <div className={`h-1.5 ${theme.bar}`} />
-      </header>
+      <Banner
+        crumbs={crumbs}
+        title={lesson.title}
+        subtitle={pages.length > 1 ? `${position} · Page ${page} of ${pages.length}` : position}
+        tabs={tabs}
+        bar={theme.bar}
+      />
 
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
         <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
@@ -150,19 +141,26 @@ async function LessonView({ params, searchParams }: Props) {
             </span>
             <p className="mt-2 font-semibold leading-snug">{chapter.title}</p>
             <ol className="mt-3 space-y-1 text-sm">
-              {chapter.lessons.map((l) => (
-                <li key={l.id}>
-                  {l.id === lesson.id ? (
-                    <span aria-current="page" className={`block rounded-md px-2 py-1 font-semibold ${theme.badge}`}>
-                      {l.title}
-                    </span>
-                  ) : (
-                    <a className="block rounded-md px-2 py-1 hover:bg-slate-500/10" href={`/lessons/${l.id}`}>
-                      {l.title}
-                    </a>
-                  )}
-                </li>
-              ))}
+              {chapter.lessons.map((l) => {
+                const mark = done.has(l.id) && (
+                  <span className="mr-1 text-green-600" title="Completed" aria-label="Completed">✓</span>
+                );
+                return (
+                  <li key={l.id}>
+                    {l.id === lesson.id ? (
+                      <span aria-current="page" className={`block rounded-md px-2 py-1 font-semibold ${theme.badge}`}>
+                        {mark}
+                        {l.title}
+                      </span>
+                    ) : (
+                      <a className="block rounded-md px-2 py-1 hover:bg-slate-500/10" href={`/lessons/${l.id}`}>
+                        {mark}
+                        {l.title}
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
             {chapter.assessments.map((e) => (
               <a
@@ -192,6 +190,7 @@ async function LessonView({ params, searchParams }: Props) {
             lesson.assessments.map((a) => (
               <div key={a.id} className={`${CARD} mt-8 p-6 sm:p-10`}>
                 <Exercise
+                  assessmentId={a.id}
                   title={a.title}
                   questions={a.questions.map((q) => ({
                     id: q.id,
