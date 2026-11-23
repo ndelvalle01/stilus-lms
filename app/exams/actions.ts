@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getOrCreateDefaultLearner } from "@/lib/learner";
+import { requireLearner } from "@/lib/auth";
 
 const GRACE_MS = 30_000; // allowance for network delay on a timed exam
 
@@ -11,7 +11,7 @@ export async function startAttempt(formData: FormData) {
   const exam = await prisma.assessment.findFirst({ where: { id: assessmentId, kind: "EXAM" } });
   if (!exam) throw new Error("Exam not found");
 
-  const learner = await getOrCreateDefaultLearner();
+  const learner = await requireLearner();
   const attempt = await prisma.attempt.create({
     data: { learnerId: learner.id, assessmentId },
   });
@@ -25,6 +25,7 @@ export async function submitAttempt(formData: FormData) {
     include: { assessment: { include: { questions: { include: { choices: true } } } } },
   });
   if (!attempt) throw new Error("Attempt not found");
+  if (attempt.learnerId !== (await requireLearner()).id) throw new Error("Not your attempt");
 
   const url = `/exams/${attempt.assessmentId}/attempts/${attempt.id}`;
   if (attempt.submittedAt) redirect(url); // already graded; never grade twice

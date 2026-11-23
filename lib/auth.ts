@@ -1,0 +1,75 @@
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "./db";
+
+const scryptAsync = promisify(scrypt) as (
+  password: string,
+  salt: string,
+  keylen: number
+) => Promise<Buffer>;
+
+const COOKIE = "lms_session";
+const THIRTY_DAYS = 60 * 60 * 24 * 30; // in seconds
+
+// Stored as "salt:hash". The salt makes identical passwords hash differently.
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const hash = await scryptAsync(password, salt, 64);
+  return `${salt}:${hash.toString("hex")}`;
+}
+
+export async function verifyPassword(password: string, stored: string) {
+  const [salt, hex] = stored.split(":");
+  if (!salt || !hex) return false;
+  const expected = Buffer.from(hex, "hex");
+  const actual = await scryptAsync(password, salt, expected.length);
+  return timingSafeEqual(actual, expected);
+}
+
+// The database keeps only a fingerprint of each session token.
+const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export async function createSession(learnerId: number) {
+  const token = randomBytes(32).toString("hex");
+  await prisma.session.create({
+    data: {
+      id: fingerprint(token),
+      learnerId,
+      expiresAt: new Date(Date.now() + THIRTY_DAYS * 1000),
+    },
+  });
+  (await cookies()).set(COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: THIRTY_DAYS,
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+export async function destroySession() {
+  const store = await cookies();
+  const token = store.get(COOKIE)?.value;
+  if (token) await prisma.session.deleteMany({ where: { id: fingerprint(token) } });
+  store.delete(COOKIE);
+}
+
+export async function getCurrentLearner() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const session = await prisma.session.findUnique({
+    where: { id: fingerprint(token) },
+    include: { learner: true },
+  });
+  if (!session || session.expiresAt < new Date()) return null;
+  return session.learner;
+}
+
+// For actions that need an account: sends signed-out visitors to the sign-in page.
+export async function requireLearner() {
+  const learner = await getCurrentLearner();
+  if (!learner) redirect("/login");
+  return learner;
+}

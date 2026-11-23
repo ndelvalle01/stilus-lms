@@ -47,6 +47,7 @@ model Lesson {
   title       String
   sourceUrl   String
   content     String
+  summary     Json?
   module      Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   assessments Assessment[]
 
@@ -96,6 +97,8 @@ model Learner {
   email       String       @unique
   name        String
   createdAt   DateTime     @default(now())
+  sessions     Session[]
+  passwordHash String?
   enrollments Enrollment[]
   attempts    Attempt[]
 }
@@ -133,4 +136,12 @@ model Response {
   choice     Choice   @relation(fields: [choiceId], references: [id])
 
   @@unique([attemptId, questionId])
+}
+
+model Session {
+  id        String   @id
+  learnerId Int
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  learner   Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
 }

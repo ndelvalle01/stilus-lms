@@ -5,6 +5,7 @@ import { unitFor } from "@/lib/units";
 import { splitPages } from "@/lib/paging";
 import { THEMES } from "@/app/themes";
 import Exercise from "./Exercise";
+import LessonSummary from "./LessonSummary";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -142,8 +143,8 @@ async function LessonView({ params, searchParams }: Props) {
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
-        <aside className="order-last lg:order-first">
-          <nav aria-label="Lessons in this chapter" className={`${CARD} p-4 lg:sticky lg:top-6`}>
+        <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+          <nav aria-label="Lessons in this chapter" className={`${CARD} p-4`}>
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>
               Chapter {chapter.position}
             </span>
@@ -174,6 +175,7 @@ async function LessonView({ params, searchParams }: Props) {
               </a>
             ))}
           </nav>
+          <LessonSummary summary={lesson.summary} pages={pages.length} badge={theme.badge} />
         </aside>
 
         <main className="min-w-0">

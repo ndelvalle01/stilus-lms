@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { findDefaultLearner } from "@/lib/learner";
+import { getCurrentLearner } from "@/lib/auth";
 import { weightedScore } from "@/lib/scoring";
 import { startAttempt } from "@/app/exams/actions";
 import Banner, { chapterFrame } from "@/app/Banner";
@@ -30,7 +30,7 @@ async function ExamOverview({ params }: Props) {
   });
   if (!exam) notFound();
 
-  const learner = await findDefaultLearner();
+  const learner = await getCurrentLearner();
   const attempts = learner
     ? await prisma.attempt.findMany({
         where: { assessmentId: exam.id, learnerId: learner.id, submittedAt: { not: null } },
