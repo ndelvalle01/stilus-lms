@@ -2,8 +2,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { prisma } from "../lib/db";
+import { PAGE_BREAK } from "../lib/paging";
 
 const BOOK_DIR = "/data/openstax-lms/content/osbooks-astronomy";
+
+// About one single-spaced printed page. Pages break between blocks, never inside one.
+const WORDS_PER_PAGE = 500;
+const MIN_LAST_PAGE = 150; // a shorter final page is folded into the one before it
 
 // preserveOrder keeps text and tags in reading order, which mixed
 // content like "some <emphasis>italic</emphasis> words" requires.
@@ -32,6 +37,8 @@ function attr(name: string, value: unknown): string {
   return value ? ` ${name}="${esc(String(value))}"` : "";
 }
 
+const tagOf = (node: Node) => Object.keys(node).find((k) => k !== ":@")!;
+
 function render(nodes: Node[], ctx: Ctx): string {
   return nodes.map((n) => renderNode(n, ctx)).join("");
 }
@@ -39,7 +46,7 @@ function render(nodes: Node[], ctx: Ctx): string {
 function renderNode(node: Node, ctx: Ctx): string {
   if ("#text" in node) return esc(String(node["#text"]));
 
-  const tag = Object.keys(node).find((k) => k !== ":@")!;
+  const tag = tagOf(node);
   const a: Record<string, string> = node[":@"] ?? {};
   const kids = (change: Partial<Ctx> = {}) =>
     render(node[tag], { ...ctx, parent: tag, ...change });
@@ -138,14 +145,113 @@ function renderNode(node: Node, ctx: Ctx): string {
   }
 }
 
+// Turns a lesson into a flat list of blocks (headings, paragraphs, figures, tables...).
+// Sections are opened up so a page break can fall between any two blocks inside them.
+function blocks(nodes: Node[], ctx: Ctx): string[] {
+  const out: string[] = [];
+  for (const node of nodes) {
+    if ("#text" in node) {
+      const t = String(node["#text"]);
+      if (t.trim()) out.push(`<p>${esc(t)}</p>`);
+      continue;
+    }
+    const tag = tagOf(node);
+    if (tag !== "section") {
+      const html = renderNode(node, ctx);
+      if (html.trim()) out.push(html);
+      continue;
+    }
+    const a: Record<string, string> = node[":@"] ?? {};
+    const level = Math.min(ctx.level + 1, 6);
+    const inner = { ...ctx, parent: "section", level };
+    const children: Node[] = node[tag];
+    const title = children.find((k) => "title" in k);
+    if (title) {
+      const text = render(title.title, { ...inner, parent: "title" });
+      out.push(`<h${level}${attr("id", a.id)}${attr("class", a.class)}>${text}</h${level}>`);
+    } else if (a.id) {
+      out.push(`<div${attr("id", a.id)}></div>`);
+    }
+    out.push(...blocks(children.filter((k) => k !== title), inner));
+  }
+  return out;
+}
+
+const wordCount = (html: string) =>
+  html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+const isHeading = (block: string) => /^<h[1-6][\s>]/.test(block);
+const total = (list: string[]) => list.reduce((n, b) => n + wordCount(b), 0);
+
+function paginate(list: string[]): string[] {
+  const pages: string[][] = [];
+  let page: string[] = [];
+  let count = 0;
+  for (const block of list) {
+    // Break when the page is full, or a little early if a new section is starting.
+    const full =
+      count >= WORDS_PER_PAGE || (isHeading(block) && count >= WORDS_PER_PAGE * 0.6);
+    if (page.length > 0 && full) {
+      const carry: string[] = []; // a heading stays with the text that follows it
+      while (page.length > 0 && isHeading(page[page.length - 1])) carry.unshift(page.pop()!);
+      if (page.length > 0) pages.push(page);
+      page = carry;
+      count = total(carry);
+    }
+    page.push(block);
+    count += wordCount(block);
+  }
+  if (page.length > 0) pages.push(page);
+
+  if (pages.length > 1 && total(pages[pages.length - 1]) < MIN_LAST_PAGE) {
+    const last = pages.pop()!;
+    pages[pages.length - 1].push(...last);
+  }
+  return pages.map((p) => p.join("\n"));
+}
+
+// A link to something that landed on another page of the same lesson
+// is pointed at that page: href="#fig-2" becomes href="?page=3#fig-2".
+function linkAcrossPages(pages: string[]): string[] {
+  const where = new Map<string, number>();
+  pages.forEach((html, i) => {
+    for (const m of html.matchAll(/\sid="([^"]+)"/g)) where.set(m[1], i + 1);
+  });
+  return pages.map((html, i) =>
+    html.replace(/href="#([^"]+)"/g, (whole, id) => {
+      const p = where.get(id);
+      return p && p !== i + 1 ? `href="?page=${p}#${id}"` : whole;
+    })
+  );
+}
+
 async function main() {
   const lessons = await prisma.lesson.findMany();
+  const base: Ctx = { parent: "content", level: 1, inHead: false, alt: "" };
+  let pageTotal = 0;
+  let multi = 0;
+  let longest = { title: "", pages: 0 };
+
   for (const lesson of lessons) {
     const xml = readFileSync(path.join(BOOK_DIR, lesson.sourceUrl), "utf8");
-    const html = render(parser.parse(xml), { parent: "", level: 1, inHead: false, alt: "" });
-    await prisma.lesson.update({ where: { id: lesson.id }, data: { content: html.trim() } });
+    const parsed: Node[] = parser.parse(xml);
+    const doc: Node[] = parsed.find((n) => "document" in n)?.document ?? [];
+    const content: Node[] = doc.find((n) => "content" in n)?.content ?? [];
+    const glossaries = doc.filter((n) => "glossary" in n);
+
+    const list = [...blocks(content, base), ...glossaries.map((g) => renderNode(g, base))];
+    const pages = linkAcrossPages(paginate(list));
+
+    await prisma.lesson.update({
+      where: { id: lesson.id },
+      data: { content: pages.join(`\n${PAGE_BREAK}\n`) },
+    });
+    pageTotal += pages.length;
+    if (pages.length > 1) multi++;
+    if (pages.length > longest.pages) longest = { title: lesson.title, pages: pages.length };
   }
-  console.log(`Converted ${lessons.length} lessons`);
+
+  console.log(`Converted ${lessons.length} lessons into ${pageTotal} pages`);
+  console.log(`${multi} lessons span more than one page; longest: "${longest.title}" (${longest.pages} pages)`);
   if (unknown.size === 0) console.log("No unknown tags");
   else console.log("Unknown tags:", Object.fromEntries(unknown));
 }
