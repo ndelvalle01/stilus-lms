@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { submitAttempt } from "@/app/exams/actions";
 
 type Question = { id: number; prompt: string; choices: { id: number; text: string }[] };
-type Props = { attemptId: number; deadline: number | null; questions: Question[] };
+type Props = { attemptId: number; deadline: number | null; questions: Question[]; buttonClass: string };
 
-export default function ExamForm({ attemptId, deadline, questions }: Props) {
+export default function ExamForm({ attemptId, deadline, questions, buttonClass }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const autoSubmitted = useRef(false);
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -27,11 +27,14 @@ export default function ExamForm({ attemptId, deadline, questions }: Props) {
   }, [deadline]);
 
   return (
-    <form ref={formRef} action={submitAttempt} className="mt-6">
+    <form ref={formRef} action={submitAttempt}>
       <input type="hidden" name="attemptId" value={attemptId} />
 
       {deadline !== null && (
-        <p className="sticky top-0 border-b bg-white py-2 font-semibold text-black" role="timer">
+        <p
+          role="timer"
+          className="sticky top-0 z-10 -mx-2 mb-6 rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-black shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        >
           Time remaining:{" "}
           {remaining === null
             ? "…"
@@ -39,16 +42,19 @@ export default function ExamForm({ attemptId, deadline, questions }: Props) {
         </p>
       )}
 
-      <ol className="mt-4 space-y-8">
+      <ol className="space-y-8">
         {questions.map((q, i) => (
           <li key={q.id}>
             <fieldset>
               <legend className="font-semibold">
                 {i + 1}. {q.prompt}
               </legend>
-              <div className="mt-2 space-y-2">
+              <div className="mt-3 space-y-2">
                 {q.choices.map((c) => (
-                  <label key={c.id} className="flex gap-2 rounded border border-gray-400 px-3 py-2">
+                  <label
+                    key={c.id}
+                    className="flex cursor-pointer gap-3 rounded-lg border border-slate-300 px-3 py-2 hover:bg-slate-500/10 has-[:checked]:bg-slate-500/15 has-[:checked]:font-semibold dark:border-slate-700"
+                  >
                     <input type="radio" name={`q-${q.id}`} value={c.id} />
                     <span>{c.text}</span>
                   </label>
@@ -59,8 +65,8 @@ export default function ExamForm({ attemptId, deadline, questions }: Props) {
         ))}
       </ol>
 
-      <p className="mt-6 text-sm">Unanswered questions count as incorrect.</p>
-      <button className="mt-2 rounded border px-4 py-2 font-semibold">Submit exam</button>
+      <p className="mt-8 text-sm">Unanswered questions count as incorrect.</p>
+      <button className={`mt-3 rounded-full px-5 py-2 font-semibold ${buttonClass}`}>Submit exam</button>
     </form>
   );
 }
