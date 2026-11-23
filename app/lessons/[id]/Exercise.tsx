@@ -15,7 +15,7 @@ export default function Exercise({ title, questions }: { title: string; question
   ).length;
 
   return (
-    <section className="mt-12 border-t pt-6">
+    <section>
       <h2 className="text-2xl font-bold">{title}</h2>
       <ol className="mt-4 space-y-6">
         {questions.map((q, i) => {

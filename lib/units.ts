@@ -23,3 +23,8 @@ export const UNITS: Record<string, Unit[]> = {
       blurb: "The Milky Way, other galaxies, the Big Bang, and life in the universe." },
   ],
 };
+
+// Finds the tab a chapter belongs to, e.g. chapter 9 of astronomy-2e -> Solar System.
+export function unitFor(slug: string, chapter: number): Unit | undefined {
+  return UNITS[slug]?.find((u) => chapter >= u.from && chapter <= u.to);
+}
