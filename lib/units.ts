@@ -22,6 +22,14 @@ export const UNITS: Record<string, Unit[]> = {
     { key: "cosmos", label: "Galaxies & Cosmos", from: 25, to: 30, theme: "violet",
       blurb: "The Milky Way, other galaxies, the Big Bang, and life in the universe." },
   ],
+  "calculus-volume-1": [
+    { key: "foundations", label: "Functions & Limits", from: 1, to: 2, theme: "amber",
+      blurb: "The functions calculus is built on, and the idea of a limit." },
+    { key: "differential", label: "Derivatives", from: 3, to: 4, theme: "emerald",
+      blurb: "Rates of change, the rules of differentiation, and what they are used for." },
+    { key: "integral", label: "Integration", from: 5, to: 6, theme: "violet",
+      blurb: "Area under a curve, the Fundamental Theorem, and applications." },
+  ],
 };
 
 // Finds the tab a chapter belongs to, e.g. chapter 9 of astronomy-2e -> Solar System.

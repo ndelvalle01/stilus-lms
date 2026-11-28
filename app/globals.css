@@ -40,3 +40,30 @@ body {
 .lesson th, .lesson td { border: 1px solid; padding: 0.3rem 0.6rem; text-align: left; }
 .lesson dt { font-weight: 600; margin-top: 0.75rem; }
 .lesson .exercise { margin: 1rem 0; }
+
+/* --- lms-multi-course: maths, solutions and lettered lists --- */
+math {
+  font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math;
+}
+math[display="block"] {
+  margin: 0.75rem 0;
+}
+.equation {
+  overflow-x: auto;
+}
+details.solution,
+details.commentary {
+  margin: 0.5rem 0 1rem;
+  border-left: 3px solid #c4b5fd;
+  padding: 0.25rem 0.75rem;
+}
+details.solution > summary,
+details.commentary > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #6d28d9;
+}
+ol[type="a"] { list-style-type: lower-alpha; }
+ol[type="A"] { list-style-type: upper-alpha; }
+ol[type="i"] { list-style-type: lower-roman; }
+ol[type="I"] { list-style-type: upper-roman; }

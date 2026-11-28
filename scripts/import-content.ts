@@ -3,8 +3,10 @@ import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { prisma } from "../lib/db";
 import { PAGE_BREAK } from "../lib/paging";
+import { bookDir, bookFromArgs } from "../lib/books";
 
-const BOOK_DIR = "/data/openstax-lms/content/osbooks-astronomy";
+const BOOK = bookFromArgs();
+const BOOK_DIR = bookDir(BOOK);
 
 // About one single-spaced printed page. Pages break between blocks, never inside one.
 const WORDS_PER_PAGE = 500;
@@ -21,9 +23,46 @@ const parser = new XMLParser({
 });
 
 type Node = Record<string, any>;
-type Ctx = { parent: string; level: number; inHead: boolean; alt: string };
+type Ctx = {
+  parent: string;
+  level: number;
+  inHead: boolean;
+  alt: string;
+  cols: string[]; // column names of the table being rendered
+  aligns: string[]; // column alignments of the math table being rendered
+  align: string; // alignment of the math table cell being rendered
+  worked: boolean; // inside a worked example, where solutions start open
+  flat: boolean; // inside a formula row with nothing tall in it, so brackets stay text-sized
+};
 
 const unknown = new Map<string, number>();
+
+// What each id in the lesson being converted points at ("the figure", "the table"...),
+// used as the text of a link the source leaves empty.
+let targets = new Map<string, string>();
+
+const TARGET_NAMES: Record<string, string> = {
+  figure: "the figure",
+  table: "the table",
+  example: "the example",
+  equation: "the equation",
+  exercise: "the exercise",
+  section: "the section",
+  note: "the note",
+};
+
+function collectTargets(nodes: Node[], found = new Map<string, string>()): Map<string, string> {
+  for (const node of nodes) {
+    if ("#text" in node) continue;
+    const tag = tagOf(node);
+    const a: Record<string, string> = node[":@"] ?? {};
+    if (a.id && TARGET_NAMES[tag]) {
+      found.set(a.id, tag === "note" && a.class === "theorem" ? "the theorem" : TARGET_NAMES[tag]);
+    }
+    if (!tag.startsWith("m:")) collectTargets(node[tag], found);
+  }
+  return found;
+}
 
 function esc(s: string): string {
   return s
@@ -43,6 +82,82 @@ function render(nodes: Node[], ctx: Ctx): string {
   return nodes.map((n) => renderNode(n, ctx)).join("");
 }
 
+const ALIGNS = ["left", "center", "right"];
+const LIST_TYPES: Record<string, string> = {
+  "lower-alpha": "a",
+  "upper-alpha": "A",
+  "lower-roman": "i",
+  "upper-roman": "I",
+};
+
+// MathML: drop the "m:" prefix and pass the rest through, with four fixes
+// for browsers, which implement MathML Core rather than full MathML:
+//   - <mfenced> is not in Core, so it is rewritten as brackets in an <mrow>
+//   - column alignment in math tables is also written as CSS
+//   - math inside an <equation> is displayed on its own line
+//   - brackets only stretch around tall content such as fractions; stretchy
+//     brackets around ordinary symbols are drawn spaced out, as f ( x )
+const TALL = ["m:mfrac", "m:munder", "m:mover", "m:munderover", "m:mtable"];
+const BRACKETS = "()[]{}|";
+
+function hasTall(nodes: Node[]): boolean {
+  return nodes.some((n) => !("#text" in n) && (TALL.includes(tagOf(n)) || hasTall(n[tagOf(n)])));
+}
+
+function renderMath(node: Node, tag: string, a: Record<string, string>, ctx: Ctx): string {
+  const name = tag.slice(2);
+  const children: Node[] = node[tag];
+  const flat = !hasTall(children);
+  const inner = (change: Partial<Ctx> = {}) =>
+    render(children, { ...ctx, parent: tag, flat, ...change });
+  const elements = children.filter((k) => !("#text" in k));
+
+  if (name === "mfenced") {
+    const open = a.open ?? "(";
+    const close = a.close ?? ")";
+    const sep = a.separators === undefined ? "," : a.separators.trim().charAt(0);
+    const fixed = flat ? ' stretchy="false"' : "";
+    const mo = (s: string, extra = "") => (s ? `<mo${extra}>${esc(s)}</mo>` : "");
+    const parts = elements.map((k) => renderNode(k, { ...ctx, parent: tag, flat }));
+    return `<mrow>${mo(open, fixed)}${parts.join(mo(sep))}${mo(close, fixed)}</mrow>`;
+  }
+
+  let attrs = Object.entries(a)
+    .filter(([k]) => !k.startsWith("xmlns"))
+    .map(([k, v]) => attr(k, v))
+    .join("");
+  let body: string;
+
+  if (name === "math") {
+    if (ctx.parent === "equation" && !a.display) attrs += ' display="block"';
+    body = inner();
+  } else if (name === "mo") {
+    body = inner();
+    const symbol = body.trim();
+    if (!a.stretchy && ctx.flat && symbol.length === 1 && BRACKETS.includes(symbol)) {
+      attrs += ' stretchy="false"';
+    }
+  } else if (name === "mtable") {
+    const aligns = (a.columnalign ?? "").split(/\s+/).filter((x) => ALIGNS.includes(x));
+    body = inner({ aligns, align: "" });
+  } else if (name === "mtr") {
+    // Each cell is told which column it is in, so it can pick up the table's alignment.
+    body = elements
+      .map((cell, i) => {
+        const align = ctx.aligns[Math.min(i, ctx.aligns.length - 1)] ?? "";
+        return renderNode(cell, { ...ctx, parent: tag, flat, align });
+      })
+      .join("");
+  } else if (name === "mtd") {
+    const align = ALIGNS.includes(a.columnalign) ? a.columnalign : ctx.align;
+    if (align) attrs += ` style="text-align:${align}"`;
+    body = inner({ aligns: [], align: "" });
+  } else {
+    body = inner();
+  }
+  return `<${name}${attrs}>${body}</${name}>`;
+}
+
 function renderNode(node: Node, ctx: Ctx): string {
   if ("#text" in node) return esc(String(node["#text"]));
 
@@ -52,21 +167,18 @@ function renderNode(node: Node, ctx: Ctx): string {
     render(node[tag], { ...ctx, parent: tag, ...change });
   const id = attr("id", a.id);
 
-  // MathML: drop the "m:" prefix and pass everything else through.
-  if (tag.startsWith("m:")) {
-    const name = tag.slice(2);
-    const attrs = Object.entries(a)
-      .filter(([k]) => !k.startsWith("xmlns"))
-      .map(([k, v]) => attr(k, v))
-      .join("");
-    return `<${name}${attrs}>${kids()}</${name}>`;
-  }
+  if (tag.startsWith("m:")) return renderMath(node, tag, a, ctx);
 
   switch (tag) {
     case "document":
     case "content":
-    case "tgroup":
-      return tag === "tgroup" ? `<table>${kids()}</table>` : kids();
+      return kids();
+    case "tgroup": {
+      const cols = (node[tag] as Node[])
+        .filter((k) => "colspec" in k)
+        .map((k) => String(k[":@"]?.colname ?? ""));
+      return `<table>${kids({ cols })}</table>`;
+    }
     case "metadata":
     case "colspec":
       return "";
@@ -86,7 +198,7 @@ function renderNode(node: Node, ctx: Ctx): string {
     case "term":
       return ctx.parent === "definition" ? `<dt${id}>${kids()}</dt>` : `<dfn${id}>${kids()}</dfn>`;
     case "link": {
-      const body = kids() || "(reference)";
+      const body = kids() || (!a.document && targets.get(a["target-id"])) || "(reference)";
       if (a.url) return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${body}</a>`;
       if (a["target-id"] && !a.document) return `<a href="#${esc(a["target-id"])}">${body}</a>`;
       return `<span class="xref"${attr("data-module", a.document)}${attr("data-target", a["target-id"])}>${body}</span>`;
@@ -101,17 +213,26 @@ function renderNode(node: Node, ctx: Ctx): string {
       return `<figcaption>${kids()}</figcaption>`;
     case "list": {
       const el = a["list-type"] === "enumerated" ? "ol" : "ul";
-      return `<${el}${id}>${kids()}</${el}>`;
+      const type = el === "ol" ? LIST_TYPES[a["number-style"]] : undefined;
+      return `<${el}${id}${attr("type", type)}${attr("start", a["start-value"])}>${kids()}</${el}>`;
     }
     case "item":
       return `<li>${kids()}</li>`;
     case "note":
       return `<aside${id} class="note"${attr("data-kind", a.class)}>${kids()}</aside>`;
     case "example":
+      return `<div${id} class="example">${kids({ worked: true })}</div>`;
     case "exercise":
     case "problem":
     case "equation":
       return `<div${id} class="${tag}">${kids()}</div>`;
+    case "solution":
+      // Practice problems hide their solution until asked; worked examples show it.
+      return `<details${id} class="solution"${ctx.worked ? " open" : ""}><summary>Solution</summary>${kids()}</details>`;
+    case "commentary": {
+      const summary = a.type === "hint" ? "Hint" : "Commentary";
+      return `<details${id} class="commentary"><summary>${summary}</summary>${kids()}</details>`;
+    }
     case "label":
       return `<span class="label">${kids()}</span>`;
     case "quote":
@@ -131,8 +252,14 @@ function renderNode(node: Node, ctx: Ctx): string {
       return `<tbody>${kids({ inHead: false })}</tbody>`;
     case "row":
       return `<tr>${kids()}</tr>`;
-    case "entry":
-      return ctx.inHead ? `<th>${kids()}</th>` : `<td>${kids()}</td>`;
+    case "entry": {
+      const el = ctx.inHead ? "th" : "td";
+      const from = ctx.cols.indexOf(a.namest);
+      const to = ctx.cols.indexOf(a.nameend);
+      const colspan = a.namest && from >= 0 && to > from ? to - from + 1 : 0;
+      const rowspan = Number(a.morerows) > 0 ? Number(a.morerows) + 1 : 0;
+      return `<${el}${attr("colspan", colspan)}${attr("rowspan", rowspan)}>${kids()}</${el}>`;
+    }
     case "glossary":
       return `<section class="glossary"><h2>Key Terms</h2><dl>${kids()}</dl></section>`;
     case "definition":
@@ -177,8 +304,13 @@ function blocks(nodes: Node[], ctx: Ctx): string[] {
   return out;
 }
 
+// A formula counts as one word, however many symbols it is built from.
 const wordCount = (html: string) =>
-  html.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+  html
+    .replace(/<math[\s\S]*?<\/math>/g, " x ")
+    .replace(/<[^>]*>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
 const isHeading = (block: string) => /^<h[1-6][\s>]/.test(block);
 const total = (list: string[]) => list.reduce((n, b) => n + wordCount(b), 0);
 
@@ -225,8 +357,20 @@ function linkAcrossPages(pages: string[]): string[] {
 }
 
 async function main() {
-  const lessons = await prisma.lesson.findMany();
-  const base: Ctx = { parent: "content", level: 1, inHead: false, alt: "" };
+  const lessons = await prisma.lesson.findMany({
+    where: { module: { course: { slug: BOOK } } },
+  });
+  const base: Ctx = {
+    parent: "content",
+    level: 1,
+    inHead: false,
+    alt: "",
+    cols: [],
+    aligns: [],
+    align: "",
+    worked: false,
+    flat: false,
+  };
   let pageTotal = 0;
   let multi = 0;
   let longest = { title: "", pages: 0 };
@@ -237,6 +381,7 @@ async function main() {
     const doc: Node[] = parsed.find((n) => "document" in n)?.document ?? [];
     const content: Node[] = doc.find((n) => "content" in n)?.content ?? [];
     const glossaries = doc.filter((n) => "glossary" in n);
+    targets = collectTargets(content);
 
     const list = [...blocks(content, base), ...glossaries.map((g) => renderNode(g, base))];
     const pages = linkAcrossPages(paginate(list));
@@ -250,7 +395,7 @@ async function main() {
     if (pages.length > longest.pages) longest = { title: lesson.title, pages: pages.length };
   }
 
-  console.log(`Converted ${lessons.length} lessons into ${pageTotal} pages`);
+  console.log(`${BOOK}: converted ${lessons.length} lessons into ${pageTotal} pages`);
   console.log(`${multi} lessons span more than one page; longest: "${longest.title}" (${longest.pages} pages)`);
   if (unknown.size === 0) console.log("No unknown tags");
   else console.log("Unknown tags:", Object.fromEntries(unknown));

@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { prisma } from "../lib/db";
+import { CONTENT_DIR as CONTENT, bookFromArgs } from "../lib/books";
 
-const CONTENT = "/data/openstax-lms/content";
-const BOOK = "astronomy-2e";
+const BOOK = bookFromArgs();
 
 // The authoring rules. Exercise files are named after a section (m59747.md);
 // exam files are named after a chapter (chapter-01.md).
@@ -70,9 +70,9 @@ async function target(kind: string, file: string) {
   const name = path.basename(file, ".md");
   if (kind === "EXERCISE") {
     const lesson = await prisma.lesson.findFirst({
-      where: { sourceUrl: `modules/${name}/index.cnxml` },
+      where: { sourceUrl: `modules/${name}/index.cnxml`, module: { course: { slug: BOOK } } },
     });
-    if (!lesson) throw new Error(`${file}: no lesson found for ${name}`);
+    if (!lesson) throw new Error(`${file}: no lesson found for ${name} in ${BOOK}`);
     return { moduleId: lesson.moduleId, lessonId: lesson.id, label: lesson.title };
   }
   const chapter = Number(name.match(/^chapter-(\d+)$/)?.[1]);

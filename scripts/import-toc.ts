@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { prisma } from "../lib/db";
+import { bookDir, bookFromArgs, collectionFile } from "../lib/books";
 
-const BOOK_DIR = "/data/openstax-lms/content/osbooks-astronomy";
+const BOOK = bookFromArgs();
+const BOOK_DIR = bookDir(BOOK);
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -25,10 +27,11 @@ function lessonTitle(moduleId: string): string {
 }
 
 async function main() {
-  const file = path.join(BOOK_DIR, "collections", "astronomy-2e.collection.xml");
+  const file = collectionFile(BOOK);
   const book = parser.parse(readFileSync(file, "utf8"))["col:collection"];
 
   const slug = text(book.metadata["md:slug"]);
+  if (slug !== BOOK) throw new Error(`${file} is for "${slug}", expected "${BOOK}"`);
   const title = text(book.metadata["md:title"]);
   const courseData = {
     title,

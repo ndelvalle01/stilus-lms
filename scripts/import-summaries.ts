@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { prisma } from "../lib/db";
+import { bookDir, bookFromArgs } from "../lib/books";
 
-const BOOK_DIR = "/data/openstax-lms/content/osbooks-astronomy";
+const BOOK = bookFromArgs();
+const BOOK_DIR = bookDir(BOOK);
 const WORDS_PER_MINUTE = 200;
 const MAX_LEAD_WORDS = 60;
 const MAX_POINTS = 6;
@@ -57,7 +59,10 @@ function opening(s: string): string {
 }
 
 async function main() {
-  const lessons = await prisma.lesson.findMany({ select: { id: true, sourceUrl: true } });
+  const lessons = await prisma.lesson.findMany({
+    where: { module: { course: { slug: BOOK } } },
+    select: { id: true, sourceUrl: true },
+  });
   const counts: Record<string, number> = { objectives: 0, extract: 0, none: 0 };
 
   for (const lesson of lessons) {
@@ -100,7 +105,7 @@ async function main() {
     });
     counts[source]++;
   }
-  console.log(`Summaries for ${lessons.length} lessons:`, counts);
+  console.log(`${BOOK}: summaries for ${lessons.length} lessons:`, counts);
 }
 
 main().finally(() => prisma.$disconnect());

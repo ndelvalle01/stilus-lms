@@ -1,0 +1,15 @@
+Multi-course update: adds Calculus Volume 1 alongside Astronomy 2e.
+
+New files
+  lib/books.ts                    registry of importable books
+  app/courses/[slug]/page.tsx     a course's home page (was app/page.tsx)
+  lesson-extras.css               styles appended to app/globals.css by the install step
+
+Replaced files
+  app/page.tsx                    now the course catalog
+  app/book-media/[file]/route.ts  serves images from every book's media folder
+  lib/units.ts                    adds the Calculus tabs
+  scripts/import-toc.ts           all four scripts now take a book name:
+  scripts/import-content.ts         npx tsx scripts/import-toc.ts calculus-volume-1
+  scripts/import-summaries.ts
+  scripts/import-assessments.ts

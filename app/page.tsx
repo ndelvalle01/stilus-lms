@@ -1,53 +1,50 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
-import { UNITS, type Unit } from "@/lib/units";
-import CourseTabs, { type Tab } from "./CourseTabs";
+import { BOOKS } from "@/lib/books";
 
-async function Landing() {
-  const course = await prisma.course.findFirst({
+async function Catalog() {
+  const courses = await prisma.course.findMany({
+    orderBy: { title: "asc" },
     include: {
       modules: {
-        orderBy: { position: "asc" },
-        include: {
-          lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
-          assessments: { where: { kind: "EXAM" }, select: { id: true, title: true } },
+        select: {
+          _count: { select: { lessons: true, assessments: { where: { kind: "EXAM" } } } },
         },
       },
     },
   });
-  if (!course) return <main className="p-8">No course imported yet.</main>;
+  if (courses.length === 0) return <p className="p-8">No course imported yet.</p>;
 
-  const chapters = course.modules.map((m) => ({
-    id: m.id,
-    position: m.position,
-    title: m.title,
-    lessons: m.lessons,
-    exams: m.assessments,
-  }));
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2">
+      {courses.map((course) => {
+        const lessons = course.modules.reduce((n, m) => n + m._count.lessons, 0);
+        const exams = course.modules.reduce((n, m) => n + m._count.assessments, 0);
+        return (
+          <li key={course.id}>
+            <a
+              href={`/courses/${course.slug}`}
+              className="block h-full rounded-2xl border p-6 shadow-sm transition hover:border-purple-500 hover:shadow-md"
+            >
+              <p className="text-xs font-semibold uppercase tracking-widest text-purple-700">
+                OpenStax course
+              </p>
+              <h2 className="mt-1 text-2xl font-bold">{course.title}</h2>
+              <p className="mt-2 text-sm opacity-80">{BOOKS[course.slug]?.blurb}</p>
+              <p className="mt-4 text-sm">
+                {course.modules.length} chapters · {lessons} lessons · {exams}{" "}
+                {exams === 1 ? "exam" : "exams"}
+              </p>
+              <p className="mt-4 font-semibold text-purple-700">Open course →</p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-  // A book with no groupings defined gets a single tab holding every chapter.
-  const units: Unit[] = UNITS[course.slug] ?? [
-    { key: "all", label: "All chapters", blurb: "", from: 1, to: 9999, theme: "violet" },
-  ];
-  const tabs: Tab[] = units
-    .map((u) => ({
-      key: u.key,
-      label: u.label,
-      blurb: u.blurb,
-      theme: u.theme,
-      chapters: chapters.filter((c) => c.position >= u.from && c.position <= u.to),
-    }))
-    .filter((t) => t.chapters.length > 0);
-
-  const lessonCount = chapters.reduce((n, c) => n + c.lessons.length, 0);
-  const examCount = chapters.reduce((n, c) => n + c.exams.length, 0);
-  const firstLesson = chapters[0]?.lessons[0];
-  const stats = [
-    { value: chapters.length, label: "chapters" },
-    { value: lessonCount, label: "lessons" },
-    { value: examCount, label: examCount === 1 ? "exam" : "exams" },
-  ];
-
+export default function Home() {
   return (
     <>
       <header
@@ -55,51 +52,16 @@ async function Landing() {
         style={{ backgroundImage: "linear-gradient(135deg, #312e81, #7e22ce 55%, #c026d3)" }}
       >
         <div className="mx-auto max-w-6xl px-6 py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest opacity-80">OpenStax course</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">{course.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg opacity-90">
-            Read each lesson, practice with exercises, and measure your progress with chapter exams.
-          </p>
-
-          <dl className="mt-8 flex flex-wrap gap-3">
-            {stats.map((s) => (
-              <div key={s.label} className="rounded-xl bg-white/15 px-5 py-3">
-                <dd className="text-2xl font-bold">{s.value}</dd>
-                <dt className="text-sm opacity-90">{s.label}</dt>
-              </div>
-            ))}
-          </dl>
-
-          {firstLesson && (
-            <a
-              href={`/lessons/${firstLesson.id}`}
-              className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-semibold text-indigo-900 hover:bg-indigo-50"
-            >
-              Start with Chapter 1 →
-            </a>
-          )}
+          <p className="text-sm font-semibold uppercase tracking-widest opacity-80">OpenStax LMS</p>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Your courses</h1>
+          <p className="mt-3 max-w-2xl text-lg opacity-90">Pick a course to read, practice, and test yourself.</p>
         </div>
       </header>
-
       <main className="mx-auto max-w-6xl px-6 py-10">
-        <CourseTabs tabs={tabs} />
-
-        <footer className="mt-12 border-t pt-4 text-xs">
-          Content from {course.sourceBook} by OpenStax, licensed under {course.license}. Access for
-          free at{" "}
-          <a className="underline" href={course.attributionUrl}>
-            {course.attributionUrl}
-          </a>
-        </footer>
+        <Suspense fallback={<p>Loading courses…</p>}>
+          <Catalog />
+        </Suspense>
       </main>
     </>
-  );
-}
-
-export default function Home() {
-  return (
-    <Suspense fallback={<p className="p-8">Loading course…</p>}>
-      <Landing />
-    </Suspense>
   );
 }
