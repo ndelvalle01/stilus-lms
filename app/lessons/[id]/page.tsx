@@ -117,7 +117,7 @@ async function LessonView({ params, searchParams }: Props) {
 
   const { theme, crumbs } = chapterFrame(course, chapter);
   const tabs = [
-    { label: "⌂ Course home", href: "/" },
+    { label: "⌂ Course home", href: `/courses/${course.slug}` },
     ...(prev ? [{ label: "← Previous lesson", href: `/lessons/${prev.id}`, title: prev.title }] : []),
     ...(next ? [{ label: "Next lesson →", href: `/lessons/${next.id}`, title: next.title }] : []),
   ];

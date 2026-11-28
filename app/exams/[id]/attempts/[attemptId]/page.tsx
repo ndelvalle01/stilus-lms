@@ -82,7 +82,7 @@ async function AttemptView({ params }: Props) {
         title={`${exam.title}: review`}
         subtitle={`Submitted ${attempt.submittedAt.toLocaleString()}`}
         tabs={[
-          { label: "⌂ Course home", href: "/" },
+          { label: "⌂ Course home", href: `/courses/${exam.module.course.slug}` },
           { label: "← Back to exam", href: `/exams/${exam.id}` },
         ]}
         bar={theme.bar}

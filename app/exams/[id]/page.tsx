@@ -42,7 +42,7 @@ async function ExamOverview({ params }: Props) {
   const { theme, crumbs } = chapterFrame(exam.module.course, exam.module);
   const firstLesson = exam.module.lessons[0];
   const tabs = [
-    { label: "⌂ Course home", href: "/" },
+    { label: "⌂ Course home", href: `/courses/${exam.module.course.slug}` },
     ...(firstLesson ? [{ label: "← Back to chapter", href: `/lessons/${firstLesson.id}` }] : []),
   ];
   const limit = exam.timeLimitMinutes ? `${exam.timeLimitMinutes} minute time limit` : "No time limit";

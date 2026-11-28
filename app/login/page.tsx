@@ -26,7 +26,7 @@ export default function Page({ searchParams }: Props) {
         crumbs={[{ label: "OpenStax LMS", href: "/" }]}
         title="Sign in"
         subtitle="Your exam attempts and progress are saved to your account."
-        tabs={[{ label: "⌂ Course home", href: "/" }]}
+        tabs={[{ label: "⌂ All courses", href: "/" }]}
         bar="bg-violet-600"
       />
       <div className="mx-auto max-w-6xl px-6 py-8">

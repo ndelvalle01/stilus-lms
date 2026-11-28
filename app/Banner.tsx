@@ -11,7 +11,7 @@ export function chapterFrame(
 ) {
   const unit = unitFor(course.slug, chapter.position);
   const crumbs: Crumb[] = [
-    { label: course.title, href: "/" },
+    { label: course.title, href: `/courses/${course.slug}` },
     ...(unit ? [{ label: unit.label }] : []),
     { label: `Chapter ${chapter.position}: ${chapter.title}` },
   ];
