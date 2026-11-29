@@ -13,7 +13,7 @@ export type Book = {
   icon: string; // one character shown on the course card
 };
 
-export const SUBJECTS = ["Science", "Physics", "Mathematics", "Economics"] as const;
+export const SUBJECTS = ["Science", "Physics", "Mathematics", "Economics", "Business"] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
 export const BOOKS: Record<string, Book> = {
@@ -107,6 +107,97 @@ export const BOOKS: Record<string, Book> = {
     blurb: "A first course in physics: motion, energy, waves, electricity, and the atom.",
     subject: "Physics",
     icon: "ν",
+  },
+  "introduction-business-2e": {
+    repo: "osbooks-introduction-business",
+    collection: "introduction-business-2e.collection.xml",
+    blurb: "How businesses work: economics, ownership, management, marketing, finance, and careers.",
+    subject: "Business",
+    icon: "B",
+  },
+  "business-ethics": {
+    repo: "osbooks-business-ethics",
+    collection: "business-ethics.collection.xml",
+    blurb: "Ethical reasoning for the workplace, from stakeholders and leadership to global practice.",
+    subject: "Business",
+    icon: "E",
+  },
+  "business-law-i-essentials-2e": {
+    repo: "osbooks-business-law",
+    collection: "business-law-i-essentials-2e.collection.xml",
+    blurb: "The legal environment of business: contracts, torts, employment, antitrust, and more.",
+    subject: "Business",
+    icon: "§",
+  },
+  "principles-management": {
+    repo: "osbooks-principles-of-management",
+    collection: "principles-management.collection.xml",
+    blurb: "Planning, organizing, leading, and controlling, with strategy and entrepreneurship.",
+    subject: "Business",
+    icon: "M",
+  },
+  "organizational-behavior": {
+    repo: "osbooks-principles-of-management",
+    collection: "organizational-behavior.collection.xml",
+    blurb: "How people and groups behave at work: motivation, teams, leadership, and change.",
+    subject: "Business",
+    icon: "O",
+  },
+  "entrepreneurship": {
+    repo: "osbooks-entrepreneurship",
+    collection: "entrepreneurship.collection.xml",
+    blurb: "From spotting an opportunity to launching, funding, and growing a venture.",
+    subject: "Business",
+    icon: "↗",
+  },
+  "principles-marketing": {
+    repo: "osbooks-principles-marketing",
+    collection: "principles-marketing.collection.xml",
+    blurb: "Understanding customers and markets, then product, price, place, and promotion.",
+    subject: "Business",
+    icon: "%",
+  },
+  "principles-finance-2e": {
+    repo: "osbooks-principles-finance",
+    collection: "principles-finance-2e.collection.xml",
+    blurb: "Financial statements, time value of money, bonds, stocks, risk, and capital budgeting.",
+    subject: "Business",
+    icon: "¢",
+  },
+  "principles-financial-accounting": {
+    repo: "osbooks-principles-accounting-bundle",
+    collection: "principles-financial-accounting.collection.xml",
+    blurb: "Financial accounting: the accounting cycle, statements, assets, liabilities, and equity.",
+    subject: "Business",
+    icon: "Σ",
+  },
+  "principles-managerial-accounting": {
+    repo: "osbooks-principles-accounting-bundle",
+    collection: "principles-managerial-accounting.collection.xml",
+    blurb: "Managerial accounting: costing, budgeting, variance analysis, and decision making.",
+    subject: "Business",
+    icon: "≡",
+  },
+  "introduction-intellectual-property": {
+    repo: "osbooks-introduction-intellectual-property",
+    collection: "introduction-intellectual-property.collection.xml",
+    blurb: "Patents, trademarks, copyrights, and trade secrets, and how each is protected.",
+    subject: "Business",
+    icon: "©",
+  },
+  "foundations-information-systems": {
+    repo: "osbooks-foundations-information-systems",
+    collection: "foundations-information-systems.collection.xml",
+    blurb: "How organizations use data, networks, security, and systems to run and compete.",
+    subject: "Business",
+    icon: "i",
+  },
+  "workplace-software-skills": {
+    repo: "osbooks-workplace-software-skills",
+    collection: "workplace-software-skills.collection.xml",
+    blurb: "Hands-on documents, spreadsheets, presentations, and collaboration tools for work.",
+    subject: "Business",
+    icon: "⌘",
   },
 };
 

@@ -346,6 +346,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 .subj-physics { --subj: #0ea5e9; }
 .subj-mathematics { --subj: var(--accent); }
 .subj-economics { --subj: #10b981; }
+.subj-business { --subj: #ea580c; }
 
 .ui-table { width: 100%; text-align: left; font-size: 0.875rem; }
 .ui-table thead tr { border-bottom: 1px solid var(--line); }
@@ -384,6 +385,7 @@ a.ui-nav-item:hover { background: var(--soft); }
 .lesson ol { list-style: decimal; padding-left: 1.5rem; }
 .lesson a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .lesson figure { margin: 1.5rem 0; }
+.lesson .subfigure { margin: 0.75rem 0; }
 .lesson img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
 [data-theme="dark"] .lesson img { background: #fff; padding: 0.4rem; }
 .lesson figcaption, .lesson .title { font-size: 0.875rem; font-family: var(--font-body); }

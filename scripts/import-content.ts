@@ -40,7 +40,25 @@ const unknown = new Map<string, number>();
 // Some books do not contain their practice questions: the source only points at
 // OpenStax's online exercise bank. Those pointers are counted and left out.
 let banked = 0;
-const isBankLink = (a: Record<string, string>) => String(a.url ?? "").startsWith("#ost/api/ex");
+const isBankLink = (a: Record<string, string>) => /^#(ost\/api\/ex|exercise\/)/.test(String(a.url ?? ""));
+
+// Links from one lesson to another. While converting, such a link is written as
+// href="xref:m12345#id"; once every lesson is converted and it is known which page
+// each target landed on, those are rewritten to real addresses (see main).
+let lessonByModule = new Map<string, { id: number; title: string }>();
+const otherTargets = new Map<string, Map<string, string>>();
+
+// What the ids in another lesson's source file point at, read once per file.
+function targetsIn(moduleId: string): Map<string, string> {
+  let found = otherTargets.get(moduleId);
+  if (!found) {
+    const parsed: Node[] = parser.parse(readFileSync(path.join(BOOK_DIR, "modules", moduleId, "index.cnxml"), "utf8"));
+    const doc: Node[] = parsed.find((n) => "document" in n)?.document ?? [];
+    found = collectTargets(doc.find((n) => "content" in n)?.content ?? []);
+    otherTargets.set(moduleId, found);
+  }
+  return found;
+}
 
 // What each id in the lesson being converted points at ("the figure", "the table"...),
 // used as the text of a link the source leaves empty.
@@ -237,13 +255,25 @@ function renderNode(node: Node, ctx: Ctx): string {
         banked++;
         return "";
       }
-      const body = kids() || (!a.document && targets.get(a["target-id"])) || "(reference)";
+      const own = kids();
+      // A marker tying an exercise to a learning objective; it has no text of its own.
+      if (!own && a.class === "lo-reference") return "";
+      // A link into another lesson of this book.
+      const dest = a.document ? lessonByModule.get(a.document) : undefined;
+      if (dest && a.document) {
+        const target = a["target-id"];
+        const text = own || (target && targetsIn(a.document).get(target)) || esc(dest.title);
+        return `<a href="xref:${a.document}${target ? `#${esc(target)}` : ""}">${text}</a>`;
+      }
+      const body = own || (!a.document && targets.get(a["target-id"])) || "(reference)";
       if (a.url) return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${body}</a>`;
       if (a["target-id"] && !a.document) return `<a href="#${esc(a["target-id"])}">${body}</a>`;
       return `<span class="xref"${attr("data-module", a.document)}${attr("data-target", a["target-id"])}>${body}</span>`;
     }
     case "figure":
       return `<figure${id}>${kids()}</figure>`;
+    case "subfigure":
+      return `<div${id} class="subfigure">${kids()}</div>`;
     case "media":
       return kids({ alt: a.alt ?? "" });
     case "image":
@@ -452,6 +482,12 @@ async function main() {
   };
   let pageTotal = 0;
   let bankedTotal = 0;
+  for (const lesson of lessons) {
+    const moduleId = lesson.sourceUrl.split("/")[1];
+    lessonByModule.set(moduleId, { id: lesson.id, title: lesson.title });
+  }
+  const converted: { id: number; pages: string[] }[] = [];
+  const landed = new Map<string, number>(); // "m12345#id" -> the page of that lesson it is on
   let multi = 0;
   let longest = { title: "", pages: 0 };
 
@@ -474,17 +510,32 @@ async function main() {
       );
     }
     const pages = linkAcrossPages(paginate(list));
-
-    await prisma.lesson.update({
-      where: { id: lesson.id },
-      data: { content: pages.join(`\n${PAGE_BREAK}\n`) },
+    const moduleId = lesson.sourceUrl.split("/")[1];
+    pages.forEach((html, i) => {
+      for (const m of html.matchAll(/\sid="([^"]+)"/g)) landed.set(`${moduleId}#${m[1]}`, i + 1);
     });
+    converted.push({ id: lesson.id, pages });
     pageTotal += pages.length;
     if (pages.length > 1) multi++;
     if (pages.length > longest.pages) longest = { title: lesson.title, pages: pages.length };
   }
 
+  // Second pass: point links between lessons at the right lesson and page, then save.
+  let crossLinks = 0;
+  for (const { id, pages } of converted) {
+    const content = pages
+      .join(`\n${PAGE_BREAK}\n`)
+      .replace(/href="xref:(m\d+)(?:#([^"]+))?"/g, (_, moduleId: string, target?: string) => {
+        crossLinks++;
+        const dest = lessonByModule.get(moduleId)!;
+        const page = target ? landed.get(`${moduleId}#${target}`) : undefined;
+        return `href="/lessons/${dest.id}${page && page > 1 ? `?page=${page}` : ""}${target ? `#${target}` : ""}"`;
+      });
+    await prisma.lesson.update({ where: { id }, data: { content } });
+  }
+
   console.log(`${BOOK}: converted ${lessons.length} lessons into ${pageTotal} pages`);
+  if (crossLinks > 0) console.log(`${crossLinks} links between lessons resolved`);
   console.log(`${multi} lessons span more than one page; longest: "${longest.title}" (${longest.pages} pages)`);
   if (bankedTotal > 0) console.log(`${bankedTotal} questions held in the OpenStax exercise bank were left out`);
   if (unknown.size === 0) console.log("No unknown tags");
