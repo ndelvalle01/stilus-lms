@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { submitAttempt } from "@/app/exams/actions";
+import RichText from "@/app/RichText";
 
 type Question = { id: number; prompt: string; choices: { id: number; text: string }[] };
 type Props = { attemptId: number; deadline: number | null; questions: Question[]; buttonClass: string };
@@ -47,7 +48,7 @@ export default function ExamForm({ attemptId, deadline, questions, buttonClass }
           <li key={q.id}>
             <fieldset>
               <legend className="font-semibold">
-                {i + 1}. {q.prompt}
+                {i + 1}. <RichText text={q.prompt} />
               </legend>
               <div className="mt-3 space-y-2">
                 {q.choices.map((c) => (
@@ -56,7 +57,7 @@ export default function ExamForm({ attemptId, deadline, questions, buttonClass }
                     className="ui-choice flex cursor-pointer gap-3 px-3 py-2 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-semibold"
                   >
                     <input type="radio" name={`q-${q.id}`} value={c.id} className="accent-[var(--accent)]" />
-                    <span>{c.text}</span>
+                    <span className="min-w-0 flex-1"><RichText text={c.text} /></span>
                   </label>
                 ))}
               </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { recordExerciseResult } from "@/app/progress/actions";
+import RichText from "@/app/RichText";
 
 type Choice = { id: number; text: string; isCorrect: boolean };
 type Question = { id: number; prompt: string; explanation: string | null; choices: Choice[] };
@@ -45,7 +46,7 @@ export default function Exercise({ assessmentId, title, questions }: Props) {
           return (
             <li key={q.id}>
               <p className="font-semibold">
-                {i + 1}. {q.prompt}
+                {i + 1}. <RichText text={q.prompt} />
               </p>
               <div className="mt-2 space-y-2">
                 {q.choices.map((c) => {
@@ -59,14 +60,14 @@ export default function Exercise({ assessmentId, title, questions }: Props) {
                       onClick={() => setPicked({ ...picked, [q.id]: c.id })}
                       className={`ui-choice block w-full px-3 py-2 text-left ${style} ${done ? "pointer-events-none" : "cursor-pointer"}`}
                     >
-                      {c.text}
+                      <RichText text={c.text} />
                     </button>
                   );
                 })}
               </div>
               {done && (
                 <p className="mt-2 text-sm" role="status">
-                  <strong>{right ? "Correct." : "Not quite."}</strong> {q.explanation}
+                  <strong>{right ? "Correct." : "Not quite."}</strong> <RichText text={q.explanation} />
                 </p>
               )}
             </li>

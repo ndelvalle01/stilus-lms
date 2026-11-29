@@ -165,16 +165,37 @@ def spread(groups, limit):
     return sorted(picked)
 
 
+FENCED = re.compile(r"\n?```\n([\s\S]*?)```\n?")
+
+
+def item_lines(prefix, value):
+    """One question, choice or explanation as lines of the exam file.
+    Code blocks go between ``` lines; text after a block goes on a + line."""
+    parts = FENCED.split(value)
+    lines = [f"{prefix} {parts[0].strip()}".rstrip()]
+    for i in range(1, len(parts), 2):
+        lines += ["```"] + parts[i].rstrip("\n").split("\n") + ["```"]
+        if parts[i + 1].strip():
+            lines.append(f"+ {parts[i + 1].strip()}")
+    return lines
+
+
 def markdown(title, questions):
     lines = [MARKER, f"# {title}", ""]
     for q in questions:
         correct = q["choices"][q["answer"]]
-        why = q["reason"] or f"The book's answer key gives “{correct.rstrip('.')}”."
+        if q["reason"]:
+            why = q["reason"]
+        elif "\n" in correct:
+            why = "The correct choice is the one marked above."
+        else:
+            why = f"The book's answer key gives “{correct.rstrip('.')}”."
         if q["lesson"]:
             why += f" Review: {q['lesson']}."
-        lines.append(f"Q: {q['prompt']}")
-        lines += [f"{'*' if i == q['answer'] else '-'} {c}" for i, c in enumerate(q["choices"])]
-        lines += [f"Why: {why}", ""]
+        lines += item_lines("Q:", q["prompt"])
+        for i, c in enumerate(q["choices"]):
+            lines += item_lines("*" if i == q["answer"] else "-", c)
+        lines += item_lines("Why:", why) + [""]
     return "\n".join(lines)
 
 
@@ -189,48 +210,67 @@ def write(path, text, dry_run, counts):
     return True
 
 
-def harvest(slug, dry_run):
-    repo, collection = BOOKS[slug]
-    book_dir = os.path.join(CONTENT, repo)
-    skipped, counts = {}, {"exams": 0, "exam_q": 0, "sets": 0, "set_q": 0, "kept": 0}
-    book = chapters(os.path.join(book_dir, "collections", collection))
+def lesson_title(module_file):
+    try:
+        title = strip_namespaces(ET.parse(module_file).getroot()).find("title")
+    except (OSError, ET.ParseError):
+        return ""
+    return plain(title) if title is not None else ""
 
-    for number, (chapter_title, modules) in enumerate(book, start=1):
-        groups = []  # one list of questions per lesson, in reading order
-        for module in modules:
-            _, found = questions_in(os.path.join(book_dir, "modules", module, "index.cnxml"), skipped)
-            groups.append((module, found))
-        total = sum(len(found) for _, found in groups)
-        if total < EXAM_MIN:
+
+def write_chapter(slug, number, chapter_title, groups, dry_run, counts, credit=""):
+    """Writes one chapter's exam and its lessons' exercise sets.
+    groups: [(module id, [question])] for the chapter's lessons, in reading order."""
+    if sum(len(found) for _, found in groups) < EXAM_MIN:
+        return
+    head = f"{credit}\n" if credit else ""
+    picked = spread([found for _, found in groups], EXAM_MAX)
+    exam = [groups[gi][1][qi] for gi, qi in picked]
+    path = os.path.join(CONTENT, "exams", slug, f"chapter-{number:02d}.md")
+    if write(path, head + markdown(f"Chapter {number} exam: {chapter_title}", exam), dry_run, counts):
+        counts["exams"] += 1
+        counts["exam_q"] += len(exam)
+
+    # Questions the exam did not use become practice on their own lesson.
+    used = set(picked)
+    for gi, (module, found) in enumerate(groups):
+        rest = [q for qi, q in enumerate(found) if (gi, qi) not in used][:SET_MAX]
+        rest = [q for q in rest if len(q["choices"]) <= 4]
+        if len(rest) < SET_MIN:
             continue
+        path = os.path.join(CONTENT, "exercises", slug, f"{module}.md")
+        practice = [dict(q, lesson="") for q in rest]
+        if write(path, head + markdown(f"Exercises: {rest[0]['lesson']}", practice), dry_run, counts):
+            counts["sets"] += 1
+            counts["set_q"] += len(rest)
 
-        picked = spread([found for _, found in groups], EXAM_MAX)
-        exam = [groups[gi][1][qi] for gi, qi in picked]
-        path = os.path.join(CONTENT, "exams", slug, f"chapter-{number:02d}.md")
-        if write(path, markdown(f"Chapter {number} exam: {chapter_title}", exam), dry_run, counts):
-            counts["exams"] += 1
-            counts["exam_q"] += len(exam)
 
-        # Questions the exam did not use become practice on their own lesson.
-        used = set(picked)
-        for gi, (module, found) in enumerate(groups):
-            rest = [q for qi, q in enumerate(found) if (gi, qi) not in used][:SET_MAX]
-            rest = [q for q in rest if len(q["choices"]) <= 4]
-            if len(rest) < SET_MIN:
-                continue
-            path = os.path.join(CONTENT, "exercises", slug, f"{module}.md")
-            practice = [dict(q, lesson="") for q in rest]
-            if write(path, markdown(f"Exercises: {rest[0]['lesson']}", practice), dry_run, counts):
-                counts["sets"] += 1
-                counts["set_q"] += len(rest)
+def new_counts():
+    return {"exams": 0, "exam_q": 0, "sets": 0, "set_q": 0, "kept": 0}
 
-    print(f"{slug}: {len(book)} chapters")
+
+def report(slug, chapter_count, counts, skipped):
+    print(f"{slug}: {chapter_count} chapters")
     print(f"  {counts['exams']} chapter exams ({counts['exam_q']} questions)")
     print(f"  {counts['sets']} lesson exercise sets ({counts['set_q']} questions)")
     if counts["kept"]:
         print(f"  {counts['kept']} hand-written file(s) left untouched")
     for reason, n in sorted(skipped.items(), key=lambda kv: -kv[1]):
         print(f"  left out, {reason}: {n}")
+
+
+def harvest(slug, dry_run):
+    repo, collection = BOOKS[slug]
+    book_dir = os.path.join(CONTENT, repo)
+    skipped, counts = {}, new_counts()
+    book = chapters(os.path.join(book_dir, "collections", collection))
+    for number, (chapter_title, modules) in enumerate(book, start=1):
+        groups = []  # one list of questions per lesson, in reading order
+        for module in modules:
+            _, found = questions_in(os.path.join(book_dir, "modules", module, "index.cnxml"), skipped)
+            groups.append((module, found))
+        write_chapter(slug, number, chapter_title, groups, dry_run, counts)
+    report(slug, len(book), counts, skipped)
     return counts
 
 

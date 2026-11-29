@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import Banner, { chapterFrame } from "@/app/Banner";
 import ExamForm from "./ExamForm";
 import { getCurrentLearner } from "@/lib/auth";
+import RichText from "@/app/RichText";
 
 type Props = { params: Promise<{ id: string; attemptId: string }> };
 
@@ -104,7 +105,7 @@ async function AttemptView({ params }: Props) {
               return (
                 <li key={q.id} className={`${CARD} p-6 sm:p-8`}>
                   <p className="font-semibold">
-                    {i + 1}. {q.prompt}
+                    {i + 1}. <RichText text={q.prompt} />
                   </p>
                   <ul className="mt-3 space-y-2">
                     {q.choices.map((c) => {
@@ -120,14 +121,14 @@ async function AttemptView({ params }: Props) {
                       }
                       return (
                         <li key={c.id} className={`rounded-[var(--radius-sm)] border px-3 py-2 ${style}`}>
-                          {c.text}
+                          <RichText text={c.text} />
                           {note && <span className="ml-2 text-sm font-semibold">{note}</span>}
                         </li>
                       );
                     })}
                   </ul>
                   {pick === undefined && <p className="mt-3 text-sm font-semibold">Not answered.</p>}
-                  <p className="mt-3 text-sm text-muted">{q.explanation}</p>
+                  <p className="mt-3 text-sm text-muted"><RichText text={q.explanation} /></p>
                 </li>
               );
             })}

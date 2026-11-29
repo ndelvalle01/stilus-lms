@@ -28,9 +28,26 @@ function parse(file: string, source: string, min: number, max: number) {
   let timeLimit: number | null = null;
   const questions: ParsedQuestion[] = [];
 
+  // Where extra lines go: the question, choice or explanation written last.
+  let add: ((more: string) => void) | null = null;
+  let inCode = false;
+
   source.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     const n = i + 1;
+
+    // A block between two ``` lines is code: kept exactly, line breaks and all.
+    if (line.startsWith("```")) {
+      if (!add) fail(n, "a code block must follow a Q:, choice or Why: line");
+      add(inCode ? "```" : "\n```\n");
+      inCode = !inCode;
+      return;
+    }
+    if (inCode) {
+      add!(`${raw.replace(/\s+$/, "")}\n`);
+      return;
+    }
+
     if (!line || line.startsWith("<!--")) return; // blank lines and comments
     const current = questions[questions.length - 1];
     const time = line.match(/^Time:\s*(\d+)/i);
@@ -40,22 +57,36 @@ function parse(file: string, source: string, min: number, max: number) {
     } else if (time && !current) {
       timeLimit = Number(time[1]);
     } else if (/^Q:/i.test(line)) {
-      questions.push({ prompt: line.slice(2).trim(), explanation: "", choices: [], line: n });
+      const q: ParsedQuestion = { prompt: line.slice(2).trim(), explanation: "", choices: [], line: n };
+      questions.push(q);
+      add = (more) => (q.prompt += more);
     } else if (!current) {
       fail(n, "expected a line starting with Q:");
+    } else if (line.startsWith("+")) {
+      // More text for the item above, used after a code block.
+      if (!add) fail(n, "a + line must follow a Q:, choice or Why: line");
+      add(`\n${line.slice(1).trim()}`);
     } else if (line.startsWith("*") || line.startsWith("-")) {
-      current.choices.push({ text: line.slice(1).trim(), isCorrect: line.startsWith("*") });
+      const choice = { text: line.slice(1).trim(), isCorrect: line.startsWith("*") };
+      current.choices.push(choice);
+      add = (more) => (choice.text += more);
     } else if (/^Why:/i.test(line)) {
       current.explanation = line.slice(4).trim();
+      add = (more) => (current.explanation += more);
     } else {
-      fail(n, "line must start with Q:, *, -, or Why:");
+      fail(n, "line must start with Q:, *, -, +, Why: or ```");
     }
   });
+  if (inCode) fail(source.split(/\r?\n/).length, "a code block was opened with ``` and never closed");
 
   if (questions.length === 0) fail(1, "no questions found");
   for (const q of questions) {
     const correct = q.choices.filter((c) => c.isCorrect).length;
+    q.prompt = q.prompt.trim();
+    q.explanation = q.explanation.trim();
+    for (const c of q.choices) c.text = c.text.trim();
     if (!q.prompt) fail(q.line, "question text is empty");
+    if (q.choices.some((c) => !c.text)) fail(q.line, "a choice is empty");
     if (q.choices.length < min || q.choices.length > max) {
       fail(q.line, `needs ${min} to ${max} choices, found ${q.choices.length}`);
     }
