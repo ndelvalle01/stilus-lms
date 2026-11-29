@@ -31,7 +31,9 @@ BOOKS = {
 
 MARKER = "<!-- Harvested from the book's own review questions. Safe to edit; delete this line to stop it being regenerated. -->"
 EXAM_MIN, EXAM_MAX = 5, 20  # questions in a chapter exam
-SET_MIN, SET_MAX = 2, 6  # questions in a lesson's exercise set
+SET_MIN, SET_MAX = 1, 6  # questions in a lesson's practice set
+SET_CHOICES = 4  # a practice question may have at most this many choices
+PRACTICE_TWO_FROM = 5  # lessons with this many questions keep two for practice, smaller ones keep one
 BLOCKERS = ("math", "media", "image", "figure", "table", "code", "iframe")
 
 SUP = str.maketrans("0123456789+-=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ")
@@ -218,24 +220,47 @@ def lesson_title(module_file):
     return plain(title) if title is not None else ""
 
 
-def write_chapter(slug, number, chapter_title, groups, dry_run, counts, credit=""):
-    """Writes one chapter's exam and its lessons' exercise sets.
-    groups: [(module id, [question])] for the chapter's lessons, in reading order."""
-    if sum(len(found) for _, found in groups) < EXAM_MIN:
-        return
-    head = f"{credit}\n" if credit else ""
-    picked = spread([found for _, found in groups], EXAM_MAX)
-    exam = [groups[gi][1][qi] for gi, qi in picked]
-    path = os.path.join(CONTENT, "exams", slug, f"chapter-{number:02d}.md")
-    if write(path, head + markdown(f"Chapter {number} exam: {chapter_title}", exam), dry_run, counts):
-        counts["exams"] += 1
-        counts["exam_q"] += len(exam)
+def reserve(found):
+    """Which of a lesson's questions are held back for its practice set:
+    two when the lesson has five or more, one when it has two to four."""
+    want = 2 if len(found) >= PRACTICE_TWO_FROM else 1 if len(found) >= 2 else 0
+    fits = [qi for qi, q in enumerate(found) if len(q["choices"]) <= SET_CHOICES]
+    return fits[:want]
 
-    # Questions the exam did not use become practice on their own lesson.
-    used = set(picked)
+
+def write_chapter(slug, number, chapter_title, groups, dry_run, counts, credit=""):
+    """Writes one chapter's exam and its lessons' practice sets.
+    groups: [(module id, [question])] for the chapter's lessons, in reading order.
+
+    Each lesson first keeps one or two questions for practice. The exam then
+    takes up to EXAM_MAX of the rest, spread across the lessons, and anything
+    still left over joins the practice sets."""
+    head = f"{credit}\n" if credit else ""
+    held = [reserve(found) for _, found in groups]
+
+    def pool():
+        return [[qi for qi in range(len(found)) if qi not in held[gi]] for gi, (_, found) in enumerate(groups)]
+
+    # An exam needs EXAM_MIN questions. If holding questions back leaves too
+    # few, give them back, one at a time from the lesson holding the most.
+    while sum(len(p) for p in pool()) < EXAM_MIN and any(held):
+        held[max(range(len(held)), key=lambda gi: len(held[gi]))].pop()
+
+    available = pool()
+    exam_picks = set()
+    if sum(len(p) for p in available) >= EXAM_MIN:
+        picked = spread(available, EXAM_MAX)
+        exam_picks = {(gi, available[gi][depth]) for gi, depth in picked}
+        exam = [groups[gi][1][qi] for gi, qi in sorted(exam_picks)]
+        path = os.path.join(CONTENT, "exams", slug, f"chapter-{number:02d}.md")
+        if write(path, head + markdown(f"Chapter {number} exam: {chapter_title}", exam), dry_run, counts):
+            counts["exams"] += 1
+            counts["exam_q"] += len(exam)
+
+    # Everything the exam did not take is practice on its own lesson.
     for gi, (module, found) in enumerate(groups):
-        rest = [q for qi, q in enumerate(found) if (gi, qi) not in used][:SET_MAX]
-        rest = [q for q in rest if len(q["choices"]) <= 4]
+        rest = [q for qi, q in enumerate(found) if (gi, qi) not in exam_picks and len(q["choices"]) <= SET_CHOICES]
+        rest = rest[:SET_MAX]
         if len(rest) < SET_MIN:
             continue
         path = os.path.join(CONTENT, "exercises", slug, f"{module}.md")
@@ -252,7 +277,7 @@ def new_counts():
 def report(slug, chapter_count, counts, skipped):
     print(f"{slug}: {chapter_count} chapters")
     print(f"  {counts['exams']} chapter exams ({counts['exam_q']} questions)")
-    print(f"  {counts['sets']} lesson exercise sets ({counts['set_q']} questions)")
+    print(f"  {counts['sets']} lesson practice sets ({counts['set_q']} questions)")
     if counts["kept"]:
         print(f"  {counts['kept']} hand-written file(s) left untouched")
     for reason, n in sorted(skipped.items(), key=lambda kv: -kv[1]):
