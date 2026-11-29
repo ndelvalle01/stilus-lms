@@ -7,6 +7,7 @@ export const THEMES_LIST = [
   { id: "dark", label: "Dark" },
   { id: "crimson", label: "Crimson" },
   { id: "editorial", label: "Editorial" },
+  { id: "azure", label: "Azure" },
 ] as const;
 
 export const THEME_IDS = THEMES_LIST.map((t) => t.id);
