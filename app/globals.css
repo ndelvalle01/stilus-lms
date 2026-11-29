@@ -190,6 +190,10 @@ h1, h2, h3 { font-family: var(--font-display); }
 /* ---------- top bar ---------- */
 .ui-top { background: var(--top-bg); color: var(--top-ink); border-bottom: 1px solid var(--top-line); }
 [data-theme="editorial"] .ui-top { border-bottom-width: 2px; }
+.ui-legal {
+  padding: 0.3rem 0; font-size: 0.72rem; line-height: 1.4; color: var(--top-muted);
+  border-bottom: 1px solid color-mix(in srgb, var(--top-muted) 25%, transparent);
+}
 .ui-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; white-space: nowrap; }
 [data-theme="editorial"] .ui-brand { font-family: var(--font-display); font-size: 1.3rem; }
 .ui-mark {

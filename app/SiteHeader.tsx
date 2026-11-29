@@ -25,10 +25,20 @@ async function AccountBar() {
   );
 }
 
-// The bar above every page: site name, main navigation, theme selector, account.
+// Who owns the platform, as distinct from the course content it presents.
+const PLATFORM_OWNER = "delvacomm, LLC";
+const PLATFORM_YEAR = 2026; // year the platform design was first published
+
+// The bar above every page: copyright line, site name, main navigation, theme selector, account.
 export default function SiteHeader() {
   return (
     <div className="ui-top">
+      <p className="ui-legal">
+        <span className="mx-auto block max-w-6xl px-6">
+          © {PLATFORM_YEAR} {PLATFORM_OWNER}. Staxlib LMS platform design and software. All rights
+          reserved. Course content is by OpenStax, licensed CC BY-NC-SA 4.0 and credited on each page.
+        </span>
+      </p>
       <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-2 text-sm">
         <a className="ui-brand" href="/">
           <span className="ui-mark">S</span>
