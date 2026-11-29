@@ -9,8 +9,12 @@ export default function ThemePicker() {
   const [current, setCurrent] = useState<string | null>(null);
 
   // The theme was already applied by the script in app/layout.tsx; read it back.
+  // It also follows a change made elsewhere, such as from the search box.
   useEffect(() => {
     setCurrent(document.documentElement.dataset.theme ?? "clean");
+    const follow = (e: Event) => setCurrent(String((e as CustomEvent).detail));
+    window.addEventListener("staxlib:theme", follow);
+    return () => window.removeEventListener("staxlib:theme", follow);
   }, []);
 
   function choose(id: string) {

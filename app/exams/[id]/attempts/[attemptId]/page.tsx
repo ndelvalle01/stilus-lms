@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PanelsSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import Banner, { chapterFrame } from "@/app/Banner";
@@ -139,7 +140,7 @@ async function AttemptView({ params }: Props) {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense fallback={<p className="p-8">Loading…</p>}>
+    <Suspense fallback={<PanelsSkeleton />}>
       <AttemptView params={params} />
     </Suspense>
   );

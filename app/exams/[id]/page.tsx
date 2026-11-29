@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PanelsSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
@@ -112,7 +113,7 @@ async function ExamOverview({ params }: Props) {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense fallback={<p className="p-8">Loading exam…</p>}>
+    <Suspense fallback={<PanelsSkeleton />}>
       <ExamOverview params={params} />
     </Suspense>
   );

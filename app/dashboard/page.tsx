@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PanelsSkeleton } from "@/app/Skeletons";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { weightedScore } from "@/lib/scoring";
@@ -226,7 +227,7 @@ async function Dashboard() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="p-8">Loading dashboard…</p>}>
+    <Suspense fallback={<PanelsSkeleton />}>
       <Dashboard />
     </Suspense>
   );

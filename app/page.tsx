@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { BOOKS, SUBJECTS } from "@/lib/books";
-import CourseLibrary, { type LibraryCourse } from "./CourseLibrary";
+import { splitPages } from "@/lib/paging";
+import CourseLibrary, { type LibraryCourse, type RecentLesson } from "./CourseLibrary";
+import { LibrarySkeleton } from "./Skeletons";
+
+const RECENT = 3;
 
 async function Library() {
   const [courses, learner] = await Promise.all([
@@ -33,6 +37,46 @@ async function Library() {
       )
     : null;
 
+  // "Continue where you left off": the lessons opened most recently, newest first.
+  const visits = learner
+    ? await prisma.lessonVisit.findMany({
+        where: { learnerId: learner.id },
+        orderBy: { updatedAt: "desc" },
+        take: RECENT,
+        select: {
+          page: true,
+          updatedAt: true,
+          lesson: {
+            select: {
+              id: true,
+              title: true,
+              content: true,
+              module: {
+                select: { position: true, title: true, course: { select: { slug: true, title: true } } },
+              },
+            },
+          },
+        },
+      })
+    : [];
+  const recent: RecentLesson[] = visits.map((v) => {
+    const pages = splitPages(v.lesson.content).length;
+    const page = Math.min(v.page, pages);
+    const book = BOOKS[v.lesson.module.course.slug];
+    return {
+      lessonId: v.lesson.id,
+      title: v.lesson.title,
+      course: v.lesson.module.course.title,
+      chapter: `Chapter ${v.lesson.module.position}: ${v.lesson.module.title}`,
+      subject: book?.subject ?? "Other",
+      icon: book?.icon ?? v.lesson.module.course.title.charAt(0),
+      page,
+      pages,
+      finished: done?.has(v.lesson.id) ?? false,
+      when: v.updatedAt.toISOString(),
+    };
+  });
+
   const items: LibraryCourse[] = courses.map((course) => {
     const lessons = course.modules.flatMap((m) => m.lessons); // in reading order
     const book = BOOKS[course.slug];
@@ -50,12 +94,12 @@ async function Library() {
     };
   });
 
-  return <CourseLibrary courses={items} subjects={[...SUBJECTS]} />;
+  return <CourseLibrary courses={items} subjects={[...SUBJECTS]} recent={recent} />;
 }
 
 export default function Home() {
   return (
-    <Suspense fallback={<p className="p-8">Loading the Course Library…</p>}>
+    <Suspense fallback={<LibrarySkeleton />}>
       <Library />
     </Suspense>
   );

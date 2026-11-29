@@ -503,7 +503,7 @@ a.ui-nav-item:hover { background: var(--soft); }
 .unit-btn:hover { filter: brightness(1.08); }
 
 /* ---------- lesson text (HTML converted from the book) ---------- */
-.lesson { font-family: var(--font-read); font-size: var(--read-size); }
+.lesson { font-family: var(--font-read); font-size: calc(var(--read-size) * var(--read-scale, 1)); }
 .lesson p { margin: 0.9rem 0; line-height: 1.7; }
 .lesson h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2rem; }
 .lesson h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.5rem; }
@@ -571,3 +571,134 @@ ol[type="I"] { list-style-type: upper-roman; }
 .lesson pre code { background: transparent; padding: 0; font-size: 0.85rem; }
 .lesson aside.note pre, .lesson aside.note code, .lesson .example pre { background: var(--surface); }
 .lesson .bank-inline { font-family: var(--font-body); font-size: 0.85rem; color: var(--muted); font-style: italic; }
+
+/* ---------- reading tools, highlights and notes ---------- */
+.ui-tool {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; font-size: 0.8rem; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ui-tool:hover { background: var(--soft); border-color: var(--muted); }
+.ui-tool[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.ui-tool:focus-visible, .ui-search-button:focus-visible, .ui-palette-item:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.ui-read-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1rem 0 0.75rem; }
+.ui-read-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 40; pointer-events: none; }
+.ui-read-progress > i { display: block; height: 100%; background: var(--accent); transition: width 0.1s linear; }
+[data-theme="vibrant"] .ui-read-progress > i { background: linear-gradient(90deg, #f59e0b, #ec4899); }
+
+mark.hl {
+  background: color-mix(in srgb, #facc15 45%, transparent); color: inherit;
+  border-radius: 0.2em; padding: 0.05em 0; cursor: pointer;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+mark.hl.has-note { border-bottom: 2px solid var(--accent); }
+mark.hl:hover { background: color-mix(in srgb, #facc15 65%, transparent); }
+:is([data-theme="dark"], [data-theme="crimson"]) mark.hl { background: color-mix(in srgb, #facc15 30%, transparent); }
+
+.ui-pop {
+  position: absolute; z-index: 30; transform: translateX(-50%); display: flex; gap: 0.4rem; padding: 0.4rem;
+  background: var(--surface-solid, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22); animation: ui-pop-in 0.14s ease-out; font-family: var(--font-body);
+}
+.ui-pop-note { display: block; width: min(22rem, calc(100vw - 2rem)); padding: 0.75rem; }
+.ui-pop-quote, .ui-quote {
+  border-left: 3px solid #facc15; padding-left: 0.75rem; font-size: 0.9rem; color: var(--muted);
+}
+.ui-pop-quote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8rem; }
+.ui-quote { color: var(--ink); font-family: var(--font-read); line-height: 1.6; }
+.ui-note-chip {
+  display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0.3rem 0.25rem 0.75rem;
+  border: 1px solid var(--line); border-radius: 999px;
+}
+.ui-note-chip .ui-tool { padding: 0.15rem 0.55rem; font-size: 0.72rem; }
+
+/* focus mode: only the lesson, in a narrower column */
+html[data-focus="on"]:has(.lesson-layout) :is(.ui-top, .ui-hero, .lesson-aside) { display: none; }
+html[data-focus="on"] .lesson-layout { display: block; max-width: 50rem; }
+
+/* ---------- search (Ctrl+K) ---------- */
+.ui-search-button {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.75rem; font-size: 0.85rem;
+  border: 1px solid var(--top-line); border-radius: 999px; color: var(--top-muted); cursor: pointer;
+  background: color-mix(in srgb, var(--top-ink) 6%, transparent);
+}
+.ui-search-button:hover { color: var(--top-ink); border-color: var(--top-muted); }
+.ui-search-button kbd, .ui-palette-foot kbd {
+  font-family: var(--font-body); font-size: 0.7rem; padding: 0.05rem 0.35rem; border-radius: 0.3rem;
+  border: 1px solid currentColor; opacity: 0.7;
+}
+.ui-palette-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: flex; justify-content: center; align-items: flex-start;
+  padding: 12vh 1rem 1rem; background: rgb(0 0 0 / 0.5); backdrop-filter: blur(3px); animation: ui-fade 0.12s ease-out;
+}
+.ui-palette {
+  width: min(40rem, 100%); max-height: 70vh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface-solid, var(--bg)); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 30px 80px rgb(0 0 0 / 0.4); animation: ui-pop-up 0.16s ease-out;
+}
+.ui-palette-input {
+  width: 100%; padding: 1rem 1.25rem; font-size: 1.05rem; background: transparent; color: inherit;
+  border: 0; border-bottom: 1px solid var(--line); outline: none;
+}
+.ui-palette-input::placeholder { color: var(--muted); }
+.ui-palette-list { overflow-y: auto; padding: 0.4rem; }
+.ui-palette-group {
+  padding: 0.6rem 0.75rem 0.25rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ui-palette-item {
+  display: block; width: 100%; text-align: left; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 0.92rem;
+}
+.ui-palette-item[aria-selected="true"] { background: var(--accent-soft); }
+.ui-palette-item[aria-selected="true"] > span:first-child { color: var(--accent-text); }
+.ui-palette-foot {
+  display: flex; flex-wrap: wrap; gap: 1rem; padding: 0.55rem 1rem; font-size: 0.72rem; color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- toasts, loading placeholders, motion ---------- */
+.ui-toast-area {
+  position: fixed; left: 0; right: 0; bottom: 1.5rem; z-index: 70; display: flex; justify-content: center;
+  pointer-events: none;
+}
+.ui-toast {
+  padding: 0.6rem 1.1rem; font-size: 0.9rem; font-weight: 600; border-radius: 999px;
+  background: var(--ink); color: var(--bg); box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  animation: ui-pop-up 0.18s ease-out;
+}
+.ui-skel {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--soft) 25%, color-mix(in srgb, var(--soft) 55%, var(--surface)) 50%, var(--soft) 75%) 0 0 / 200% 100%;
+  animation: ui-shimmer 1.3s linear infinite;
+}
+.ui-hero .ui-skel { background: var(--hero-chip); animation: ui-pulse 1.3s ease-in-out infinite; }
+
+.ui-rise { animation: ui-rise 0.28s ease-out backwards; }
+.course-card, .ui-resume { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.course-card:hover, .ui-resume:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
+.ui-resume:hover { border-color: var(--accent); }
+.ui-progress > i { transition: width 0.5s ease; }
+.ui-btn, .ui-btn-ghost, .ui-chip, .ui-nav a, a.ui-nav-item { transition: background 0.15s, color 0.15s, border-color 0.15s, filter 0.15s; }
+
+@keyframes ui-fade { from { opacity: 0; } }
+@keyframes ui-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ui-pop-up { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes ui-pop-in { from { opacity: 0; transform: translateX(-50%) translateY(4px); } }
+@keyframes ui-shimmer { to { background-position: -200% 0; } }
+@keyframes ui-pulse { 50% { opacity: 0.5; } }
+
+/* a soft cross-fade between pages, in browsers that support it */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+html { scroll-behavior: smooth; }
+.lesson :is(h2, h3) { scroll-margin-top: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  @view-transition { navigation: none; }
+  .course-card:hover, .ui-resume:hover { transform: none; }
+}

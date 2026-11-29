@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CourseSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { UNITS, type Unit } from "@/lib/units";
@@ -105,7 +106,7 @@ async function Landing({ params }: { params: Params }) {
 
 export default function CoursePage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<p className="p-8">Loading course…</p>}>
+    <Suspense fallback={<CourseSkeleton />}>
       <Landing params={params} />
     </Suspense>
   );

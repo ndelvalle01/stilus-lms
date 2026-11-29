@@ -4,6 +4,7 @@ import { XMLParser } from "fast-xml-parser";
 import { prisma } from "../lib/db";
 import { PAGE_BREAK } from "../lib/paging";
 import { bookDir, bookFromArgs } from "../lib/books";
+import { htmlToText } from "../lib/text";
 
 const BOOK = bookFromArgs();
 const BOOK_DIR = bookDir(BOOK);
@@ -556,7 +557,7 @@ async function main() {
         const page = target ? landed.get(`${moduleId}#${target}`) : undefined;
         return `href="/lessons/${dest.id}${page && page > 1 ? `?page=${page}` : ""}${target ? `#${target}` : ""}"`;
       });
-    await prisma.lesson.update({ where: { id }, data: { content } });
+    await prisma.lesson.update({ where: { id }, data: { content, searchText: htmlToText(content) } });
   }
 
   console.log(`${BOOK}: converted ${lessons.length} lessons into ${pageTotal} pages`);

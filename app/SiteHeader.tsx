@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentLearner } from "@/lib/auth";
 import { logout } from "@/app/account/actions";
+import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
 import NavLinks from "./NavLinks";
 import ThemePicker from "./ThemePicker";
@@ -40,14 +41,15 @@ export default function SiteHeader() {
           reserved. Course content is by OpenStax under Creative Commons licenses, credited on each page.
         </span>
       </p>
-      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-2 text-sm">
+      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2 text-sm">
         <a className="ui-brand" href="/" aria-label="StaxLib LMS, Course Library">
           <Logo className="h-[30px] w-auto" />
         </a>
         <Suspense fallback={<span />}>
           <NavLinks />
         </Suspense>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <CommandPalette />
           <ThemePicker />
           <Suspense fallback={<span>…</span>}>
             <AccountBar />

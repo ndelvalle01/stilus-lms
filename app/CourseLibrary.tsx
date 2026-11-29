@@ -15,7 +15,32 @@ export type LibraryCourse = {
   nextLessonId: number | null; // the first lesson not yet finished
 };
 
+// A lesson the learner opened recently, for the "Continue where you left off" row.
+export type RecentLesson = {
+  lessonId: number;
+  title: string;
+  course: string;
+  chapter: string;
+  subject: string;
+  icon: string;
+  page: number;
+  pages: number;
+  finished: boolean;
+  when: string; // ISO time of the last visit
+};
+
 const MAX_LESSON_HITS = 4;
+
+// "2 hours ago", "yesterday", "3 days ago" — from an ISO time.
+function ago(iso: string) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 2) return "just now";
+  if (mins < 60) return `${mins} minutes ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "yesterday" : `${days} days ago`;
+}
 
 // What the button at the bottom of a card says and where it goes.
 function action(c: LibraryCourse) {
@@ -26,8 +51,12 @@ function action(c: LibraryCourse) {
   return { label: "Continue", href: `/lessons/${c.nextLessonId}` };
 }
 
-export default function CourseLibrary(props: { courses: LibraryCourse[]; subjects: string[] }) {
-  const { courses } = props;
+export default function CourseLibrary(props: {
+  courses: LibraryCourse[];
+  subjects: string[];
+  recent: RecentLesson[];
+}) {
+  const { courses, recent } = props;
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState("All");
 
@@ -101,7 +130,43 @@ export default function CourseLibrary(props: { courses: LibraryCourse[]; subject
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-6 py-10">
+      <main className="ui-rise mx-auto w-full max-w-6xl px-6 py-10">
+        {recent.length > 0 && !q && subject === "All" && (
+          <section aria-labelledby="continue-heading" className="mb-10">
+            <h2 id="continue-heading" className="ui-label">
+              Continue where you left off
+            </h2>
+            <ul className="mt-3 grid gap-4 lg:grid-cols-3">
+              {recent.map((r) => {
+                const pct = r.finished ? 100 : Math.round(((r.page - 1) / r.pages) * 100);
+                const href = r.page > 1 ? `/lessons/${r.lessonId}?page=${r.page}` : `/lessons/${r.lessonId}`;
+                return (
+                  <li key={r.lessonId}>
+                    <a
+                      href={href}
+                      className={`ui-card ui-resume subj-${r.subject.toLowerCase().replace(/\s+/g, "-")} flex h-full items-start gap-4 p-4`}
+                    >
+                      <span className="ui-icon" aria-hidden="true">{r.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs text-muted">{r.course}</span>
+                        <span className="mt-0.5 block font-semibold leading-snug">{r.title}</span>
+                        <span className="mt-0.5 block truncate text-xs text-muted">{r.chapter}</span>
+                        <span className="ui-progress mt-3 block" aria-hidden="true">
+                          <i style={{ width: `${pct}%` }} />
+                        </span>
+                        <span className="mt-2 flex justify-between gap-2 text-xs text-muted">
+                          <span>{r.finished ? "Completed" : `Page ${r.page} of ${r.pages}`}</span>
+                          <span suppressHydrationWarning>{ago(r.when)}</span>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         {courses.length === 0 ? (
           <p>No course imported yet.</p>
         ) : shown.length === 0 ? (

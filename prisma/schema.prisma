@@ -51,6 +51,10 @@ model Lesson {
   summary     Json?
   module      Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   assessments Assessment[]
+  searchText String @default("")
+  visits LessonVisit[]
+  highlights Highlight[]
+  bookmarks Bookmark[]
 
   @@unique([moduleId, position])
 }
@@ -105,6 +109,9 @@ model Learner {
   passwordHash String?
   enrollments Enrollment[]
   attempts    Attempt[]
+  visits LessonVisit[]
+  highlights Highlight[]
+  bookmarks Bookmark[]
 }
 
 model Enrollment {
@@ -173,4 +180,49 @@ model ExerciseResult {
   assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, assessmentId])
+}
+
+// The page of a lesson a learner last had open ("Continue where you left off").
+model LessonVisit {
+  id        Int      @id @default(autoincrement())
+  learnerId Int
+  lessonId  Int
+  page      Int      @default(1)
+  updatedAt DateTime @updatedAt
+  learner   Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerId, lessonId])
+  @@index([learnerId, updatedAt])
+}
+
+// A passage a learner marked, with an optional note. The passage is located by
+// its character positions in the page's text, and by its wording as a fallback.
+model Highlight {
+  id          Int      @id @default(autoincrement())
+  learnerId   Int
+  lessonId    Int
+  page        Int
+  startOffset Int
+  endOffset   Int
+  quote       String
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  learner     Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([learnerId, lessonId])
+}
+
+model Bookmark {
+  id        Int      @id @default(autoincrement())
+  learnerId Int
+  lessonId  Int
+  page      Int
+  createdAt DateTime @default(now())
+  learner   Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerId, lessonId, page])
 }

@@ -4,8 +4,11 @@ import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { splitPages } from "@/lib/paging";
 import Banner, { chapterFrame } from "@/app/Banner";
+import { LessonSkeleton } from "@/app/Skeletons";
 import Exercise from "./Exercise";
 import LessonSummary from "./LessonSummary";
+import Outline from "./Outline";
+import Reader from "./Reader";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -87,15 +90,46 @@ async function LessonView({ params, searchParams }: Props) {
   const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pages.length) : 1;
   const isLastPage = page === pages.length;
 
-  // Reaching the last page completes the lesson for a signed-in learner.
   const learner = await getCurrentLearner();
-  if (learner && isLastPage) {
-    await prisma.lessonProgress.upsert({
-      where: { learnerId_lessonId: { learnerId: learner.id, lessonId: lesson.id } },
-      update: {},
-      create: { learnerId: learner.id, lessonId: lesson.id },
+  const mine = learner ? { learnerId: learner.id, lessonId: lesson.id } : null;
+
+  // Where this learner was last time, read before this visit is recorded.
+  const lastVisit = mine
+    ? await prisma.lessonVisit.findUnique({ where: { learnerId_lessonId: mine }, select: { page: true } })
+    : null;
+  const pageAsked = (await searchParams).page !== undefined;
+  const resumePage =
+    !pageAsked && lastVisit && lastVisit.page > 1 && lastVisit.page <= pages.length ? lastVisit.page : null;
+
+  // Reaching the last page completes the lesson for a signed-in learner.
+  let justCompleted = false;
+  if (mine) {
+    await prisma.lessonVisit.upsert({
+      where: { learnerId_lessonId: mine },
+      update: { page },
+      create: { ...mine, page },
     });
+    if (isLastPage) {
+      const already = await prisma.lessonProgress.findUnique({ where: { learnerId_lessonId: mine } });
+      if (!already) {
+        await prisma.lessonProgress.create({ data: mine });
+        justCompleted = true;
+      }
+    }
   }
+  const [highlights, bookmark] = mine
+    ? await Promise.all([
+        prisma.highlight.findMany({
+          where: { ...mine, page },
+          orderBy: { startOffset: "asc" },
+          select: { id: true, startOffset: true, endOffset: true, quote: true, note: true },
+        }),
+        prisma.bookmark.findUnique({
+          where: { learnerId_lessonId_page: { ...mine, page } },
+          select: { id: true },
+        }),
+      ])
+    : [[], null];
   const completed = learner
     ? await prisma.lessonProgress.findMany({
         where: { learnerId: learner.id, lessonId: { in: chapter.lessons.map((l) => l.id) } },
@@ -122,6 +156,11 @@ async function LessonView({ params, searchParams }: Props) {
   ];
   const position = `Lesson ${lesson.position} of ${chapter.lessons.length}`;
 
+  // Where the arrow keys go: the neighbouring page, or the neighbouring lesson at either end.
+  const pageHref = (n: number) => (n === 1 ? `/lessons/${lesson.id}` : `/lessons/${lesson.id}?page=${n}`);
+  const prevHref = page > 1 ? pageHref(page - 1) : prev ? `/lessons/${prev.id}` : null;
+  const nextHref = page < pages.length ? pageHref(page + 1) : next ? `/lessons/${next.id}` : null;
+
   return (
     <>
       <Banner
@@ -132,8 +171,8 @@ async function LessonView({ params, searchParams }: Props) {
         bar={theme.bar}
       />
 
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
-        <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+      <div className="lesson-layout ui-rise mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
+        <aside className="lesson-aside order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
           <nav aria-label="Lessons in this chapter" className={`${CARD} p-4`}>
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>
               Chapter {chapter.position}
@@ -173,14 +212,39 @@ async function LessonView({ params, searchParams }: Props) {
             ))}
           </nav>
           <LessonSummary summary={lesson.summary} pages={pages.length} badge={theme.badge} />
+          <Outline key={page} cardClass={CARD} badge={theme.badge} />
         </aside>
 
         <main className="min-w-0">
           <Pager lessonId={lesson.id} page={page} total={pages.length} current={theme.badge} label="Pages, top" />
 
-          <article
-            className={`lesson ${CARD} p-6 sm:p-10 ${pages.length > 1 ? "my-4" : ""}`}
-            dangerouslySetInnerHTML={{ __html: pages[page - 1] }}
+          {resumePage && (
+            <p className="ui-card mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+              <span>Last time you were on page {resumePage} of this lesson.</span>
+              <a className="ui-link" href={pageHref(resumePage)}>
+                Resume on page {resumePage} →
+              </a>
+            </p>
+          )}
+
+          <Reader
+            key={`${lesson.id}-${page}`}
+            lessonId={lesson.id}
+            page={page}
+            html={pages[page - 1]}
+            cardClass={`lesson ${CARD} p-6 sm:p-10 ${pages.length > 1 ? "mb-4" : ""}`}
+            prevHref={prevHref}
+            nextHref={nextHref}
+            highlights={highlights.map((h) => ({
+              id: h.id,
+              start: h.startOffset,
+              end: h.endOffset,
+              quote: h.quote,
+              note: h.note,
+            }))}
+            bookmarked={bookmark !== null}
+            signedIn={learner !== null}
+            justCompleted={justCompleted}
           />
 
           <Pager lessonId={lesson.id} page={page} total={pages.length} current={theme.badge} label="Pages, bottom" />
@@ -233,7 +297,7 @@ async function LessonView({ params, searchParams }: Props) {
 
 export default function Page({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<p className="p-8">Loading lesson…</p>}>
+    <Suspense fallback={<LessonSkeleton />}>
       <LessonView params={params} searchParams={searchParams} />
     </Suspense>
   );
