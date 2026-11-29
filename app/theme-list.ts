@@ -2,6 +2,7 @@
 // under [data-theme="<id>"].
 export const THEMES_LIST = [
   { id: "clean", label: "Clean" },
+  { id: "mint", label: "Mint" },
   { id: "vibrant", label: "Vibrant" },
   { id: "dark", label: "Dark" },
   { id: "crimson", label: "Crimson" },
