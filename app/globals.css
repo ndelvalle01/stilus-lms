@@ -470,6 +470,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 .subj-business { --subj: #ea580c; }
 .subj-computer-science { --subj: #14b8a6; }
 .subj-social-sciences { --subj: #db2777; }
+.subj-nursing { --subj: #e11d48; }
 .subj-history { --subj: #b45309; }
 .subj-philosophy { --subj: #9333ea; }
 

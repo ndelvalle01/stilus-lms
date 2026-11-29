@@ -15,6 +15,7 @@ export type Book = {
 
 export const SUBJECTS = [
   "Science",
+  "Nursing",
   "Physics",
   "Mathematics",
   "Computer Science",
@@ -306,6 +307,62 @@ export const BOOKS: Record<string, Book> = {
     blurb: "How the nervous system produces sensation, movement, emotion, learning, and behavior.",
     subject: "Social Sciences",
     icon: "N",
+  },
+  "biology-2e": {
+    repo: "osbooks-biology-bundle",
+    collection: "biology-2e.collection.xml",
+    blurb: "The chemistry of life, cells, genetics, evolution, diversity, plants, animals, and ecology.",
+    subject: "Science",
+    icon: "❋",
+  },
+  "microbiology": {
+    repo: "osbooks-microbiology",
+    collection: "microbiology.collection.xml",
+    blurb: "Bacteria, viruses, fungi, and parasites; immunity, infection, and disease.",
+    subject: "Science",
+    icon: "µ",
+  },
+  "anatomy-and-physiology-2e": {
+    repo: "osbooks-anatomy-physiology",
+    collection: "anatomy-and-physiology-2e.collection.xml",
+    blurb: "The structure and function of the human body, system by system.",
+    subject: "Science",
+    icon: "♥",
+  },
+  "chemistry-2e": {
+    repo: "osbooks-chemistry-bundle",
+    collection: "chemistry-2e.collection.xml",
+    blurb: "Atoms, bonding, reactions, thermodynamics, equilibrium, and electrochemistry.",
+    subject: "Science",
+    icon: "⚗",
+  },
+  "organic-chemistry": {
+    repo: "osbooks-organic-chemistry",
+    collection: "organic-chemistry.collection.xml",
+    blurb: "Structure, reactions, and mechanisms of carbon compounds, through biomolecules.",
+    subject: "Science",
+    icon: "⬡",
+  },
+  "nutrition": {
+    repo: "osbooks-nursing-external-bundle",
+    collection: "nutrition.collection.xml",
+    blurb: "Nutrition science and its application to nursing care across body systems.",
+    subject: "Nursing",
+    icon: "N",
+  },
+  "pharmacology": {
+    repo: "osbooks-nursing-external-bundle",
+    collection: "pharmacology.collection.xml",
+    blurb: "Drug classes, actions, and nursing considerations across body systems.",
+    subject: "Nursing",
+    icon: "℞",
+  },
+  "population-health": {
+    repo: "osbooks-nursing-external-bundle",
+    collection: "population-health.collection.xml",
+    blurb: "Community and public health nursing: populations, equity, and care planning.",
+    subject: "Nursing",
+    icon: "P",
   },
 };
 
