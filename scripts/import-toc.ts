@@ -7,10 +7,13 @@ import { bookDir, bookFromArgs, collectionFile } from "../lib/books";
 const BOOK = bookFromArgs();
 const BOOK_DIR = bookDir(BOOK);
 
+// Books differ in whether they write tags as <col:content> or plain <content>,
+// so prefixes are dropped and every book reads the same way.
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
-  isArray: (name) => name === "col:subcollection" || name === "col:module",
+  removeNSPrefix: true,
+  isArray: (name) => name === "subcollection" || name === "module",
 });
 
 // Titles can carry numbered character codes such as &#x2019; (a curly apostrophe).
@@ -37,25 +40,24 @@ function lessonTitle(moduleId: string): string {
 // units (a section holding sections); those are opened up so that a chapter
 // is always the section that directly holds the lessons.
 function chaptersOf(content: any): any[] {
-  return (content?.["col:subcollection"] ?? []).flatMap((section: any) => {
-    const inner = section["col:content"] ?? {};
-    return (inner["col:subcollection"] ?? []).length > 0 ? chaptersOf(inner) : [section];
+  return (content?.subcollection ?? []).flatMap((section: any) => {
+    const inner = section.content ?? {};
+    return (inner.subcollection ?? []).length > 0 ? chaptersOf(inner) : [section];
   });
 }
 
 async function main() {
   const file = collectionFile(BOOK);
-  const book = parser.parse(readFileSync(file, "utf8"))["col:collection"];
+  const book = parser.parse(readFileSync(file, "utf8")).collection;
 
-  // Some collection files write the metadata tag with a "col:" prefix.
-  const meta = book.metadata ?? book["col:metadata"];
-  const slug = text(meta["md:slug"]);
+  const meta = book.metadata;
+  const slug = text(meta.slug);
   if (slug !== BOOK) throw new Error(`${file} is for "${slug}", expected "${BOOK}"`);
-  const title = text(meta["md:title"]);
+  const title = text(meta.title);
   const courseData = {
     title,
     sourceBook: title,
-    license: text(meta["md:license"]),
+    license: text(meta.license),
     attributionUrl: `https://openstax.org/books/${slug}/pages/1-introduction`,
   };
   const course = await prisma.course.upsert({
@@ -64,16 +66,16 @@ async function main() {
     create: { slug, ...courseData },
   });
 
-  const chapters = chaptersOf(book["col:content"]);
+  const chapters = chaptersOf(book.content);
   for (const [i, chapter] of chapters.entries()) {
-    const chapterTitle = text(chapter["md:title"]);
+    const chapterTitle = text(chapter.title);
     const mod = await prisma.module.upsert({
       where: { courseId_position: { courseId: course.id, position: i + 1 } },
       update: { title: chapterTitle },
       create: { courseId: course.id, position: i + 1, title: chapterTitle },
     });
 
-    const sections = chapter["col:content"]["col:module"] ?? [];
+    const sections = chapter.content?.module ?? [];
     for (const [j, section] of sections.entries()) {
       const id = section["@_document"];
       const lessonData = {

@@ -20,6 +20,7 @@ export const SUBJECTS = [
   "Computer Science",
   "Economics",
   "Business",
+  "Social Sciences",
   "History",
   "Philosophy",
 ] as const;
@@ -256,6 +257,55 @@ export const BOOKS: Record<string, Book> = {
     blurb: "U.S. history told through narratives, decision points, debates, and primary sources.",
     subject: "History",
     icon: "L",
+  },
+  "psychology-2e": {
+    repo: "osbooks-psychology",
+    collection: "psychology-2e.collection.xml",
+    blurb: "The science of mind and behavior: biology, learning, memory, development, and disorders.",
+    subject: "Social Sciences",
+    icon: "ψ",
+  },
+  "introduction-sociology-3e": {
+    repo: "osbooks-introduction-sociology",
+    collection: "introduction-sociology-3e.collection.xml",
+    blurb: "Society, culture, inequality, institutions, and social change.",
+    subject: "Social Sciences",
+    icon: "S",
+  },
+  "american-government-4e": {
+    repo: "osbooks-american-government",
+    collection: "american-government-4e.collection.xml",
+    blurb: "The Constitution, civil liberties, political behavior, and the institutions of U.S. government.",
+    subject: "Social Sciences",
+    icon: "★",
+  },
+  "introduction-political-science": {
+    repo: "osbooks-introduction-political-science",
+    collection: "introduction-political-science.collection.xml",
+    blurb: "Political ideas, behavior, institutions, and international relations around the world.",
+    subject: "Social Sciences",
+    icon: "P",
+  },
+  "introduction-anthropology": {
+    repo: "osbooks-introduction-anthropology",
+    collection: "introduction-anthropology.collection.xml",
+    blurb: "Human origins, language, culture, kinship, religion, and the diversity of human life.",
+    subject: "Social Sciences",
+    icon: "A",
+  },
+  "lifespan-development": {
+    repo: "osbooks-lifespan-development",
+    collection: "lifespan-development.collection.xml",
+    blurb: "Human growth from conception to the end of life: physical, cognitive, and social.",
+    subject: "Social Sciences",
+    icon: "∞",
+  },
+  "introduction-behavioral-neuroscience": {
+    repo: "osbooks-neuroscience",
+    collection: "introduction-behavioral-neuroscience.collection.xml",
+    blurb: "How the nervous system produces sensation, movement, emotion, learning, and behavior.",
+    subject: "Social Sciences",
+    icon: "N",
   },
 };
 

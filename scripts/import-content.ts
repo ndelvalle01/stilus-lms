@@ -288,7 +288,8 @@ function renderNode(node: Node, ctx: Ctx): string {
       return kids({ alt: a.alt ?? "" });
     case "image":
       // The book is named so the right file is served when two books share a file name.
-      return `<img src="/book-media/${esc(path.basename(a.src ?? ""))}?b=${BOOK}" alt="${esc(ctx.alt)}" loading="lazy">`;
+      // The file name is encoded so names with spaces, "&" or "#" still load.
+      return `<img src="/book-media/${encodeURIComponent(path.basename(a.src ?? ""))}?b=${BOOK}" alt="${esc(ctx.alt)}" loading="lazy">`;
     case "caption":
       return `<figcaption>${kids()}</figcaption>`;
     case "list": {
