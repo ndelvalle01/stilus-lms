@@ -750,3 +750,43 @@ mark.hl.flash { animation: hl-flash 0.8s ease-in-out 2; }
 @keyframes hl-flash { 50% { background: color-mix(in srgb, #fb923c 75%, transparent); } }
 .ui-page-note { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 0.75rem; }
 .ui-page-note .ui-tool { padding: 0.15rem 0.55rem; font-size: 0.72rem; }
+
+/* ---------- exam builder, roles and entitlements ---------- */
+.ui-staff { border-top: 1px solid var(--top-line); background: color-mix(in srgb, var(--top-ink) 5%, transparent); }
+.ui-role, .ui-status {
+  display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.02em; white-space: nowrap; border: 1px solid transparent;
+}
+.ui-role-admin { background: #7c3aed; color: #fff; }
+.ui-role-teacher { background: #0d9488; color: #fff; }
+.ui-role-learner { background: var(--soft); color: var(--ink); border-color: var(--line); }
+.ui-status-draft { background: var(--soft); color: var(--ink); border-color: var(--line); }
+.ui-status-in_review { background: #f59e0b; color: #1c1917; }
+.ui-status-verified { background: #0d9488; color: #fff; }
+.ui-status-published { background: #16a34a; color: #fff; }
+.ui-status-retired { background: transparent; color: var(--muted); border-color: var(--line); }
+.ui-flash { padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; border: 1px solid; }
+.ui-flash-ok { border-color: #16a34a; background: color-mix(in srgb, #16a34a 12%, transparent); }
+.ui-flash-error { border-color: #dc2626; background: color-mix(in srgb, #dc2626 12%, transparent); }
+.ui-table { border-collapse: collapse; }
+.ui-table th, .ui-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ui-table thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.ui-table tbody th { font-weight: 600; }
+.ui-table .text-center { text-align: center; }
+.ui-table .text-right { text-align: right; }
+.ui-table input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.ui-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; counter-reset: step; font-size: 0.8rem; font-weight: 600; }
+.ui-steps li {
+  counter-increment: step; padding: 0.25rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+}
+.ui-steps li::before { content: counter(step) ". "; }
+.ui-steps li[aria-current="step"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ui-lesson-pane {
+  max-height: 34rem; overflow-y: auto; padding: 1rem 1.25rem; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); background: var(--bg); font-size: 0.95rem;
+}
+.ui-lesson-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-pool { border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 0.75rem 0.9rem; }
+.ui-right { color: var(--ok, #16a34a); font-weight: 600; }
+.ui-editing { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-btn:disabled { opacity: 0.45; cursor: not-allowed; }

@@ -17,7 +17,7 @@ async function ExamOverview({ params }: Props) {
   if (!Number.isInteger(examId)) notFound();
 
   const exam = await prisma.assessment.findFirst({
-    where: { id: examId, kind: "EXAM" },
+    where: { id: examId, kind: "EXAM", status: "PUBLISHED" },
     include: {
       module: {
         include: {

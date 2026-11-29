@@ -52,7 +52,7 @@ async function Dashboard() {
         orderBy: { position: "asc" },
         include: {
           lessons: { select: { id: true } },
-          assessments: { where: { kind: "EXAM" }, select: { id: true, title: true } },
+          assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
         },
       },
     },

@@ -56,6 +56,7 @@ model Lesson {
   highlights Highlight[]
   bookmarks Bookmark[]
   pageNotes PageNote[]
+  sourcedQuestions Question[] @relation("QuestionSource")
 
   @@unique([moduleId, position])
 }
@@ -72,6 +73,16 @@ model Assessment {
   lesson           Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
   questions        Question[]
   attempts         Attempt[]
+  status ExamStatus @default(PUBLISHED)
+  authorId Int?
+  verifiedById Int?
+  verifiedAt DateTime?
+  publishedAt DateTime?
+  reviewNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  author Learner? @relation("ExamAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  verifiedBy Learner? @relation("ExamVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
 }
 
 model Question {
@@ -83,6 +94,11 @@ model Question {
   assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   choices      Choice[]
   responses    Response[]
+  sourceLessonId Int?
+  verifiedById Int?
+  verifiedAt DateTime?
+  sourceLesson Lesson? @relation("QuestionSource", fields: [sourceLessonId], references: [id], onDelete: SetNull)
+  verifiedBy Learner? @relation("QuestionVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
 
   @@unique([assessmentId, position])
 }
@@ -114,6 +130,10 @@ model Learner {
   highlights Highlight[]
   bookmarks Bookmark[]
   pageNotes PageNote[]
+  role Role @default(LEARNER)
+  authoredExams Assessment[] @relation("ExamAuthor")
+  verifiedExams Assessment[] @relation("ExamVerifier")
+  verifiedQuestions Question[] @relation("QuestionVerifier")
 }
 
 model Enrollment {
@@ -242,4 +262,35 @@ model PageNote {
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, lessonId, page])
+}
+
+// What an account may do: a learner studies, a teacher builds exams, the Admin has full control.
+enum Role {
+  LEARNER
+  TEACHER
+  ADMIN
+}
+
+// The life of a teacher's exam. Imported exams are PUBLISHED from the start.
+enum ExamStatus {
+  DRAFT
+  IN_REVIEW
+  VERIFIED
+  PUBLISHED
+  RETIRED
+}
+
+// The CRUDA table: for each role and resource, whether it may
+// Create, Read, Update, Delete and Assign.
+model Entitlement {
+  id        Int     @id @default(autoincrement())
+  role      Role
+  resource  String
+  canCreate Boolean @default(false)
+  canRead   Boolean @default(false)
+  canUpdate Boolean @default(false)
+  canDelete Boolean @default(false)
+  canAssign Boolean @default(false)
+
+  @@unique([role, resource])
 }

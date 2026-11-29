@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getCurrentLearner } from "@/lib/auth";
+import { ROLE_LABEL, asRole, can } from "@/lib/entitlements";
 import { logout } from "@/app/account/actions";
 import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
@@ -24,6 +25,27 @@ async function AccountBar() {
       <span className="hidden lg:inline">{learner.name}</span>
       <button className="ui-top-link cursor-pointer">Sign out</button>
     </form>
+  );
+}
+
+// A second, slim bar for teachers and the Admin, with the pages only they use.
+async function StaffBar() {
+  const learner = await getCurrentLearner();
+  if (!learner) return null;
+  const [teach, users, table] = await Promise.all([
+    can(learner, "exam", "read"),
+    can(learner, "user", "read"),
+    can(learner, "entitlement", "read"),
+  ]);
+  if (!teach && !users && !table) return null;
+  return (
+    <nav aria-label="Teaching and administration" className="ui-staff">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
+        <span className={`ui-role ui-role-${asRole(learner.role).toLowerCase()}`}>{ROLE_LABEL[asRole(learner.role)]}</span>
+        {teach && <a className="ui-top-link" href="/teach">Exam Builder</a>}
+        {(users || table) && <a className="ui-top-link" href="/admin">Users and entitlements</a>}
+      </div>
+    </nav>
   );
 }
 
@@ -56,6 +78,9 @@ export default function SiteHeader() {
           </Suspense>
         </div>
       </div>
+      <Suspense fallback={null}>
+        <StaffBar />
+      </Suspense>
     </div>
   );
 }

@@ -8,7 +8,7 @@ const GRACE_MS = 30_000; // allowance for network delay on a timed exam
 
 export async function startAttempt(formData: FormData) {
   const assessmentId = Number(formData.get("assessmentId"));
-  const exam = await prisma.assessment.findFirst({ where: { id: assessmentId, kind: "EXAM" } });
+  const exam = await prisma.assessment.findFirst({ where: { id: assessmentId, kind: "EXAM", status: "PUBLISHED" } });
   if (!exam) throw new Error("Exam not found");
 
   const learner = await requireLearner();

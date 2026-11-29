@@ -132,7 +132,8 @@ async function main() {
       };
 
       const existing = await prisma.assessment.findFirst({
-        where: { kind: rule.kind, moduleId, lessonId },
+        // authorId null: only imported assessments. A teacher's exam in the same chapter is left alone.
+        where: { kind: rule.kind, moduleId, lessonId, authorId: null },
       });
       const assessment = existing
         ? await prisma.assessment.update({ where: { id: existing.id }, data })

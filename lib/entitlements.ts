@@ -1,0 +1,83 @@
+import { prisma } from "./db";
+
+// Who may do what. Each role has one row per resource in the Entitlement table,
+// with five switches: Create, Read, Update, Delete, Assign (CRUDA).
+// A role with no row for a resource gets the defaults below.
+
+export const ROLES = ["ADMIN", "TEACHER", "LEARNER"] as const;
+export type Role = (typeof ROLES)[number];
+export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Admin", TEACHER: "Teacher", LEARNER: "Learner" };
+
+export const ACTIONS = ["create", "read", "update", "delete", "assign"] as const;
+export type Action = (typeof ACTIONS)[number];
+export const ACTION_LABEL: Record<Action, string> = {
+  create: "Create",
+  read: "Read",
+  update: "Update",
+  delete: "Delete",
+  assign: "Assign",
+};
+
+export const RESOURCES = [
+  {
+    id: "exam",
+    label: "Exams and questions",
+    note: "Build exams in the Exam Builder. Update includes verifying another teacher's exam; Assign publishes a verified exam to its course.",
+  },
+  { id: "user", label: "Users and roles", note: "See the list of accounts. Assign changes an account's role." },
+  { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
+] as const;
+export type Resource = (typeof RESOURCES)[number]["id"];
+
+export type Switches = Record<Action, boolean>;
+const NONE: Switches = { create: false, read: false, update: false, delete: false, assign: false };
+const FULL: Switches = { create: true, read: true, update: true, delete: true, assign: true };
+
+// What a role may do when the table has no row for it.
+const DEFAULTS: Record<Role, Partial<Record<Resource, Switches>>> = {
+  ADMIN: {}, // the Admin always has full control; see entitlementsFor
+  TEACHER: { exam: FULL },
+  LEARNER: {},
+};
+
+export const asRole = (value: unknown): Role => (ROLES.includes(value as Role) ? (value as Role) : "LEARNER");
+
+// Every resource's switches for one role, as the table stands now.
+export async function entitlementsFor(role: Role): Promise<Record<Resource, Switches>> {
+  const all = {} as Record<Resource, Switches>;
+  if (role === "ADMIN") {
+    for (const r of RESOURCES) all[r.id] = FULL;
+    return all;
+  }
+  const rows = await prisma.entitlement.findMany({ where: { role } });
+  for (const r of RESOURCES) {
+    const row = rows.find((x) => x.resource === r.id);
+    all[r.id] = row
+      ? {
+          create: row.canCreate,
+          read: row.canRead,
+          update: row.canUpdate,
+          delete: row.canDelete,
+          assign: row.canAssign,
+        }
+      : (DEFAULTS[role][r.id] ?? NONE);
+  }
+  return all;
+}
+
+// May this person do this? Signed-out visitors may do nothing.
+export async function can(person: { role: unknown } | null, resource: Resource, action: Action) {
+  if (!person) return false;
+  const role = asRole(person.role);
+  if (role === "ADMIN") return true;
+  return (await entitlementsFor(role))[resource][action];
+}
+
+// The table column behind each switch.
+export const COLUMN: Record<Action, "canCreate" | "canRead" | "canUpdate" | "canDelete" | "canAssign"> = {
+  create: "canCreate",
+  read: "canRead",
+  update: "canUpdate",
+  delete: "canDelete",
+  assign: "canAssign",
+};

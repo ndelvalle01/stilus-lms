@@ -16,7 +16,7 @@ async function Landing({ params }: { params: Params }) {
         orderBy: { position: "asc" },
         include: {
           lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
-          assessments: { where: { kind: "EXAM" }, select: { id: true, title: true } },
+          assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
         },
       },
     },

@@ -1,0 +1,39 @@
+import { prisma } from "../lib/db";
+
+// Makes one account the Admin, with full control of the platform.
+// There is one Admin: if another account holds the role, this refuses unless
+// --replace is given, in which case the former Admin becomes a Teacher.
+//   npx tsx scripts/make-admin.ts <email> [--replace]
+async function main() {
+  const email = process.argv[2];
+  const replace = process.argv.includes("--replace");
+  if (!email || email.startsWith("--")) {
+    console.error("Usage: npx tsx scripts/make-admin.ts <email> [--replace]");
+    process.exitCode = 1;
+    return;
+  }
+  const person = await prisma.learner.findUnique({ where: { email } });
+  if (!person) {
+    console.error(`No account with the email ${email}. Register it on the site first.`);
+    process.exitCode = 1;
+    return;
+  }
+  const others = await prisma.learner.findMany({ where: { role: "ADMIN", id: { not: person.id } } });
+  if (others.length > 0 && !replace) {
+    console.error(`${others[0].email} is already the Admin. Add --replace to hand the role over.`);
+    process.exitCode = 1;
+    return;
+  }
+  await prisma.$transaction([
+    prisma.learner.updateMany({ where: { role: "ADMIN", id: { not: person.id } }, data: { role: "TEACHER" } }),
+    prisma.learner.update({ where: { id: person.id }, data: { role: "ADMIN" } }),
+  ]);
+  console.log(`${person.name} <${person.email}> is now the Admin.`);
+}
+
+main()
+  .catch((e) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
