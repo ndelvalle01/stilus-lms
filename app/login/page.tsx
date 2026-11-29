@@ -23,7 +23,7 @@ export default function Page({ searchParams }: Props) {
   return (
     <>
       <Banner
-        crumbs={[{ label: "OpenStax LMS", href: "/" }]}
+        crumbs={[{ label: "Staxlib LMS", href: "/" }]}
         title="Sign in"
         subtitle="Your exam attempts and progress are saved to your account."
         tabs={[{ label: "⌂ All courses", href: "/" }]}

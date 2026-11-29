@@ -26,7 +26,7 @@ export default function SiteHeader() {
   return (
     <div className="text-white" style={{ backgroundColor: "#1e1b4b" }}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-2 text-sm">
-        <a className="font-semibold" href="/">OpenStax LMS</a>
+        <a className="font-semibold" href="/">Staxlib LMS</a>
         <Suspense fallback={<span>…</span>}>
           <AccountBar />
         </Suspense>
