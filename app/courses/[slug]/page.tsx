@@ -55,27 +55,24 @@ async function Landing({ params }: { params: Params }) {
 
   return (
     <>
-      <header
-        className="text-white"
-        style={{ backgroundImage: "linear-gradient(135deg, #312e81, #7e22ce 55%, #c026d3)" }}
-      >
-        <div className="mx-auto max-w-6xl px-6 py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest opacity-80">
-            <a href="/" className="underline-offset-4 hover:underline">
-              ← All courses
+      <header className="ui-hero">
+        <div className="mx-auto max-w-6xl px-6 py-12">
+          <p className="ui-eyebrow">
+            <a href="/" className="ui-crumb">
+              ← Course Library
             </a>{" "}
             · OpenStax course
           </p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">{course.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg opacity-90">
+          <h1 className="ui-hero-title mt-2 text-4xl sm:text-5xl">{course.title}</h1>
+          <p className="ui-hero-muted mt-3 max-w-2xl text-lg">
             Read each lesson, practice with exercises, and measure your progress with chapter exams.
           </p>
 
-          <dl className="mt-8 flex flex-wrap gap-3">
+          <dl className="mt-7 flex flex-wrap gap-3">
             {stats.map((s) => (
-              <div key={s.label} className="rounded-xl bg-white/15 px-5 py-3">
-                <dd className="text-2xl font-bold">{s.value}</dd>
-                <dt className="text-sm opacity-90">{s.label}</dt>
+              <div key={s.label} className="ui-stat">
+                <dd>{s.value}</dd>
+                <dt>{s.label}</dt>
               </div>
             ))}
           </dl>
@@ -83,7 +80,7 @@ async function Landing({ params }: { params: Params }) {
           {firstLesson && (
             <a
               href={`/lessons/${firstLesson.id}`}
-              className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-semibold text-indigo-900 hover:bg-indigo-50"
+              className="ui-btn ui-btn-light mt-7 px-6 py-3"
             >
               Start with Chapter 1 →
             </a>
@@ -91,10 +88,10 @@ async function Landing({ params }: { params: Params }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <CourseTabs tabs={tabs} />
 
-        <footer className="mt-12 border-t pt-4 text-xs">
+        <footer className="mt-12 border-t border-line pt-4 text-xs text-muted">
           Content from {course.sourceBook} by OpenStax, licensed under {course.license}. Access for
           free at{" "}
           <a className="underline" href={course.attributionUrl}>

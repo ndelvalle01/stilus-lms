@@ -12,9 +12,8 @@ type Props = {
   searchParams: Promise<{ page?: string }>;
 };
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
-const BTN = "rounded-full border border-slate-300 px-3 py-1 dark:border-slate-700";
+const CARD = "ui-card";
+const BTN = "ui-btn-ghost";
 
 function Pager(props: { lessonId: number; page: number; total: number; current: string; label: string }) {
   const { lessonId, page, total, current, label } = props;
@@ -24,9 +23,9 @@ function Pager(props: { lessonId: number; page: number; total: number; current: 
   return (
     <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3 text-sm">
       {page > 1 ? (
-        <a className={`${BTN} hover:bg-slate-500/10`} href={href(page - 1)}>← Previous page</a>
+        <a className={BTN} href={href(page - 1)}>← Previous page</a>
       ) : (
-        <span className={`${BTN} opacity-40`} aria-disabled="true">← Previous page</span>
+        <span className={BTN} aria-disabled="true">← Previous page</span>
       )}
       <ol className="flex flex-wrap gap-1">
         {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
@@ -36,7 +35,7 @@ function Pager(props: { lessonId: number; page: number; total: number; current: 
                 {n}
               </span>
             ) : (
-              <a className="block rounded-md px-3 py-1 hover:bg-slate-500/10" href={href(n)} aria-label={`Page ${n}`}>
+              <a className="block rounded-md px-3 py-1 hover:bg-soft" href={href(n)} aria-label={`Page ${n}`}>
                 {n}
               </a>
             )}
@@ -44,9 +43,9 @@ function Pager(props: { lessonId: number; page: number; total: number; current: 
         ))}
       </ol>
       {page < total ? (
-        <a className={`${BTN} hover:bg-slate-500/10`} href={href(page + 1)}>Next page →</a>
+        <a className={BTN} href={href(page + 1)}>Next page →</a>
       ) : (
-        <span className={`${BTN} opacity-40`} aria-disabled="true">Next page →</span>
+        <span className={BTN} aria-disabled="true">Next page →</span>
       )}
     </nav>
   );
@@ -133,7 +132,7 @@ async function LessonView({ params, searchParams }: Props) {
         bar={theme.bar}
       />
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
         <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
           <nav aria-label="Lessons in this chapter" className={`${CARD} p-4`}>
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>
@@ -143,17 +142,17 @@ async function LessonView({ params, searchParams }: Props) {
             <ol className="mt-3 space-y-1 text-sm">
               {chapter.lessons.map((l) => {
                 const mark = done.has(l.id) && (
-                  <span className="mr-1 text-green-600" title="Completed" aria-label="Completed">✓</span>
+                  <span className="mr-1 text-ok" title="Completed" aria-label="Completed">✓</span>
                 );
                 return (
                   <li key={l.id}>
                     {l.id === lesson.id ? (
-                      <span aria-current="page" className={`block rounded-md px-2 py-1 font-semibold ${theme.badge}`}>
+                      <span aria-current="page" className={`ui-nav-item font-semibold ${theme.badge}`}>
                         {mark}
                         {l.title}
                       </span>
                     ) : (
-                      <a className="block rounded-md px-2 py-1 hover:bg-slate-500/10" href={`/lessons/${l.id}`}>
+                      <a className="ui-nav-item" href={`/lessons/${l.id}`}>
                         {mark}
                         {l.title}
                       </a>
@@ -205,23 +204,23 @@ async function LessonView({ params, searchParams }: Props) {
           {isLastPage && (
             <nav aria-label="Previous and next lesson" className="mt-8 grid gap-4 sm:grid-cols-2">
               {prev ? (
-                <a className={`${CARD} block p-4 hover:bg-slate-500/10`} href={`/lessons/${prev.id}`}>
-                  <span className="text-xs">← Previous lesson</span>
+                <a className={`${CARD} block p-4`} href={`/lessons/${prev.id}`}>
+                  <span className="text-xs text-muted">← Previous lesson</span>
                   <span className="block font-semibold">{prev.title}</span>
                 </a>
               ) : (
                 <span />
               )}
               {next && (
-                <a className={`${CARD} block p-4 hover:bg-slate-500/10 sm:text-right`} href={`/lessons/${next.id}`}>
-                  <span className="text-xs">Next lesson →</span>
+                <a className={`${CARD} block p-4 sm:text-right`} href={`/lessons/${next.id}`}>
+                  <span className="text-xs text-muted">Next lesson →</span>
                   <span className="block font-semibold">{next.title}</span>
                 </a>
               )}
             </nav>
           )}
 
-          <footer className="mt-10 border-t pt-4 text-xs">
+          <footer className="mt-10 border-t border-line pt-4 text-xs text-muted">
             Adapted from {course.sourceBook} by OpenStax, licensed under {course.license}. Converted
             to HTML for this site. Access for free at{" "}
             <a className="underline" href={course.attributionUrl}>{course.attributionUrl}</a>

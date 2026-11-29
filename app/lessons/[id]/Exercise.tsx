@@ -49,7 +49,7 @@ export default function Exercise({ assessmentId, title, questions }: Props) {
               </p>
               <div className="mt-2 space-y-2">
                 {q.choices.map((c) => {
-                  let style = "border-slate-300 dark:border-slate-700";
+                  let style = "";
                   if (done && c.isCorrect) style = "border-green-600 bg-green-600/15";
                   else if (done && c.id === pick) style = "border-red-600 bg-red-600/15";
                   return (
@@ -57,7 +57,7 @@ export default function Exercise({ assessmentId, title, questions }: Props) {
                       key={c.id}
                       disabled={done}
                       onClick={() => setPicked({ ...picked, [q.id]: c.id })}
-                      className={`block w-full rounded-lg border px-3 py-2 text-left ${style} ${done ? "" : "hover:bg-slate-500/10"}`}
+                      className={`ui-choice block w-full px-3 py-2 text-left ${style} ${done ? "pointer-events-none" : "cursor-pointer"}`}
                     >
                       {c.text}
                     </button>
@@ -79,11 +79,11 @@ export default function Exercise({ assessmentId, title, questions }: Props) {
           <p className="font-semibold">
             Score: {correct} of {questions.length}
           </p>
-          <p className="mt-1 text-sm" role="status">
+          <p className="mt-1 text-sm text-muted" role="status">
             {saved === "saved" && "Saved to your dashboard."}
             {saved === "guest" && "Sign in to save your results."}
           </p>
-          <button className="mt-2 rounded-full border border-slate-300 px-4 py-1 text-sm dark:border-slate-700" onClick={retry}>
+          <button className="ui-btn-ghost mt-2 text-sm" onClick={retry}>
             Try again
           </button>
         </div>

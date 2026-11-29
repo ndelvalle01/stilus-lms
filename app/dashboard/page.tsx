@@ -6,9 +6,8 @@ import { UNITS } from "@/lib/units";
 import { THEMES } from "@/app/themes";
 import Banner from "@/app/Banner";
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
-const HOME = [{ label: "⌂ All courses", href: "/" }];
+const CARD = "ui-card";
+const HOME = [{ label: "⌂ Course Library", href: "/" }];
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
@@ -20,7 +19,7 @@ function Bar({ value, color, label }: { value: number; color: string; label: str
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800"
+      className="h-2.5 overflow-hidden rounded-full bg-soft"
     >
       <div className={`h-2.5 rounded-full ${color}`} style={{ width: `${value}%` }} />
     </div>
@@ -32,11 +31,11 @@ async function Dashboard() {
   if (!learner) {
     return (
       <>
-        <Banner crumbs={[{ label: "Staxlib LMS", href: "/" }]} title="Course Performance Metrics" tabs={HOME} bar="bg-violet-600" />
-        <div className="mx-auto max-w-6xl px-6 py-8">
+        <Banner crumbs={[{ label: "Staxlib LMS", href: "/" }]} title="Course Performance Metrics" tabs={HOME} bar="ui-accent-bar" />
+        <div className="mx-auto w-full max-w-6xl px-6 py-8">
           <main className={`max-w-md ${CARD} p-6 sm:p-8`}>
             <p>Sign in to see your progress.</p>
-            <a className="mt-4 inline-block rounded-full bg-violet-600 px-5 py-2 font-semibold text-white hover:bg-violet-500" href="/login">
+            <a className="ui-btn mt-4" href="/login">
               Sign in
             </a>
           </main>
@@ -104,10 +103,10 @@ async function Dashboard() {
         title="Course Performance Metrics"
         subtitle={`Signed in as ${learner.name}`}
         tabs={HOME}
-        bar="bg-violet-600"
+        bar="ui-accent-bar"
       />
 
-      <main className="mx-auto max-w-6xl space-y-10 px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl space-y-10 px-6 py-8">
         {reports.map(({ course, overall, units, exams }) => (
           <section key={course.id} aria-labelledby={`course-${course.id}`}>
             <h2 id={`course-${course.id}`} className="text-2xl font-bold">
@@ -120,13 +119,13 @@ async function Dashboard() {
               <section className={`${CARD} p-6 sm:p-8`}>
                 <h3 className="text-xl font-bold">Course progress</h3>
                 <p className="mt-3 text-4xl font-bold">{percent(overall.completed, overall.total)}%</p>
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-sm text-muted">
                   {overall.completed} of {overall.total} lessons completed
                 </p>
                 <div className="mt-4">
                   <Bar
                     value={percent(overall.completed, overall.total)}
-                    color="bg-violet-600"
+                    color="ui-accent-bar"
                     label={`${course.title} progress`}
                   />
                 </div>
@@ -155,24 +154,24 @@ async function Dashboard() {
 
               <section className={`${CARD} p-6 sm:p-8 lg:col-span-2`}>
                 <h3 className="text-xl font-bold">Exams</h3>
-                <p className="mt-1 text-xs">Weighted score: recent attempts count more.</p>
+                <p className="mt-1 text-xs text-muted">Weighted score: recent attempts count more.</p>
                 {exams.length === 0 ? (
-                  <p className="mt-4 text-sm">No exams available yet.</p>
+                  <p className="mt-4 text-sm text-muted">No exams available yet.</p>
                 ) : (
-                  <table className="mt-4 w-full text-left text-sm">
+                  <table className="ui-table mt-4">
                     <thead>
-                      <tr className="border-b border-slate-300 dark:border-slate-700">
-                        <th className="py-2">Exam</th>
+                      <tr>
+                        <th>Exam</th>
                         <th>Attempts</th>
                         <th>Score</th>
                       </tr>
                     </thead>
                     <tbody>
                       {exams.map((e) => (
-                        <tr key={e.id} className="border-b border-slate-200 dark:border-slate-800">
-                          <td className="py-2">
-                            <a className="underline" href={`/exams/${e.id}`}>{e.title}</a>
-                            <span className="block text-xs">Chapter {e.chapter}</span>
+                        <tr key={e.id}>
+                          <td>
+                            <a className="ui-link" href={`/exams/${e.id}`}>{e.title}</a>
+                            <span className="block text-xs text-muted">Chapter {e.chapter}</span>
                           </td>
                           <td>{e.tries}</td>
                           <td className="font-semibold">{e.weighted === null ? "—" : `${e.weighted.toFixed(1)}%`}</td>
@@ -188,14 +187,14 @@ async function Dashboard() {
 
         <section className={`${CARD} p-6 sm:p-8`}>
           <h2 className="text-xl font-bold">Exercises</h2>
-          <p className="mt-1 text-xs">Practice sets you have completed, across all courses.</p>
+          <p className="mt-1 text-xs text-muted">Practice sets you have completed, across all courses.</p>
           {exercises.length === 0 ? (
-            <p className="mt-4 text-sm">Finish an exercise set and it will appear here.</p>
+            <p className="mt-4 text-sm text-muted">Finish an exercise set and it will appear here.</p>
           ) : (
-            <table className="mt-4 w-full text-left text-sm">
+            <table className="ui-table mt-4">
               <thead>
-                <tr className="border-b border-slate-300 dark:border-slate-700">
-                  <th className="py-2">Exercise set</th>
+                <tr>
+                  <th>Exercise set</th>
                   <th>Times</th>
                   <th>Latest</th>
                   <th>Best</th>
@@ -203,10 +202,10 @@ async function Dashboard() {
               </thead>
               <tbody>
                 {exercises.map((x) => (
-                  <tr key={x.id} className="border-b border-slate-200 dark:border-slate-800">
-                    <td className="py-2">
+                  <tr key={x.id}>
+                    <td>
                       {x.assessment.lessonId ? (
-                        <a className="underline" href={`/lessons/${x.assessment.lessonId}`}>{x.assessment.title}</a>
+                        <a className="ui-link" href={`/lessons/${x.assessment.lessonId}`}>{x.assessment.title}</a>
                       ) : (
                         x.assessment.title
                       )}

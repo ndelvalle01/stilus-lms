@@ -1,7 +1,6 @@
 type Summary = { source: string; lead: string; points: string[]; minutes: number };
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
+const CARD = "ui-card";
 
 export default function LessonSummary(props: { summary: unknown; pages: number; badge: string }) {
   const s = props.summary as Summary | null;
@@ -18,7 +17,7 @@ export default function LessonSummary(props: { summary: unknown; pages: number; 
       {s.points.length > 0 && (
         <>
           {isExtract && (
-            <p className="mt-3 text-xs font-semibold uppercase tracking-wide opacity-70">Topics</p>
+            <p className="ui-label mt-3">Topics</p>
           )}
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
             {s.points.map((p, i) => (
@@ -27,7 +26,7 @@ export default function LessonSummary(props: { summary: unknown; pages: number; 
           </ul>
         </>
       )}
-      <p className="mt-3 text-xs opacity-70">
+      <p className="mt-3 text-xs text-muted">
         {props.pages} {props.pages === 1 ? "page" : "pages"} · about {s.minutes} min read
       </p>
     </section>

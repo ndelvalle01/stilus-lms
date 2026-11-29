@@ -1,67 +1,62 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
-import { BOOKS } from "@/lib/books";
+import { getCurrentLearner } from "@/lib/auth";
+import { BOOKS, SUBJECTS } from "@/lib/books";
+import CourseLibrary, { type LibraryCourse } from "./CourseLibrary";
 
-async function Catalog() {
-  const courses = await prisma.course.findMany({
-    orderBy: { title: "asc" },
-    include: {
-      modules: {
-        select: {
-          _count: { select: { lessons: true, assessments: { where: { kind: "EXAM" } } } },
+async function Library() {
+  const [courses, learner] = await Promise.all([
+    prisma.course.findMany({
+      orderBy: { title: "asc" },
+      include: {
+        modules: {
+          orderBy: { position: "asc" },
+          include: {
+            lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
+            assessments: { where: { kind: "EXAM" }, select: { id: true } },
+          },
         },
       },
-    },
-  });
-  if (courses.length === 0) return <p className="p-8">No course imported yet.</p>;
+    }),
+    getCurrentLearner(),
+  ]);
 
-  return (
-    <ul className="grid gap-6 sm:grid-cols-2">
-      {courses.map((course) => {
-        const lessons = course.modules.reduce((n, m) => n + m._count.lessons, 0);
-        const exams = course.modules.reduce((n, m) => n + m._count.assessments, 0);
-        return (
-          <li key={course.id}>
-            <a
-              href={`/courses/${course.slug}`}
-              className="block h-full rounded-2xl border p-6 shadow-sm transition hover:border-purple-500 hover:shadow-md"
-            >
-              <p className="text-xs font-semibold uppercase tracking-widest text-purple-700">
-                OpenStax course
-              </p>
-              <h2 className="mt-1 text-2xl font-bold">{course.title}</h2>
-              <p className="mt-2 text-sm opacity-80">{BOOKS[course.slug]?.blurb}</p>
-              <p className="mt-4 text-sm">
-                {course.modules.length} chapters · {lessons} lessons · {exams}{" "}
-                {exams === 1 ? "exam" : "exams"}
-              </p>
-              <p className="mt-4 font-semibold text-purple-700">Open course →</p>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  // Which lessons the signed-in learner has finished, across every course.
+  const done = learner
+    ? new Set(
+        (
+          await prisma.lessonProgress.findMany({
+            where: { learnerId: learner.id },
+            select: { lessonId: true },
+          })
+        ).map((p) => p.lessonId)
+      )
+    : null;
+
+  const items: LibraryCourse[] = courses.map((course) => {
+    const lessons = course.modules.flatMap((m) => m.lessons); // in reading order
+    const book = BOOKS[course.slug];
+    return {
+      slug: course.slug,
+      title: course.title,
+      blurb: book?.blurb ?? "",
+      subject: book?.subject ?? "Other",
+      icon: book?.icon ?? course.title.charAt(0),
+      chapters: course.modules.length,
+      exams: course.modules.reduce((n, m) => n + m.assessments.length, 0),
+      lessons,
+      completed: done ? lessons.filter((l) => done.has(l.id)).length : null,
+      nextLessonId: done ? (lessons.find((l) => !done.has(l.id))?.id ?? null) : null,
+    };
+  });
+
+  return <CourseLibrary courses={items} subjects={[...SUBJECTS]} />;
 }
 
 export default function Home() {
   return (
-    <>
-      <header
-        className="text-white"
-        style={{ backgroundImage: "linear-gradient(135deg, #312e81, #7e22ce 55%, #c026d3)" }}
-      >
-        <div className="mx-auto max-w-6xl px-6 py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest opacity-80">Staxlib LMS</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Course Library</h1>
-          <p className="mt-3 max-w-2xl text-lg opacity-90">Pick a course to read, practice, and test yourself.</p>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-6 py-10">
-        <Suspense fallback={<p>Loading courses…</p>}>
-          <Catalog />
-        </Suspense>
-      </main>
-    </>
+    <Suspense fallback={<p className="p-8">Loading the Course Library…</p>}>
+      <Library />
+    </Suspense>
   );
 }

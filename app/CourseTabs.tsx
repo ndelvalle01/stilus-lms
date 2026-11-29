@@ -35,14 +35,10 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
               aria-selected={selected}
               aria-controls={`panel-${t.key}`}
               onClick={() => setActiveKey(t.key)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                selected
-                  ? THEMES[t.theme].active
-                  : "border-slate-300 hover:bg-slate-500/10 dark:border-slate-700"
-              }`}
+              className={`ui-chip ${selected ? THEMES[t.theme].active : ""}`}
             >
               {t.label}
-              <span className="ml-2 text-xs font-normal opacity-75">
+              <span className="text-xs font-normal opacity-75">
                 Ch {first}–{last}
               </span>
             </button>
@@ -51,13 +47,13 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
       </div>
 
       <section role="tabpanel" id={`panel-${active.key}`} aria-labelledby={`tab-${active.key}`} className="mt-6">
-        {active.blurb && <p className="text-lg">{active.blurb}</p>}
+        {active.blurb && <p className="text-lg text-muted">{active.blurb}</p>}
 
         <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {active.chapters.map((c) => (
             <article
               key={c.id}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="ui-card overflow-hidden"
             >
               <div className={`h-1.5 ${theme.bar}`} />
               <div className="p-4">

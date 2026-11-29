@@ -7,8 +7,7 @@ import { getCurrentLearner } from "@/lib/auth";
 
 type Props = { params: Promise<{ id: string; attemptId: string }> };
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
+const CARD = "ui-card";
 
 async function AttemptView({ params }: Props) {
   const { id, attemptId } = await params;
@@ -51,7 +50,7 @@ async function AttemptView({ params }: Props) {
           subtitle={`Exam in progress · ${exam.questions.length} questions`}
           bar={theme.bar}
         />
-        <div className="mx-auto max-w-6xl px-6 py-8">
+        <div className="mx-auto w-full max-w-6xl px-6 py-8">
           <main className={`max-w-3xl ${CARD} p-6 sm:p-8`}>
             <ExamForm
               attemptId={attempt.id}
@@ -88,12 +87,12 @@ async function AttemptView({ params }: Props) {
         bar={theme.bar}
       />
 
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto w-full max-w-6xl px-6 py-8">
         <main className="max-w-3xl space-y-6">
           <section className={`${CARD} p-6 sm:p-8`}>
-            <p className="text-sm">Score for this attempt</p>
+            <p className="ui-label">Score for this attempt</p>
             <p className="mt-1 text-4xl font-bold">{(attempt.score ?? 0).toFixed(0)}%</p>
-            <p className="mt-2 text-sm">
+            <p className="mt-2 text-sm text-muted">
               {correct} of {exam.questions.length} correct
             </p>
           </section>
@@ -109,7 +108,7 @@ async function AttemptView({ params }: Props) {
                   <ul className="mt-3 space-y-2">
                     {q.choices.map((c) => {
                       const mine = c.id === pick;
-                      let style = "border-slate-300 dark:border-slate-700";
+                      let style = "border-line";
                       let note = "";
                       if (c.isCorrect) {
                         style = "border-green-600 bg-green-600/15";
@@ -119,7 +118,7 @@ async function AttemptView({ params }: Props) {
                         note = "✗ Your answer";
                       }
                       return (
-                        <li key={c.id} className={`rounded-lg border px-3 py-2 ${style}`}>
+                        <li key={c.id} className={`rounded-[var(--radius-sm)] border px-3 py-2 ${style}`}>
                           {c.text}
                           {note && <span className="ml-2 text-sm font-semibold">{note}</span>}
                         </li>
@@ -127,7 +126,7 @@ async function AttemptView({ params }: Props) {
                     })}
                   </ul>
                   {pick === undefined && <p className="mt-3 text-sm font-semibold">Not answered.</p>}
-                  <p className="mt-3 text-sm">{q.explanation}</p>
+                  <p className="mt-3 text-sm text-muted">{q.explanation}</p>
                 </li>
               );
             })}

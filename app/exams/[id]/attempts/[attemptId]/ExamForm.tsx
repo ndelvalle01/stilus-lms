@@ -33,7 +33,7 @@ export default function ExamForm({ attemptId, deadline, questions, buttonClass }
       {deadline !== null && (
         <p
           role="timer"
-          className="sticky top-0 z-10 -mx-2 mb-6 rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-black shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          className="sticky top-2 z-10 -mx-2 mb-6 rounded-[var(--radius-sm)] border border-line bg-bg px-4 py-2 font-semibold shadow-sm"
         >
           Time remaining:{" "}
           {remaining === null
@@ -53,9 +53,9 @@ export default function ExamForm({ attemptId, deadline, questions, buttonClass }
                 {q.choices.map((c) => (
                   <label
                     key={c.id}
-                    className="flex cursor-pointer gap-3 rounded-lg border border-slate-300 px-3 py-2 hover:bg-slate-500/10 has-[:checked]:bg-slate-500/15 has-[:checked]:font-semibold dark:border-slate-700"
+                    className="ui-choice flex cursor-pointer gap-3 px-3 py-2 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-semibold"
                   >
-                    <input type="radio" name={`q-${q.id}`} value={c.id} />
+                    <input type="radio" name={`q-${q.id}`} value={c.id} className="accent-[var(--accent)]" />
                     <span>{c.text}</span>
                   </label>
                 ))}
@@ -65,8 +65,8 @@ export default function ExamForm({ attemptId, deadline, questions, buttonClass }
         ))}
       </ol>
 
-      <p className="mt-8 text-sm">Unanswered questions count as incorrect.</p>
-      <button className={`mt-3 rounded-full px-5 py-2 font-semibold ${buttonClass}`}>Submit exam</button>
+      <p className="mt-8 text-sm text-muted">Unanswered questions count as incorrect.</p>
+      <button className={`mt-3 cursor-pointer rounded-full px-5 py-2 font-semibold ${buttonClass}`}>Submit exam</button>
     </form>
   );
 }

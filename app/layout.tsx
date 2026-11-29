@@ -1,31 +1,45 @@
-import SiteHeader from "./SiteHeader";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Crimson_Text, DM_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import SiteHeader from "./SiteHeader";
+import { THEME_IDS, THEME_KEY } from "./theme-list";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// One font family per theme. Only the fonts the chosen theme uses are downloaded.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap", preload: false });
+const crimson = Crimson_Text({
+  variable: "--font-crimson",
   subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "Staxlib LMS",
   description: "Courses built on OpenStax textbooks",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// Runs before the page is painted, so the saved theme never flashes in late.
+// With nothing saved, a computer set to dark mode starts on the Dark theme.
+const applyTheme = `(function(){var t;try{t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
+if(${JSON.stringify(THEME_IDS)}.indexOf(t)<0){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"clean"}
+document.documentElement.dataset.theme=t})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${dmSans.variable} ${crimson.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><SiteHeader />
-        {children}</body>
+      <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+        <SiteHeader />
+        {children}
+      </body>
     </html>
   );
 }

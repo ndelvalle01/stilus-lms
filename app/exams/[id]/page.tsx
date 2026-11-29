@@ -8,8 +8,7 @@ import Banner, { chapterFrame } from "@/app/Banner";
 
 type Props = { params: Promise<{ id: string }> };
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
+const CARD = "ui-card";
 
 async function ExamOverview({ params }: Props) {
   const { id } = await params;
@@ -57,14 +56,14 @@ async function ExamOverview({ params }: Props) {
         bar={theme.bar}
       />
 
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto w-full max-w-6xl px-6 py-8">
         <main className="max-w-3xl space-y-6">
           <section className={`${CARD} p-6 sm:p-8`}>
-            <p className="text-sm">Weighted score</p>
+            <p className="ui-label">Weighted score</p>
             <p className="mt-1 text-4xl font-bold">
               {overall === null ? "—" : `${overall.toFixed(1)}%`}
             </p>
-            <p className="mt-2 text-sm">
+            <p className="mt-2 text-sm text-muted">
               {attempts.length === 0
                 ? "No attempts yet."
                 : `Across ${attempts.length} attempt${attempts.length === 1 ? "" : "s"}.`}{" "}
@@ -72,7 +71,7 @@ async function ExamOverview({ params }: Props) {
             </p>
             <form action={startAttempt} className="mt-6">
               <input type="hidden" name="assessmentId" value={exam.id} />
-              <button className={`rounded-full px-5 py-2 font-semibold ${theme.exam}`}>
+              <button className={`cursor-pointer rounded-full px-5 py-2 font-semibold ${theme.exam}`}>
                 {attempts.length > 0 ? "Retake exam" : "Start exam"}
               </button>
             </form>
@@ -81,10 +80,10 @@ async function ExamOverview({ params }: Props) {
           {attempts.length > 0 && (
             <section className={`${CARD} p-6 sm:p-8`}>
               <h2 className="text-xl font-bold">Attempts</h2>
-              <table className="mt-4 w-full text-left text-sm">
+              <table className="ui-table mt-4">
                 <thead>
-                  <tr className="border-b border-slate-300 dark:border-slate-700">
-                    <th className="py-2">Attempt</th>
+                  <tr>
+                    <th>Attempt</th>
                     <th>Submitted</th>
                     <th>Score</th>
                     <th></th>
@@ -92,12 +91,12 @@ async function ExamOverview({ params }: Props) {
                 </thead>
                 <tbody>
                   {attempts.map((a, i) => (
-                    <tr key={a.id} className="border-b border-slate-200 dark:border-slate-800">
-                      <td className="py-2">{i + 1}</td>
+                    <tr key={a.id}>
+                      <td>{i + 1}</td>
                       <td>{a.submittedAt?.toLocaleString()}</td>
                       <td className="font-semibold">{(a.score ?? 0).toFixed(0)}%</td>
                       <td className="text-right">
-                        <a className="underline" href={`/exams/${exam.id}/attempts/${a.id}`}>Review</a>
+                        <a className="ui-link" href={`/exams/${exam.id}/attempts/${a.id}`}>Review</a>
                       </td>
                     </tr>
                   ))}

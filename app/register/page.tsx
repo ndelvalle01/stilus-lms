@@ -4,10 +4,8 @@ import Banner from "@/app/Banner";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
-const CARD =
-  "rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
-const FIELD =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700";
+const CARD = "ui-card";
+const FIELD = "ui-input mt-1";
 
 const ERRORS: Record<string, string> = {
   fields: "Enter your name and a valid email address.",
@@ -32,10 +30,10 @@ export default function Page({ searchParams }: Props) {
         crumbs={[{ label: "Staxlib LMS", href: "/" }]}
         title="Create account"
         subtitle="An account keeps your exam attempts and progress."
-        tabs={[{ label: "⌂ All courses", href: "/" }]}
-        bar="bg-violet-600"
+        tabs={[{ label: "⌂ Course Library", href: "/" }]}
+        bar="ui-accent-bar"
       />
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto w-full max-w-6xl px-6 py-8">
         <main className={`max-w-md ${CARD} p-6 sm:p-8`}>
           <Suspense>
             <ErrorNote searchParams={searchParams} />
@@ -53,12 +51,12 @@ export default function Page({ searchParams }: Props) {
               Password (at least 8 characters)
               <input name="password" type="password" required minLength={8} className={FIELD} />
             </label>
-            <button className="rounded-full bg-violet-600 px-5 py-2 font-semibold text-white hover:bg-violet-500">
+            <button className="ui-btn">
               Create account
             </button>
           </form>
           <p className="mt-6 text-sm">
-            Already have an account? <a className="underline" href="/login">Sign in</a>
+            Already have an account? <a className="ui-link" href="/login">Sign in</a>
           </p>
         </main>
       </div>
