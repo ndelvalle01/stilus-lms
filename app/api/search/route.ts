@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { getCurrentLearner } from "@/lib/auth";
+import { courseIdsFor, onlyCourses } from "@/lib/access";
 import { splitPages } from "@/lib/paging";
 import { htmlToText, snippet } from "@/lib/text";
 
@@ -18,17 +20,23 @@ export async function GET(request: Request) {
   if (q.length < 2) return Response.json({ courses: [], lessons: [] });
   const contains = { contains: q, mode: "insensitive" as const };
 
+  // Search covers only the courses assigned to the person searching.
+  const me = await getCurrentLearner();
+  if (!me) return Response.json({ courses: [], lessons: [] });
+  const ids = await courseIdsFor(me);
+  const inCourses = ids === null ? {} : { module: { courseId: { in: ids } } };
+
   const [courses, byTitle] = await Promise.all([
     prisma.course.findMany({
-      where: { title: contains },
+      where: { title: contains, ...onlyCourses(ids) },
       orderBy: { title: "asc" },
       take: 6,
       select: { slug: true, title: true },
     }),
-    prisma.lesson.findMany({ where: { title: contains }, orderBy: { id: "asc" }, take: 8, select: WHERE }),
+    prisma.lesson.findMany({ where: { title: contains, ...inCourses }, orderBy: { id: "asc" }, take: 8, select: WHERE }),
   ]);
   const byText = await prisma.lesson.findMany({
-    where: { searchText: contains, id: { notIn: byTitle.map((l) => l.id) } },
+    where: { searchText: contains, id: { notIn: byTitle.map((l) => l.id) }, ...inCourses },
     orderBy: { id: "asc" },
     take: 12,
     select: { ...WHERE, content: true },

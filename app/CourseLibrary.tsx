@@ -168,7 +168,10 @@ export default function CourseLibrary(props: {
         )}
 
         {courses.length === 0 ? (
-          <p>No course imported yet.</p>
+          <div className="ui-card p-8 text-center">
+            <p className="font-semibold">No courses have been assigned to you yet.</p>
+            <p className="mt-2 text-sm text-muted">Ask your teacher or the Admin to assign you a course.</p>
+          </div>
         ) : shown.length === 0 ? (
           <div className="ui-card p-8 text-center">
             <p className="font-semibold">No courses or lessons match that search.</p>

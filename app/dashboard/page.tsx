@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireLearner } from "@/lib/auth";
+import { courseIdsFor, onlyCourses } from "@/lib/access";
 import { weightedScore } from "@/lib/scoring";
 import { UNITS } from "@/lib/units";
 import { THEMES } from "@/app/themes";
@@ -28,7 +29,7 @@ function Bar({ value, color, label }: { value: number; color: string; label: str
 }
 
 async function Dashboard() {
-  const learner = await getCurrentLearner();
+  const learner = await requireLearner();
   if (!learner) {
     return (
       <>
@@ -46,6 +47,7 @@ async function Dashboard() {
   }
 
   const courses = await prisma.course.findMany({
+    where: onlyCourses(await courseIdsFor(learner)),
     orderBy: { title: "asc" },
     include: {
       modules: {
@@ -57,7 +59,7 @@ async function Dashboard() {
       },
     },
   });
-  if (courses.length === 0) return <main className="p-8">No course imported yet.</main>;
+  if (courses.length === 0) return <main className="p-8">No courses have been assigned to you yet.</main>;
 
   const [progress, attempts, exercises] = await Promise.all([
     prisma.lessonProgress.findMany({ where: { learnerId: learner.id }, select: { lessonId: true } }),

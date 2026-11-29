@@ -6,7 +6,7 @@ import { prisma } from "./db";
 
 export const ROLES = ["ADMIN", "TEACHER", "LEARNER"] as const;
 export type Role = (typeof ROLES)[number];
-export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Admin", TEACHER: "Teacher", LEARNER: "Learner" };
+export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Admin", TEACHER: "Teacher", LEARNER: "Student" };
 
 export const ACTIONS = ["create", "read", "update", "delete", "assign"] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -24,7 +24,11 @@ export const RESOURCES = [
     label: "Exams and questions",
     note: "Build exams in the Exam Builder. Update includes verifying another teacher's exam; Assign publishes a verified exam to its course.",
   },
-  { id: "user", label: "Users and roles", note: "See the list of accounts. Assign changes an account's role." },
+  {
+    id: "user",
+    label: "Accounts and course access",
+    note: "Create adds Teacher or Student accounts. Read lists the accounts a person manages. Update resets a password. Assign sets an account's role and courses.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];
@@ -36,7 +40,7 @@ const FULL: Switches = { create: true, read: true, update: true, delete: true, a
 // What a role may do when the table has no row for it.
 const DEFAULTS: Record<Role, Partial<Record<Resource, Switches>>> = {
   ADMIN: {}, // the Admin always has full control; see entitlementsFor
-  TEACHER: { exam: FULL },
+  TEACHER: { exam: FULL, user: { create: true, read: true, update: true, delete: false, assign: true } },
   LEARNER: {},
 };
 

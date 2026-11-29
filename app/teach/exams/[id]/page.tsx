@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
+import { mayOpenCourse } from "@/lib/access";
 import Banner, { chapterFrame } from "@/app/Banner";
 import RichText from "@/app/RichText";
 import { PanelsSkeleton } from "@/app/Skeletons";
@@ -64,6 +65,7 @@ async function Builder({ params, searchParams }: Props) {
     },
   });
   if (!exam) notFound();
+  if (!(await mayOpenCourse(me, exam.module.courseId))) notFound();
 
   const query = await searchParams;
   const [mayCreate, mayUpdate, mayDelete, mayAssign] = await Promise.all([

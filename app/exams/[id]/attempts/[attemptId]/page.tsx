@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import Banner, { chapterFrame } from "@/app/Banner";
 import ExamForm from "./ExamForm";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireCourse } from "@/lib/access";
 import RichText from "@/app/RichText";
 
 type Props = { params: Promise<{ id: string; attemptId: string }> };
@@ -33,8 +33,8 @@ async function AttemptView({ params }: Props) {
     },
   });
   if (!attempt || attempt.assessmentId !== examId) notFound();
-  const learner = await getCurrentLearner();
-  if (!learner || attempt.learnerId !== learner.id) notFound();
+  const learner = await requireCourse(attempt.assessment.module.courseId);
+  if (attempt.learnerId !== learner.id) notFound();
   const exam = attempt.assessment;
   const { theme, crumbs } = chapterFrame(exam.module.course, exam.module);
 

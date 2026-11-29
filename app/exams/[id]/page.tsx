@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireCourse } from "@/lib/access";
 import { weightedScore } from "@/lib/scoring";
 import { startAttempt } from "@/app/exams/actions";
 import Banner, { chapterFrame } from "@/app/Banner";
@@ -30,7 +30,7 @@ async function ExamOverview({ params }: Props) {
   });
   if (!exam) notFound();
 
-  const learner = await getCurrentLearner();
+  const learner = await requireCourse(exam.module.courseId);
   const attempts = learner
     ? await prisma.attempt.findMany({
         where: { assessmentId: exam.id, learnerId: learner.id, submittedAt: { not: null } },

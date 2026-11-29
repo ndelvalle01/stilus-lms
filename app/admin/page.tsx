@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireLearner } from "@/lib/auth";
 import {
   ACTIONS,
   ACTION_LABEL,
@@ -13,7 +13,8 @@ import {
 } from "@/lib/entitlements";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
-import { saveEntitlement, setRole } from "./actions";
+import { createAccount, saveEntitlement } from "./actions";
+import { assignableCourses, manages } from "./manage";
 
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
@@ -21,10 +22,10 @@ const CRUMBS = [{ label: "StaxLib LMS", href: "/" }];
 const TABLE_ROLES: Role[] = ["ADMIN", "TEACHER", "LEARNER"];
 
 async function Admin({ searchParams }: Props) {
-  const me = await getCurrentLearner();
-  const [seeUsers, assignRoles, seeTable, editTable] = await Promise.all([
+  const me = await requireLearner();
+  const [seeUsers, addUsers, seeTable, editTable] = await Promise.all([
     can(me, "user", "read"),
-    can(me, "user", "assign"),
+    can(me, "user", "create"),
     can(me, "entitlement", "read"),
     can(me, "entitlement", "update"),
   ]);
@@ -33,18 +34,30 @@ async function Admin({ searchParams }: Props) {
       <>
         <Banner crumbs={CRUMBS} title="Users and entitlements" tabs={HOME} bar="ui-accent-bar" />
         <div className="mx-auto w-full max-w-6xl px-6 py-8">
-          <p className="ui-card max-w-md p-6">This page is for the Admin.</p>
+          <p className="ui-card max-w-md p-6">This page is for teachers and the Admin.</p>
         </div>
       </>
     );
   }
   const { ok, error } = await searchParams;
+  // The Admin sees every account; a Teacher sees their own and the ones they created.
   const users = seeUsers
     ? await prisma.learner.findMany({
+        where: me.role === "ADMIN" ? {} : { OR: [{ id: me.id }, { createdById: me.id }] },
         orderBy: { createdAt: "asc" },
-        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          createdAt: true,
+          createdById: true,
+          createdBy: { select: { name: true } },
+          _count: { select: { enrollments: true } },
+        },
       })
     : [];
+  const courses = addUsers ? await assignableCourses(me) : [];
   const table = seeTable
     ? await Promise.all(TABLE_ROLES.map(async (role) => ({ role, rows: await entitlementsFor(role) })))
     : [];
@@ -54,7 +67,7 @@ async function Admin({ searchParams }: Props) {
       <Banner
         crumbs={CRUMBS}
         title="Users and entitlements"
-        subtitle="Who has which role, and what each role may create, read, update, delete and assign."
+        subtitle="Create accounts, assign their role and courses, and set what each role may do."
         tabs={HOME}
         bar="ui-accent-bar"
       />
@@ -125,12 +138,65 @@ async function Admin({ searchParams }: Props) {
           </section>
         )}
 
+        {addUsers && (
+          <section aria-labelledby="new-heading" className="ui-card p-6">
+            <h2 id="new-heading" className="text-xl font-bold">Create an account</h2>
+            <p className="mt-1 text-sm text-muted">
+              The person signs in with this email and starting password. The site sends no email, so pass
+              the details on yourself.
+            </p>
+            <form action={createAccount} className="mt-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="block text-sm">
+                  <span className="ui-label">Name</span>
+                  <input name="name" required maxLength={120} className="ui-input mt-1" />
+                </label>
+                <label className="block text-sm">
+                  <span className="ui-label">Email</span>
+                  <input name="email" type="email" required maxLength={200} className="ui-input mt-1" autoComplete="off" />
+                </label>
+                <label className="block text-sm">
+                  <span className="ui-label">Starting password</span>
+                  <input name="password" type="text" required minLength={8} className="ui-input mt-1" autoComplete="off" />
+                </label>
+                <label className="block text-sm">
+                  <span className="ui-label">Role</span>
+                  <select name="role" defaultValue="LEARNER" className="ui-input mt-1">
+                    <option value="LEARNER">Student</option>
+                    <option value="TEACHER">Teacher</option>
+                  </select>
+                </label>
+              </div>
+              <fieldset className="mt-4">
+                <legend className="ui-label">Courses to assign ({courses.length} available to you)</legend>
+                {courses.length === 0 ? (
+                  <p className="mt-2 text-sm text-muted">
+                    No courses are assigned to you, so the account will start with none.
+                  </p>
+                ) : (
+                  <div className="ui-checks mt-2">
+                    {courses.map((c) => (
+                      <label key={c.id}>
+                        <input type="checkbox" name="course" value={c.id} />
+                        <span>{c.title}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </fieldset>
+              <button className="ui-btn mt-4">Create account</button>
+            </form>
+          </section>
+        )}
+
         {seeUsers && (
           <section aria-labelledby="users-heading" className="ui-card p-6">
-            <h2 id="users-heading" className="text-xl font-bold">Users</h2>
+            <h2 id="users-heading" className="text-xl font-bold">Accounts</h2>
             <p className="mt-1 text-sm text-muted">
-              {users.length} {users.length === 1 ? "account" : "accounts"}. There is one Admin; the role is set
-              with <code>scripts/make-admin.ts</code>, not here.
+              {users.length} {users.length === 1 ? "account" : "accounts"}
+              {me.role === "ADMIN"
+                ? ". There is one Admin; that role is set with scripts/make-admin.ts, not here."
+                : ": yours and the ones you created."}
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="ui-table w-full text-sm">
@@ -138,34 +204,33 @@ async function Admin({ searchParams }: Props) {
                   <tr>
                     <th scope="col">Name</th>
                     <th scope="col">Email</th>
-                    <th scope="col">Joined</th>
                     <th scope="col">Role</th>
+                    <th scope="col" className="text-right">Courses</th>
+                    <th scope="col">Created</th>
+                    <th scope="col"><span className="sr-only">Manage</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((u) => {
                     const role = asRole(u.role);
-                    const fixed = role === "ADMIN" || u.id === me.id || !assignRoles;
                     return (
                       <tr key={u.id}>
                         <th scope="row">{u.name}</th>
                         <td>{u.email}</td>
-                        <td>{u.createdAt.toISOString().slice(0, 10)}</td>
                         <td>
-                          {fixed ? (
-                            <span className={`ui-role ui-role-${role.toLowerCase()}`}>
-                              {ROLE_LABEL[role]}
-                              {u.id === me.id ? " (you)" : ""}
-                            </span>
-                          ) : (
-                            <form action={setRole} className="flex items-center gap-2">
-                              <input type="hidden" name="learnerId" value={u.id} />
-                              <select name="role" defaultValue={role} className="ui-input w-auto py-1" aria-label={`Role for ${u.name}`}>
-                                <option value="LEARNER">Learner</option>
-                                <option value="TEACHER">Teacher</option>
-                              </select>
-                              <button className="ui-tool">Save</button>
-                            </form>
+                          <span className={`ui-role ui-role-${role.toLowerCase()}`}>
+                            {ROLE_LABEL[role]}
+                            {u.id === me.id ? " (you)" : ""}
+                          </span>
+                        </td>
+                        <td className="text-right tabular-nums">{role === "ADMIN" ? "All" : u._count.enrollments}</td>
+                        <td>
+                          {u.createdAt.toISOString().slice(0, 10)}
+                          {u.createdBy ? ` by ${u.createdBy.name}` : ""}
+                        </td>
+                        <td className="text-right">
+                          {manages(me, u) && (
+                            <a className="ui-tool" href={`/admin/users/${u.id}`}>Manage</a>
                           )}
                         </td>
                       </tr>

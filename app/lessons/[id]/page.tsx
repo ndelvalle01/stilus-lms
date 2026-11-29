@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireCourse } from "@/lib/access";
 import { splitPages } from "@/lib/paging";
 import { keyTerms } from "@/lib/keyterms";
 import Banner, { chapterFrame } from "@/app/Banner";
@@ -94,7 +94,7 @@ async function LessonView({ params, searchParams }: Props) {
   const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), pages.length) : 1;
   const isLastPage = page === pages.length;
 
-  const learner = await getCurrentLearner();
+  const learner = await requireCourse(lesson.module.courseId);
   const mine = learner ? { learnerId: learner.id, lessonId: lesson.id } : null;
 
   // Where this learner was last time, read before this visit is recorded.

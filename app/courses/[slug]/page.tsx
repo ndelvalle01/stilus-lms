@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { CourseSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { requireCourse } from "@/lib/access";
 import { UNITS, type Unit } from "@/lib/units";
 import CourseTabs, { type Tab } from "@/app/CourseTabs";
 
@@ -22,6 +23,7 @@ async function Landing({ params }: { params: Params }) {
     },
   });
   if (!course) notFound();
+  await requireCourse(course.id);
 
   const chapters = course.modules.map((m) => ({
     id: m.id,

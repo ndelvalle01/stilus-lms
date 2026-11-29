@@ -2,23 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
-
-export async function register(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-
-  if (!name || !email.includes("@")) redirect("/register?error=fields");
-  if (password.length < 8) redirect("/register?error=password");
-  if (await prisma.learner.findUnique({ where: { email } })) redirect("/register?error=taken");
-
-  const learner = await prisma.learner.create({
-    data: { name, email, passwordHash: await hashPassword(password) },
-  });
-  await createSession(learner.id);
-  redirect("/");
-}
+import { createSession, destroySession, verifyPassword } from "@/lib/auth";
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -35,5 +19,5 @@ export async function login(formData: FormData) {
 
 export async function logout() {
   await destroySession();
-  redirect("/");
+  redirect("/login");
 }

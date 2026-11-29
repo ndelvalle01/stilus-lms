@@ -24,7 +24,6 @@ export default function Page({ searchParams }: Props) {
         crumbs={[{ label: "StaxLib LMS", href: "/" }]}
         title="Sign in"
         subtitle="Your exam attempts and progress are saved to your account."
-        tabs={[{ label: "⌂ Course Library", href: "/" }]}
         bar="ui-accent-bar"
       />
       <div className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -46,7 +45,7 @@ export default function Page({ searchParams }: Props) {
             </button>
           </form>
           <p className="mt-6 text-sm">
-            No account yet? <a className="ui-link" href="/register">Create one</a>
+            Accounts are created by a teacher or the Admin. Ask them if you need one.
           </p>
         </main>
       </div>

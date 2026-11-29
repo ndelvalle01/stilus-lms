@@ -3,15 +3,20 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
+import { mayOpenCourse } from "@/lib/access";
 
 const GRACE_MS = 30_000; // allowance for network delay on a timed exam
 
 export async function startAttempt(formData: FormData) {
   const assessmentId = Number(formData.get("assessmentId"));
-  const exam = await prisma.assessment.findFirst({ where: { id: assessmentId, kind: "EXAM", status: "PUBLISHED" } });
+  const exam = await prisma.assessment.findFirst({
+    where: { id: assessmentId, kind: "EXAM", status: "PUBLISHED" },
+    include: { module: { select: { courseId: true } } },
+  });
   if (!exam) throw new Error("Exam not found");
 
   const learner = await requireLearner();
+  if (!(await mayOpenCourse(learner, exam.module.courseId))) throw new Error("This course is not assigned to you");
   const attempt = await prisma.attempt.create({
     data: { learnerId: learner.id, assessmentId },
   });

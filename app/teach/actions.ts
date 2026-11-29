@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { can, type Action } from "@/lib/entitlements";
+import { mayOpenCourse } from "@/lib/access";
 import { MAX_CHOICES, MIN_QUESTIONS, questionProblems } from "./rules";
 
 const MAX_TEXT = 4000;
@@ -23,9 +24,11 @@ async function gate(examId: number, action: Action) {
   const me = await requireLearner();
   const exam = await prisma.assessment.findFirst({
     where: { id: examId, kind: "EXAM", authorId: { not: null } },
-    include: { module: { select: { lessons: { select: { id: true } } } } },
+    include: { module: { select: { courseId: true, lessons: { select: { id: true } } } } },
   });
   if (!exam) redirect("/teach");
+  // A teacher works only on exams in courses assigned to them.
+  if (!(await mayOpenCourse(me, exam.module.courseId))) redirect("/teach");
   if (!(await can(me, "exam", action))) back(examId, "error", "Your role does not allow that.");
   const isAdmin = me.role === "ADMIN";
   const isAuthor = exam.authorId === me.id;
@@ -45,9 +48,14 @@ export async function createExam(formData: FormData) {
   if (!(await can(me, "exam", "create"))) redirect("/teach");
   const moduleId = Number(formData.get("moduleId"));
   const chapter = Number.isInteger(moduleId)
-    ? await prisma.module.findUnique({ where: { id: moduleId }, select: { id: true, position: true, title: true } })
+    ? await prisma.module.findUnique({
+        where: { id: moduleId },
+        select: { id: true, position: true, title: true, courseId: true },
+      })
     : null;
   if (!chapter) redirect("/teach?error=" + encodeURIComponent("Choose a course and a chapter."));
+  if (!(await mayOpenCourse(me, chapter.courseId)))
+    redirect("/teach?error=" + encodeURIComponent("That course is not assigned to you."));
   const minutes = Number(formData.get("timeLimit"));
   const exam = await prisma.assessment.create({
     data: {

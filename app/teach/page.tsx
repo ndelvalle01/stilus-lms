@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
+import { courseIdsFor, onlyCourses } from "@/lib/access";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { createExam } from "./actions";
@@ -61,7 +62,7 @@ function ExamTable({ rows, empty }: { rows: Row[]; empty: string }) {
 }
 
 async function Teach({ searchParams }: Props) {
-  const me = await getCurrentLearner();
+  const me = await requireLearner();
   if (!me || !(await can(me, "exam", "read"))) {
     return (
       <>
@@ -78,8 +79,10 @@ async function Teach({ searchParams }: Props) {
   const mayCreate = await can(me, "exam", "create");
   const mayReview = await can(me, "exam", "update");
 
+  // Teachers see and build exams only for courses assigned to them.
+  const ids = await courseIdsFor(me);
   const exams: Row[] = await prisma.assessment.findMany({
-    where: { kind: "EXAM", authorId: { not: null } },
+    where: { kind: "EXAM", authorId: { not: null }, ...(ids === null ? {} : { module: { courseId: { in: ids } } }) },
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
@@ -100,12 +103,16 @@ async function Teach({ searchParams }: Props) {
   const others = exams.filter((e) => e.authorId !== me.id && !toReview.includes(e));
 
   const courses = mayCreate
-    ? await prisma.course.findMany({ orderBy: { title: "asc" }, select: { slug: true, title: true } })
+    ? await prisma.course.findMany({
+        where: onlyCourses(ids),
+        orderBy: { title: "asc" },
+        select: { slug: true, title: true },
+      })
     : [];
   const chapters =
     mayCreate && slug
       ? await prisma.module.findMany({
-          where: { course: { slug } },
+          where: { course: { slug, ...onlyCourses(ids) } },
           orderBy: { position: "asc" },
           select: { id: true, position: true, title: true },
         })
@@ -131,7 +138,9 @@ async function Teach({ searchParams }: Props) {
               <label className="block min-w-64 flex-1 text-sm">
                 <span className="ui-label">1. Course</span>
                 <select name="course" defaultValue={slug ?? ""} className="ui-input mt-1" required>
-                  <option value="" disabled>Choose a course…</option>
+                  <option value="" disabled>
+                    {courses.length === 0 ? "No courses are assigned to you" : "Choose a course…"}
+                  </option>
                   {courses.map((c) => (
                     <option key={c.slug} value={c.slug}>{c.title}</option>
                   ))}

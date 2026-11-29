@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireLearner } from "@/lib/auth";
+import { courseIdsFor, onlyCourses } from "@/lib/access";
 import { BOOKS, SUBJECTS } from "@/lib/books";
 import { splitPages } from "@/lib/paging";
 import CourseLibrary, { type LibraryCourse, type RecentLesson } from "./CourseLibrary";
@@ -9,8 +10,11 @@ import { LibrarySkeleton } from "./Skeletons";
 const RECENT = 3;
 
 async function Library() {
-  const [courses, learner] = await Promise.all([
+  // Only the courses assigned to this person; the Admin sees every course.
+  const learner = await requireLearner();
+  const [courses] = await Promise.all([
     prisma.course.findMany({
+      where: onlyCourses(await courseIdsFor(learner)),
       orderBy: { title: "asc" },
       include: {
         modules: {
@@ -22,7 +26,6 @@ async function Library() {
         },
       },
     }),
-    getCurrentLearner(),
   ]);
 
   // Which lessons the signed-in learner has finished, across every course.

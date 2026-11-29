@@ -134,6 +134,9 @@ model Learner {
   authoredExams Assessment[] @relation("ExamAuthor")
   verifiedExams Assessment[] @relation("ExamVerifier")
   verifiedQuestions Question[] @relation("QuestionVerifier")
+  createdById Int?
+  createdBy Learner? @relation("AccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAccounts Learner[] @relation("AccountCreator")
 }
 
 model Enrollment {

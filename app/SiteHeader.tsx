@@ -12,8 +12,7 @@ async function AccountBar() {
   if (!learner) {
     return (
       <span className="flex items-center gap-3">
-        <a className="ui-top-link" href="/login">Sign in</a>
-        <a className="ui-btn text-sm" href="/register">Create account</a>
+        <a className="ui-btn text-sm" href="/login">Sign in</a>
       </span>
     );
   }
@@ -43,7 +42,7 @@ async function StaffBar() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
         <span className={`ui-role ui-role-${asRole(learner.role).toLowerCase()}`}>{ROLE_LABEL[asRole(learner.role)]}</span>
         {teach && <a className="ui-top-link" href="/teach">Exam Builder</a>}
-        {(users || table) && <a className="ui-top-link" href="/admin">Users and entitlements</a>}
+        {(users || table) && <a className="ui-top-link" href="/admin">{table ? "Users and entitlements" : "Accounts"}</a>}
       </div>
     </nav>
   );

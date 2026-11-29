@@ -2,28 +2,99 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireLearner } from "@/lib/auth";
+import { hashPassword, requireLearner } from "@/lib/auth";
 import { ACTIONS, COLUMN, RESOURCES, can } from "@/lib/entitlements";
+import { assignableCourses, manages } from "./manage";
 
-// Returns to the page with a message shown at the top.
-function done(kind: "ok" | "error", message: string): never {
-  redirect(`/admin?${kind}=${encodeURIComponent(message)}`);
+const MIN_PASSWORD = 8;
+
+// Returns to a page with a message shown at the top.
+function done(kind: "ok" | "error", message: string, path = "/admin"): never {
+  redirect(`${path}?${kind}=${encodeURIComponent(message)}`);
 }
 
-// Changes an account between Learner and Teacher. The Admin role is never
-// given or taken here: there is one Admin, set with scripts/make-admin.ts.
-export async function setRole(formData: FormData) {
+const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
+
+// The course ids ticked on a form, kept only if this person may hand them out.
+async function tickedCourses(me: { id: number; role: unknown }, formData: FormData) {
+  const allowed = (await assignableCourses(me)).map((c) => c.id);
+  const ticked = formData.getAll("course").map(Number);
+  return { allowed, chosen: allowed.filter((id) => ticked.includes(id)) };
+}
+
+// Creates a Teacher or Student account with a starting password and its courses.
+export async function createAccount(formData: FormData) {
   const me = await requireLearner();
-  if (!(await can(me, "user", "assign"))) done("error", "Your role does not allow changing roles.");
-  const id = Number(formData.get("learnerId"));
+  if (!(await can(me, "user", "create"))) done("error", "Your role does not allow creating accounts.");
+  const name = text(formData.get("name"), 120);
+  const email = text(formData.get("email"), 200).toLowerCase();
+  const password = String(formData.get("password") ?? "");
   const role = formData.get("role");
-  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Choose Learner or Teacher.");
-  const target = Number.isInteger(id) ? await prisma.learner.findUnique({ where: { id } }) : null;
-  if (!target) done("error", "That account no longer exists.");
-  if (target.id === me.id) done("error", "You cannot change your own role.");
-  if (target.role === "ADMIN") done("error", "The Admin's role cannot be changed here.");
-  await prisma.learner.update({ where: { id: target.id }, data: { role } });
-  done("ok", `${target.name} is now a ${role === "TEACHER" ? "Teacher" : "Learner"}.`);
+  if (!name || !email.includes("@")) done("error", "Enter a name and a valid email address.");
+  if (password.length < MIN_PASSWORD) done("error", `The password needs at least ${MIN_PASSWORD} characters.`);
+  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Choose Teacher or Student.");
+  if (await prisma.learner.findUnique({ where: { email } })) done("error", "An account with that email already exists.");
+
+  const { chosen } = await tickedCourses(me, formData);
+  const account = await prisma.learner.create({
+    data: { name, email, role, passwordHash: await hashPassword(password), createdById: me.id },
+  });
+  if (chosen.length > 0) {
+    await prisma.enrollment.createMany({
+      data: chosen.map((courseId) => ({ learnerId: account.id, courseId })),
+      skipDuplicates: true,
+    });
+  }
+  done(
+    "ok",
+    `Created ${name} as a ${role === "TEACHER" ? "Teacher" : "Student"} with ${chosen.length} ${
+      chosen.length === 1 ? "course" : "courses"
+    }. Give them their email and starting password.`
+  );
+}
+
+// The account being changed, checked against what the signed-in person manages.
+async function target(formData: FormData) {
+  const me = await requireLearner();
+  const id = Number(formData.get("learnerId"));
+  const account = Number.isInteger(id) ? await prisma.learner.findUnique({ where: { id } }) : null;
+  if (!account) done("error", "That account no longer exists.");
+  if (!manages(me, account)) done("error", "You do not manage that account.");
+  return { me, account, path: `/admin/users/${account.id}` };
+}
+
+// Saves an account's role and which courses it may open.
+export async function saveAccount(formData: FormData) {
+  const { me, account, path } = await target(formData);
+  if (!(await can(me, "user", "assign"))) done("error", "Your role does not allow assigning roles or courses.", path);
+  const role = formData.get("role");
+  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Choose Teacher or Student.", path);
+
+  // Only the courses this person may hand out are changed; any others the account has are left alone.
+  const { allowed, chosen } = await tickedCourses(me, formData);
+  const dropped = allowed.filter((id) => !chosen.includes(id));
+  await prisma.$transaction([
+    prisma.learner.update({ where: { id: account.id }, data: { role } }),
+    prisma.enrollment.deleteMany({ where: { learnerId: account.id, courseId: { in: dropped } } }),
+    prisma.enrollment.createMany({
+      data: chosen.map((courseId) => ({ learnerId: account.id, courseId })),
+      skipDuplicates: true,
+    }),
+  ]);
+  done("ok", `Saved. ${account.name} is a ${role === "TEACHER" ? "Teacher" : "Student"}.`, path);
+}
+
+// Sets a new password and signs the account out everywhere.
+export async function resetPassword(formData: FormData) {
+  const { me, account, path } = await target(formData);
+  if (!(await can(me, "user", "update"))) done("error", "Your role does not allow resetting passwords.", path);
+  const password = String(formData.get("password") ?? "");
+  if (password.length < MIN_PASSWORD) done("error", `The password needs at least ${MIN_PASSWORD} characters.`, path);
+  await prisma.$transaction([
+    prisma.learner.update({ where: { id: account.id }, data: { passwordHash: await hashPassword(password) } }),
+    prisma.session.deleteMany({ where: { learnerId: account.id } }),
+  ]);
+  done("ok", `Password changed for ${account.name}. Give them the new one.`, path);
 }
 
 // Saves one row of the entitlements table: a role's five switches for a resource.
@@ -32,7 +103,7 @@ export async function saveEntitlement(formData: FormData) {
   if (!(await can(me, "entitlement", "update"))) done("error", "Your role does not allow changing entitlements.");
   const role = formData.get("role");
   const resource = String(formData.get("resource"));
-  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Only the Teacher and Learner rows can be changed.");
+  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Only the Teacher and Student rows can be changed.");
   if (!RESOURCES.some((r) => r.id === resource)) done("error", "Unknown resource.");
   const switches = {
     canCreate: false,

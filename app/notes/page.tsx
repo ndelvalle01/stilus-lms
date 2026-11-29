@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getCurrentLearner } from "@/lib/auth";
+import { requireLearner } from "@/lib/auth";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { notesFor } from "./data";
@@ -11,7 +11,7 @@ const pageHref = (lessonId: number, page: number) =>
   page > 1 ? `/lessons/${lessonId}?page=${page}` : `/lessons/${lessonId}`;
 
 async function Notes() {
-  const learner = await getCurrentLearner();
+  const learner = await requireLearner();
   if (!learner) {
     return (
       <>
