@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteBookmark, deleteHighlight, updateHighlightNote } from "./actions";
+import { deleteBookmark, deleteHighlight, deletePageNote, updateHighlightNote } from "./actions";
 import { toast } from "@/app/Toaster";
 
 // The note under a highlight on the My Notes page: read it, edit it, or remove the highlight.
@@ -59,6 +59,24 @@ export function NoteEditor({ id, note }: { id: number; note: string | null }) {
         </button>
       </div>
     </>
+  );
+}
+
+export function RemovePageNote({ id }: { id: number }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      className="ui-tool"
+      onClick={async () => {
+        const done = await deletePageNote(id);
+        if (!done.ok) return toast("The note could not be removed");
+        toast("Page note removed");
+        router.refresh();
+      }}
+    >
+      Remove
+    </button>
   );
 }
 

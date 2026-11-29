@@ -713,3 +713,40 @@ html { scroll-behavior: smooth; }
   font-family: var(--font-code); font-size: 0.88em; font-weight: 500; background: var(--soft);
   padding: 0.1em 0.35em; border-radius: 0.3em;
 }
+
+/* ---------- study panel (right of the lesson on wide screens) ---------- */
+.lesson-rail { min-width: 0; }
+@media (min-width: 64rem) {
+  .lesson-rail { grid-column-start: 2; }  /* two columns: the panel sits under the lesson */
+}
+@media (min-width: 90rem) {
+  /* Three columns. The top bar and page header widen with the lesson so their edges line up. */
+  .lesson-layout, html:has(.lesson-layout) :is(.ui-top, .ui-hero) .max-w-6xl { max-width: 90rem; }
+  .lesson-layout { grid-template-columns: 17rem minmax(0, 1fr) 19rem; }
+  .lesson-rail {
+    grid-column-start: 3; position: sticky; top: 1.5rem; align-self: start;
+    max-height: calc(100vh - 3rem); overflow-y: auto;
+  }
+}
+html[data-focus="on"] .lesson-rail { display: none; }
+.ui-rail-next {
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.ui-rail-next:hover { border-color: var(--accent); background: var(--soft); }
+.ui-rail-quote {
+  display: block; width: 100%; text-align: left; cursor: pointer; border-left: 3px solid #facc15;
+  padding: 0.15rem 0 0.15rem 0.6rem; border-radius: 0 0.3rem 0.3rem 0;
+}
+.ui-rail-quote:hover { background: var(--soft); }
+.ui-rail-quote:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-rail-quote-text {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 0.8rem; color: var(--muted);
+}
+.ui-terms dd { margin-top: 0.1rem; line-height: 1.45; }
+.ui-terms math { font-size: 0.95em; }
+mark.hl.flash { animation: hl-flash 0.8s ease-in-out 2; }
+@keyframes hl-flash { 50% { background: color-mix(in srgb, #fb923c 75%, transparent); } }
+.ui-page-note { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 0.75rem; }
+.ui-page-note .ui-tool { padding: 0.15rem 0.55rem; font-size: 0.72rem; }

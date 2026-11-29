@@ -3,12 +3,16 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { splitPages } from "@/lib/paging";
+import { keyTerms } from "@/lib/keyterms";
 import Banner, { chapterFrame } from "@/app/Banner";
 import { LessonSkeleton } from "@/app/Skeletons";
 import Exercise from "./Exercise";
 import LessonSummary from "./LessonSummary";
 import Outline from "./Outline";
+import PageNotes from "./PageNotes";
+import QuickCheck from "./QuickCheck";
 import Reader from "./Reader";
+import { KeyTermsCard, StatusCard } from "./StudyPanel";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -130,6 +134,31 @@ async function LessonView({ params, searchParams }: Props) {
         }),
       ])
     : [[], null];
+  // For the study panel: this page's note, practice results here, and exam scores for the chapter.
+  const pageNote = mine
+    ? await prisma.pageNote.findUnique({
+        where: { learnerId_lessonId_page: { ...mine, page } },
+        select: { body: true },
+      })
+    : null;
+  const practice =
+    learner && lesson.assessments.length > 0
+      ? await prisma.exerciseResult.findMany({
+          where: { learnerId: learner.id, assessmentId: { in: lesson.assessments.map((a) => a.id) } },
+          select: { bestScore: true, completions: true },
+        })
+      : [];
+  const examAttempts =
+    learner && chapter.assessments.length > 0
+      ? await prisma.attempt.findMany({
+          where: {
+            learnerId: learner.id,
+            assessmentId: { in: chapter.assessments.map((e) => e.id) },
+            submittedAt: { not: null },
+          },
+          select: { score: true },
+        })
+      : [];
   const completed = learner
     ? await prisma.lessonProgress.findMany({
         where: { learnerId: learner.id, lessonId: { in: chapter.lessons.map((l) => l.id) } },
@@ -160,6 +189,65 @@ async function LessonView({ params, searchParams }: Props) {
   const pageHref = (n: number) => (n === 1 ? `/lessons/${lesson.id}` : `/lessons/${lesson.id}?page=${n}`);
   const prevHref = page > 1 ? pageHref(page - 1) : prev ? `/lessons/${prev.id}` : null;
   const nextHref = page < pages.length ? pageHref(page + 1) : next ? `/lessons/${next.id}` : null;
+
+  // The study panel's "Your progress" rows.
+  const lastPageHref = pageHref(pages.length);
+  const chapterDone = chapter.lessons.filter((l) => done.has(l.id)).length;
+  const bestPractice = practice.length > 0 ? Math.round(Math.max(...practice.map((p) => p.bestScore))) : null;
+  const examScores = examAttempts.map((a) => a.score ?? 0);
+  const exam = chapter.assessments[0];
+  const statusRows = [
+    {
+      label: "This lesson",
+      value: done.has(lesson.id) ? "Completed ✓" : `Page ${page} of ${pages.length}`,
+      percent: done.has(lesson.id) ? 100 : Math.round(((page - 1) / pages.length) * 100),
+    },
+    {
+      label: `Chapter ${chapter.position}`,
+      value: `${chapterDone} of ${chapter.lessons.length} lessons`,
+      percent: Math.round((chapterDone / chapter.lessons.length) * 100),
+    },
+    ...(lesson.assessments.length > 0
+      ? [
+          {
+            label: "Practice set",
+            value: bestPractice === null ? "Not tried yet" : `Best ${bestPractice}%`,
+            href: `${lastPageHref}#practice`,
+            link: bestPractice === null ? "Try it" : "Practice again",
+          },
+        ]
+      : []),
+    exam
+      ? {
+          label: "Chapter exam",
+          value: examScores.length === 0 ? "Not taken yet" : `Best ${Math.round(Math.max(...examScores))}%`,
+          href: `/exams/${exam.id}`,
+          link: examScores.length === 0 ? "Take the exam" : "Retake the exam",
+        }
+      : { label: "Chapter exam", value: "Not available yet" },
+  ];
+  const nextUp =
+    page < pages.length
+      ? { label: `Page ${page + 1} of this lesson`, href: pageHref(page + 1) }
+      : next
+        ? { label: next.title, href: `/lessons/${next.id}` }
+        : null;
+  const terms = keyTerms(lesson.content);
+  const checkQuestions = lesson.assessments.flatMap((a) =>
+    a.questions.map((q) => ({
+      id: q.id,
+      prompt: q.prompt,
+      explanation: q.explanation,
+      choices: q.choices.map((c) => ({ id: c.id, text: c.text, isCorrect: c.isCorrect })),
+    }))
+  );
+  const savedHighlights = highlights.map((h) => ({
+    id: h.id,
+    start: h.startOffset,
+    end: h.endOffset,
+    quote: h.quote,
+    note: h.note,
+  }));
 
   return (
     <>
@@ -235,13 +323,7 @@ async function LessonView({ params, searchParams }: Props) {
             cardClass={`lesson ${CARD} p-6 sm:p-10 ${pages.length > 1 ? "mb-4" : ""}`}
             prevHref={prevHref}
             nextHref={nextHref}
-            highlights={highlights.map((h) => ({
-              id: h.id,
-              start: h.startOffset,
-              end: h.endOffset,
-              quote: h.quote,
-              note: h.note,
-            }))}
+            highlights={savedHighlights}
             bookmarked={bookmark !== null}
             signedIn={learner !== null}
             justCompleted={justCompleted}
@@ -251,7 +333,7 @@ async function LessonView({ params, searchParams }: Props) {
 
           {isLastPage &&
             lesson.assessments.map((a) => (
-              <div key={a.id} className={`${CARD} mt-8 p-6 sm:p-10`}>
+              <div key={a.id} id="practice" className={`${CARD} mt-8 scroll-mt-6 p-6 sm:p-10`}>
                 <Exercise
                   assessmentId={a.id}
                   title={a.title}
@@ -290,6 +372,30 @@ async function LessonView({ params, searchParams }: Props) {
             <a className="underline" href={course.attributionUrl}>{course.attributionUrl}</a>
           </footer>
         </main>
+
+        <aside aria-label="Study panel" className="lesson-rail space-y-4">
+          <StatusCard badge={theme.badge} signedIn={learner !== null} rows={statusRows} next={nextUp} />
+          {!isLastPage && checkQuestions.length > 0 && (
+            <QuickCheck
+              key={`check-${lesson.id}-${page}`}
+              questions={checkQuestions}
+              start={page - 1}
+              badge={theme.badge}
+              setHref={`${lastPageHref}#practice`}
+            />
+          )}
+          {learner && (
+            <PageNotes
+              key={`notes-${lesson.id}-${page}`}
+              lessonId={lesson.id}
+              page={page}
+              highlights={savedHighlights}
+              note={pageNote?.body ?? ""}
+              badge={theme.badge}
+            />
+          )}
+          <KeyTermsCard terms={terms} badge={theme.badge} />
+        </aside>
       </div>
     </>
   );

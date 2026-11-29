@@ -59,7 +59,7 @@ export function LessonSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading the lesson">
       <HeroSkeleton />
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]" aria-hidden="true">
+      <div className="lesson-layout mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]" aria-hidden="true">
         <div className="ui-card order-last space-y-3 p-4 lg:order-first">
           {Array.from({ length: 7 }, (_, i) => (
             <Line key={i} w={`${60 + ((i * 17) % 35)}%`} />

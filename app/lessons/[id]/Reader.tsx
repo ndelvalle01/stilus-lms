@@ -98,6 +98,11 @@ export default function Reader(props: Props) {
     [html, cardClass]
   );
 
+  // Tell the "Notes on this page" panel whenever the highlights change.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("staxlib:highlights", { detail: [...notes.values()] }));
+  }, [notes]);
+
   // Paint the saved highlights once the text is on the page.
   useEffect(() => {
     const root = article.current;

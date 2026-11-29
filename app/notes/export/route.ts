@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const slug = url.searchParams.get("course") ?? undefined;
   const courses = await notesFor(learner.id, slug);
   const today = day(new Date());
-  const count = (pick: "highlights" | "bookmarks") =>
+  const count = (pick: "highlights" | "bookmarks" | "pageNotes") =>
     courses.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l[pick].length, 0), 0);
   const title = slug && courses[0] ? `${courses[0].title} — notes` : "StaxLib LMS notes";
 
@@ -30,6 +30,7 @@ export async function GET(request: Request) {
     `exported: ${today}`,
     `highlights: ${count("highlights")}`,
     `bookmarks: ${count("bookmarks")}`,
+    `page_notes: ${count("pageNotes")}`,
     "tags:",
     "  - staxlib",
     "  - study-notes",
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
     `# ${title}`,
     "",
   ];
-  if (courses.length === 0) out.push("No highlights or bookmarks yet.", "");
+  if (courses.length === 0) out.push("No highlights, notes or bookmarks yet.", "");
 
   for (const course of courses) {
     out.push(`## ${course.title}`, "");
@@ -47,6 +48,11 @@ export async function GET(request: Request) {
       const link = (page: number) =>
         `${url.origin}/lessons/${lesson.lessonId}${page > 1 ? `?page=${page}` : ""}`;
       out.push(`### ${lesson.title}`, "", `*${lesson.chapter}*`, "");
+      for (const n of lesson.pageNotes) {
+        out.push(`**Page ${n.page} note** · ${day(n.updatedAt)}`, "");
+        out.push(...n.body.split(/\r?\n/).map((line) => line.trimEnd()), "");
+        out.push(`[Open in StaxLib LMS](${link(n.page)})`, "");
+      }
       for (const h of lesson.highlights) {
         out.push(`> [!quote] Page ${h.page} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
         if (h.note) out.push(...h.note.split(/\r?\n/).map((line) => line.trimEnd()), "");

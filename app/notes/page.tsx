@@ -3,7 +3,7 @@ import { getCurrentLearner } from "@/lib/auth";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { notesFor } from "./data";
-import { NoteEditor, RemoveBookmark } from "./NoteTools";
+import { NoteEditor, RemoveBookmark, RemovePageNote } from "./NoteTools";
 
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
 const CRUMBS = [{ label: "StaxLib LMS", href: "/" }];
@@ -29,19 +29,20 @@ async function Notes() {
   }
 
   const courses = await notesFor(learner.id);
-  const total = (pick: "highlights" | "bookmarks") =>
+  const total = (pick: "highlights" | "bookmarks" | "pageNotes") =>
     courses.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l[pick].length, 0), 0);
   const highlights = total("highlights");
   const bookmarks = total("bookmarks");
+  const pageNotes = total("pageNotes");
 
   return (
     <>
       <Banner
         crumbs={CRUMBS}
         title="My Notes"
-        subtitle={`${highlights} ${highlights === 1 ? "highlight" : "highlights"} · ${bookmarks} ${
-          bookmarks === 1 ? "bookmark" : "bookmarks"
-        } across ${courses.length} ${courses.length === 1 ? "course" : "courses"}`}
+        subtitle={`${highlights} ${highlights === 1 ? "highlight" : "highlights"} · ${pageNotes} ${
+          pageNotes === 1 ? "page note" : "page notes"
+        } · ${bookmarks} ${bookmarks === 1 ? "bookmark" : "bookmarks"} across ${courses.length} ${courses.length === 1 ? "course" : "courses"}`}
         tabs={HOME}
         bar="ui-accent-bar"
       />
@@ -96,6 +97,18 @@ async function Notes() {
                             ))}
                           </ul>
                         )}
+                        {lesson.pageNotes.map((n) => (
+                          <div key={n.id} className="ui-page-note mt-3">
+                            <p className="whitespace-pre-wrap text-sm">{n.body}</p>
+                            <p className="mt-2 flex items-center gap-3 text-xs text-muted">
+                              <a className="ui-link" href={pageHref(lesson.lessonId, n.page)}>
+                                Page {n.page} note
+                              </a>
+                              <span>{n.updatedAt.toISOString().slice(0, 10)}</span>
+                              <RemovePageNote id={n.id} />
+                            </p>
+                          </div>
+                        ))}
                         <ul className="mt-3 space-y-4">
                           {lesson.highlights.map((h) => (
                             <li key={h.id}>

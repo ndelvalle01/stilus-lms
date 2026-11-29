@@ -16,13 +16,14 @@ export type NoteLesson = {
   order: number; // reading order within the course
   highlights: { id: number; page: number; quote: string; note: string | null; createdAt: Date }[];
   bookmarks: { id: number; page: number; createdAt: Date }[];
+  pageNotes: { id: number; page: number; body: string; updatedAt: Date }[];
 };
 export type NoteCourse = { slug: string; title: string; lessons: NoteLesson[] };
 
-// Everything a learner has highlighted or bookmarked, grouped by course and
+// Everything a learner has highlighted, noted or bookmarked, grouped by course and
 // then by lesson, in reading order. Pass a course slug to keep only that course.
 export async function notesFor(learnerId: number, onlySlug?: string): Promise<NoteCourse[]> {
-  const [highlights, bookmarks] = await Promise.all([
+  const [highlights, bookmarks, pageNotes] = await Promise.all([
     prisma.highlight.findMany({
       where: { learnerId },
       orderBy: [{ lessonId: "asc" }, { page: "asc" }, { startOffset: "asc" }],
@@ -32,6 +33,11 @@ export async function notesFor(learnerId: number, onlySlug?: string): Promise<No
       where: { learnerId },
       orderBy: [{ lessonId: "asc" }, { page: "asc" }],
       select: { id: true, page: true, createdAt: true, lesson: { select: LESSON } },
+    }),
+    prisma.pageNote.findMany({
+      where: { learnerId },
+      orderBy: [{ lessonId: "asc" }, { page: "asc" }],
+      select: { id: true, page: true, body: true, updatedAt: true, lesson: { select: LESSON } },
     }),
   ]);
 
@@ -49,6 +55,7 @@ export async function notesFor(learnerId: number, onlySlug?: string): Promise<No
       order: lesson.module.position * 1000 + lesson.position,
       highlights: [],
       bookmarks: [],
+      pageNotes: [],
     };
     lessons.set(lesson.id, made);
     courses.get(course.slug)!.lessons.push(made);
@@ -56,6 +63,7 @@ export async function notesFor(learnerId: number, onlySlug?: string): Promise<No
   };
   for (const { lesson, ...h } of highlights) slot(lesson).highlights.push(h);
   for (const { lesson, ...b } of bookmarks) slot(lesson).bookmarks.push(b);
+  for (const { lesson, ...n } of pageNotes) slot(lesson).pageNotes.push(n);
 
   return [...courses.values()]
     .filter((c) => !onlySlug || c.slug === onlySlug)

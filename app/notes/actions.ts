@@ -77,6 +77,35 @@ export async function toggleBookmark(lessonId: number, page: number) {
   return { ok: true, bookmarked: true };
 }
 
+// Saves the free-standing note for one page of a lesson; an empty note removes it.
+export async function savePageNote(lessonId: number, page: number, body: string) {
+  const learner = await getCurrentLearner();
+  if (!learner) return { ok: false };
+  if (!Number.isInteger(lessonId) || !Number.isInteger(page) || page < 1) return { ok: false };
+
+  const key = { learnerId: learner.id, lessonId, page };
+  const text = tidy(body);
+  if (!text) {
+    await prisma.pageNote.deleteMany({ where: key });
+    return { ok: true };
+  }
+  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
+  if (!lesson) return { ok: false };
+  await prisma.pageNote.upsert({
+    where: { learnerId_lessonId_page: key },
+    update: { body: text },
+    create: { ...key, body: text },
+  });
+  return { ok: true };
+}
+
+export async function deletePageNote(id: number) {
+  const learner = await getCurrentLearner();
+  if (!learner || !Number.isInteger(id)) return { ok: false };
+  const result = await prisma.pageNote.deleteMany({ where: { id, learnerId: learner.id } });
+  return { ok: result.count > 0 };
+}
+
 export async function deleteBookmark(id: number) {
   const learner = await getCurrentLearner();
   if (!learner || !Number.isInteger(id)) return { ok: false };
