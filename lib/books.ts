@@ -13,7 +13,16 @@ export type Book = {
   icon: string; // one character shown on the course card
 };
 
-export const SUBJECTS = ["Science", "Physics", "Mathematics", "Economics", "Business"] as const;
+export const SUBJECTS = [
+  "Science",
+  "Physics",
+  "Mathematics",
+  "Computer Science",
+  "Economics",
+  "Business",
+  "History",
+  "Philosophy",
+] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
 export const BOOKS: Record<string, Book> = {
@@ -198,6 +207,55 @@ export const BOOKS: Record<string, Book> = {
     blurb: "Hands-on documents, spreadsheets, presentations, and collaboration tools for work.",
     subject: "Business",
     icon: "⌘",
+  },
+  "introduction-philosophy-2e": {
+    repo: "osbooks-introduction-philosophy",
+    collection: "introduction-philosophy-2e.collection.xml",
+    blurb: "The big questions: knowledge, reality, value, ethics, and political thought across traditions.",
+    subject: "Philosophy",
+    icon: "φ",
+  },
+  "introduction-python-programming": {
+    repo: "osbooks-introduction-python-programming",
+    collection: "introduction-python-programming.collection.xml",
+    blurb: "Programming from first statements to functions, files, classes, and data, in Python.",
+    subject: "Computer Science",
+    icon: ">",
+  },
+  "principles-data-science": {
+    repo: "osbooks-principles-data-science",
+    collection: "principles-data-science.collection.xml",
+    blurb: "Collecting, analyzing, modeling, and visualizing data, with Python throughout.",
+    subject: "Computer Science",
+    icon: "#",
+  },
+  "us-history": {
+    repo: "osbooks-us-history",
+    collection: "us-history.collection.xml",
+    blurb: "The United States from the first Americans to the twenty-first century.",
+    subject: "History",
+    icon: "U",
+  },
+  "world-history-volume-1": {
+    repo: "osbooks-world-history",
+    collection: "world-history-volume-1.collection.xml",
+    blurb: "World history from early human societies to 1500.",
+    subject: "History",
+    icon: "I",
+  },
+  "world-history-volume-2": {
+    repo: "osbooks-world-history",
+    collection: "world-history-volume-2.collection.xml",
+    blurb: "World history from 1400 to the present.",
+    subject: "History",
+    icon: "II",
+  },
+  "life-liberty-and-pursuit-happiness": {
+    repo: "osbooks-life-liberty-and-pursuit-happiness",
+    collection: "life-liberty-and-pursuit-happiness.collection.xml",
+    blurb: "U.S. history told through narratives, decision points, debates, and primary sources.",
+    subject: "History",
+    icon: "L",
   },
 };
 

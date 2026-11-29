@@ -127,7 +127,7 @@ export default function CourseLibrary(props: { courses: LibraryCourse[]; subject
               return (
                 <li
                   key={c.slug}
-                  className={`ui-card course-card subj-${c.subject.toLowerCase()} flex flex-col p-6`}
+                  className={`ui-card course-card subj-${c.subject.toLowerCase().replace(/\s+/g, "-")} flex flex-col p-6`}
                 >
                   <div className="flex items-center gap-3">
                     <span className="ui-icon" aria-hidden="true">{c.icon}</span>

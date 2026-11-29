@@ -105,6 +105,16 @@ function render(nodes: Node[], ctx: Ctx): string {
   return nodes.map((n) => renderNode(n, ctx)).join("");
 }
 
+// Removes the indentation a code listing only has because of how the book's file is laid out.
+function dedent(code: string): string {
+  const lines = code.replace(/\u00a0/g, " ").replace(/\t/g, "    ").split("\n");
+  while (lines.length > 0 && !lines[0].trim()) lines.shift();
+  while (lines.length > 0 && !lines[lines.length - 1].trim()) lines.pop();
+  const indents = lines.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length);
+  const cut = indents.length > 0 ? Math.min(...indents) : 0;
+  return lines.map((l) => l.slice(cut).trimEnd()).join("\n");
+}
+
 const ALIGNS = ["left", "center", "right"];
 const LIST_TYPES: Record<string, string> = {
   "lower-alpha": "a",
@@ -295,8 +305,16 @@ function renderNode(node: Node, ctx: Ctx): string {
     }
     case "item":
       return `<li>${kids()}</li>`;
-    case "note":
-      return `<aside${id} class="note"${attr("data-kind", a.class)}>${kids()}</aside>`;
+    case "note": {
+      // An activity box whose questions are all in the exercise bank says so in place.
+      const before = banked;
+      const inner = kids();
+      const gone =
+        banked > before && !inner.includes('class="exercise"')
+          ? `<p class="bank-inline">The questions for this activity are in OpenStax's online exercise bank.</p>`
+          : "";
+      return `<aside${id} class="note"${attr("data-kind", a.class)}>${inner}${gone}</aside>`;
+    }
     case "example":
       return `<div${id} class="example">${kids({ worked: true })}</div>`;
     case "exercise": {
@@ -331,8 +349,14 @@ function renderNode(node: Node, ctx: Ctx): string {
       return a.src
         ? `<p class="embed"><a href="${esc(a.src)}" target="_blank" rel="noopener">Open the linked media in a new tab ↗</a></p>`
         : "";
-    case "code":
-      return a.display === "block" ? `<pre${id}><code>${kids()}</code></pre>` : `<code${id}>${kids()}</code>`;
+    case "code": {
+      // Code that is marked as a block, or runs over several lines, keeps its line
+      // breaks and indentation; anything else is a word or two inside a sentence.
+      const inner = kids();
+      if (a.display !== "block" && !inner.trim().includes("\n")) return `<code${id}>${inner}</code>`;
+      const numbered = String(a.class ?? "").includes("line-numbering") ? ' class="numbered"' : "";
+      return `<pre${id}${numbered}><code>${dedent(inner)}</code></pre>`;
+    }
     case "cite":
     case "cite-title":
       return `<cite>${kids()}</cite>`;

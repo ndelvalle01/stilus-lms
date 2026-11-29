@@ -347,6 +347,9 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 .subj-mathematics { --subj: var(--accent); }
 .subj-economics { --subj: #10b981; }
 .subj-business { --subj: #ea580c; }
+.subj-computer-science { --subj: #14b8a6; }
+.subj-history { --subj: #b45309; }
+.subj-philosophy { --subj: #9333ea; }
 
 .ui-table { width: 100%; text-align: left; font-size: 0.875rem; }
 .ui-table thead tr { border-bottom: 1px solid var(--line); }
@@ -434,5 +437,14 @@ ol[type="I"] { list-style-type: upper-roman; }
 .enclose-left { border-left: 1px solid; }
 .enclose-right { border-right: 1px solid; }
 .lesson .blank { border-bottom: 1px solid; }
-.lesson code { font-family: var(--font-code); font-size: 0.9em; }
-.lesson pre { overflow-x: auto; margin: 0.9rem 0; }
+.lesson code {
+  font-family: var(--font-code); font-size: 0.88em; background: var(--soft);
+  padding: 0.1em 0.35em; border-radius: 0.3em;
+}
+.lesson pre {
+  overflow-x: auto; margin: 0.9rem 0; padding: 0.8rem 1rem; line-height: 1.55;
+  background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.lesson pre code { background: transparent; padding: 0; font-size: 0.85rem; }
+.lesson aside.note pre, .lesson aside.note code, .lesson .example pre { background: var(--surface); }
+.lesson .bank-inline { font-family: var(--font-body); font-size: 0.85rem; color: var(--muted); font-style: italic; }
