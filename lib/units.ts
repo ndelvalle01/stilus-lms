@@ -30,6 +30,26 @@ export const UNITS: Record<string, Unit[]> = {
     { key: "integral", label: "Integration", from: 5, to: 6, theme: "violet",
       blurb: "Area under a curve, the Fundamental Theorem, and applications." },
   ],
+  "prealgebra-2e": [
+    { key: "numbers", label: "Numbers & Expressions", from: 1, to: 3, theme: "amber",
+      blurb: "Whole numbers, the language of algebra, and integers." },
+    { key: "parts", label: "Fractions, Decimals & Percents", from: 4, to: 6, theme: "emerald",
+      blurb: "Working with parts of a whole in all three forms." },
+    { key: "equations", label: "Equations", from: 7, to: 8, theme: "rose",
+      blurb: "The properties of real numbers and solving linear equations." },
+    { key: "applications", label: "Geometry, Polynomials & Graphs", from: 9, to: 11, theme: "violet",
+      blurb: "Math models and geometry, polynomials, and graphing." },
+  ],
+  "college-algebra-2e": [
+    { key: "foundations", label: "Foundations", from: 1, to: 2, theme: "amber",
+      blurb: "Prerequisite skills, equations, and inequalities." },
+    { key: "functions", label: "Functions", from: 3, to: 4, theme: "emerald",
+      blurb: "What a function is, and linear functions in depth." },
+    { key: "families", label: "Polynomial, Exponential & Log", from: 5, to: 6, theme: "rose",
+      blurb: "Polynomial, rational, exponential, and logarithmic functions." },
+    { key: "systems", label: "Systems, Conics & Sequences", from: 7, to: 9, theme: "violet",
+      blurb: "Systems of equations, analytic geometry, sequences, and probability." },
+  ],
 };
 
 // Finds the tab a chapter belongs to, e.g. chapter 9 of astronomy-2e -> Solar System.

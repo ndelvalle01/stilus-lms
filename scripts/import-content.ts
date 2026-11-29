@@ -122,10 +122,26 @@ function renderMath(node: Node, tag: string, a: Record<string, string>, ctx: Ctx
     return `<mrow>${mo(open, fixed)}${parts.join(mo(sep))}${mo(close, fixed)}</mrow>`;
   }
 
+  if (name === "menclose") {
+    // Not in MathML Core. Long division becomes a bracket and an overline;
+    // strikes and boxes become classes styled in globals.css.
+    const notation = (a.notation ?? "longdiv").split(/\s+/)[0];
+    if (notation === "longdiv") {
+      return `<mrow><mo stretchy="false">)</mo><mrow style="border-top:1px solid;padding:0 0.2em">${inner()}</mrow></mrow>`;
+    }
+    return `<mrow class="enclose-${esc(notation)}">${inner()}</mrow>`;
+  }
+
+  // fontweight and fontstyle are old MathML attributes that browsers ignore.
+  const font = [
+    a.fontweight ? `font-weight:${a.fontweight}` : "",
+    a.fontstyle ? `font-style:${a.fontstyle}` : "",
+  ].filter(Boolean);
   let attrs = Object.entries(a)
-    .filter(([k]) => !k.startsWith("xmlns"))
+    .filter(([k]) => !k.startsWith("xmlns") && k !== "fontweight" && k !== "fontstyle")
     .map(([k, v]) => attr(k, v))
     .join("");
+  if (font.length > 0 && name !== "mtd") attrs += ` style="${esc(font.join(";"))}"`;
   let body: string;
 
   if (name === "math") {
@@ -185,6 +201,8 @@ function renderNode(node: Node, ctx: Ctx): string {
     case "title":
       if (ctx.parent === "document") return "";
       if (ctx.parent === "section") return `<h${ctx.level}>${kids()}</h${ctx.level}>`;
+      // Some books title every solution "Solution", which the show/hide label already says.
+      if (ctx.parent === "solution" && kids().trim().toLowerCase() === "solution") return "";
       return `<div class="title">${kids()}</div>`;
     case "section":
       return `<section${id}${attr("class", a.class)}>${kids({ level: Math.min(ctx.level + 1, 6) })}</section>`;
@@ -208,13 +226,21 @@ function renderNode(node: Node, ctx: Ctx): string {
     case "media":
       return kids({ alt: a.alt ?? "" });
     case "image":
-      return `<img src="/book-media/${esc(path.basename(a.src ?? ""))}" alt="${esc(ctx.alt)}" loading="lazy">`;
+      // The book is named so the right file is served when two books share a file name.
+      return `<img src="/book-media/${esc(path.basename(a.src ?? ""))}?b=${BOOK}" alt="${esc(ctx.alt)}" loading="lazy">`;
     case "caption":
       return `<figcaption>${kids()}</figcaption>`;
     case "list": {
       const el = a["list-type"] === "enumerated" ? "ol" : "ul";
       const type = el === "ol" ? LIST_TYPES[a["number-style"]] : undefined;
-      return `<${el}${id}${attr("type", type)}${attr("start", a["start-value"])}>${kids()}</${el}>`;
+      const marker =
+        a["list-type"] === "labeled-item" || a["bullet-style"] === "none"
+          ? "none"
+          : a["bullet-style"] === "open-circle"
+            ? "circle"
+            : "";
+      const style = marker ? `list-style-type:${marker}` : "";
+      return `<${el}${id}${attr("class", a.class)}${attr("type", type)}${attr("start", a["start-value"])}${attr("style", style)}>${kids()}</${el}>`;
     }
     case "item":
       return `<li>${kids()}</li>`;
@@ -241,6 +267,15 @@ function renderNode(node: Node, ctx: Ctx): string {
       return `<small class="footnote"> (${kids()})</small>`;
     case "newline":
       return "<br>";
+    case "span":
+      return `<span${id}${attr("class", a.class)}>${kids()}</span>`;
+    case "foreign":
+      return `<i class="foreign">${kids()}</i>`;
+    case "space": {
+      // A run of blank space; underlined, it is a blank for the reader to fill in.
+      const blank = "&nbsp;".repeat(Math.min(Number(a.count) || 1, 60));
+      return a.effect === "underline" ? `<span class="blank">${blank}</span>` : blank;
+    }
     case "sup":
     case "sub":
       return `<${tag}>${kids()}</${tag}>`;

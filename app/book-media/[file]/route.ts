@@ -11,15 +11,17 @@ const TYPES: Record<string, string> = {
   ".webp": "image/webp",
 };
 
-// Serves a book image by file name. Every imported book's media folder is
-// searched in turn, so lesson pages do not need to know which book they belong to.
-export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
+// Serves a book image by file name: /book-media/<file>?b=<book>.
+// The named book's media folder is searched first, then every other book's,
+// so older lesson pages that do not name a book keep working.
+export async function GET(request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
+  const book = new URL(request.url).searchParams.get("b");
   const name = path.basename(file); // never look outside a media folder
   const type = TYPES[path.extname(name).toLowerCase()];
 
   if (type) {
-    for (const dir of mediaDirs()) {
+    for (const dir of mediaDirs(book)) {
       try {
         const data = await readFile(path.join(dir, name));
         return new Response(new Uint8Array(data), {

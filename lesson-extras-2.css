@@ -1,0 +1,15 @@
+
+/* --- lms-more-books: cancelled terms, boxed answers, fill-in blanks --- */
+.enclose-updiagonalstrike {
+  background: linear-gradient(to top right, transparent 46%, currentColor 46%, currentColor 54%, transparent 54%);
+}
+.enclose-downdiagonalstrike {
+  background: linear-gradient(to bottom right, transparent 46%, currentColor 46%, currentColor 54%, transparent 54%);
+}
+.enclose-box {
+  border: 1px solid;
+  padding: 0.1em 0.25em;
+}
+.lesson .blank {
+  border-bottom: 1px solid;
+}

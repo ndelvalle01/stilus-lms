@@ -22,6 +22,16 @@ export const BOOKS: Record<string, Book> = {
     collection: "calculus-volume-1.collection.xml",
     blurb: "Functions, limits, derivatives, and integration.",
   },
+  "prealgebra-2e": {
+    repo: "osbooks-prealgebra-bundle",
+    collection: "prealgebra-2e.collection.xml",
+    blurb: "Whole numbers, fractions, decimals, percents, and first steps in algebra.",
+  },
+  "college-algebra-2e": {
+    repo: "osbooks-college-algebra-bundle",
+    collection: "college-algebra-2e.collection.xml",
+    blurb: "Equations, functions, polynomials, logarithms, systems, and sequences.",
+  },
 };
 
 export const bookDir = (slug: string) => path.join(CONTENT_DIR, BOOKS[slug].repo);
@@ -30,8 +40,11 @@ export const collectionFile = (slug: string) =>
   path.join(bookDir(slug), "collections", BOOKS[slug].collection);
 
 // Every media folder, one per repository (bundles are listed once).
-export function mediaDirs(): string[] {
-  const repos = new Set(Object.values(BOOKS).map((b) => b.repo));
+// Two repositories can hold different images under the same file name,
+// so the folder of the book that asked for the image is searched first.
+export function mediaDirs(prefer?: string | null): string[] {
+  const first = prefer && BOOKS[prefer] ? [BOOKS[prefer].repo] : [];
+  const repos = new Set([...first, ...Object.values(BOOKS).map((b) => b.repo)]);
   return [...repos].map((repo) => path.join(CONTENT_DIR, repo, "media"));
 }
 
