@@ -343,6 +343,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
   font-family: var(--font-display);
 }
 .subj-science { --subj: #f59e0b; }
+.subj-physics { --subj: #0ea5e9; }
 .subj-mathematics { --subj: var(--accent); }
 .subj-economics { --subj: #10b981; }
 
@@ -398,6 +399,10 @@ a.ui-nav-item:hover { background: var(--soft); }
 .lesson th { background: var(--soft); }
 .lesson dt { font-weight: 600; margin-top: 0.75rem; }
 .lesson .exercise { margin: 1rem 0; }
+.lesson .bank-note {
+  margin-top: 2rem; padding: 0.75rem 1rem; border: 1px dashed var(--line); border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 0.9rem; color: var(--muted);
+}
 
 /* maths, solutions and lettered lists */
 math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math; }

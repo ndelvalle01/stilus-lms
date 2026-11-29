@@ -13,7 +13,7 @@ export type Book = {
   icon: string; // one character shown on the course card
 };
 
-export const SUBJECTS = ["Science", "Mathematics", "Economics"] as const;
+export const SUBJECTS = ["Science", "Physics", "Mathematics", "Economics"] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
 export const BOOKS: Record<string, Book> = {
@@ -65,6 +65,48 @@ export const BOOKS: Record<string, Book> = {
     blurb: "Microeconomics and macroeconomics in one course, from scarcity to global trade.",
     subject: "Economics",
     icon: "$",
+  },
+  "university-physics-volume-1": {
+    repo: "osbooks-university-physics-bundle",
+    collection: "university-physics-volume-1.collection.xml",
+    blurb: "Calculus-based mechanics, gravitation, fluids, oscillations, waves, and sound.",
+    subject: "Physics",
+    icon: "F",
+  },
+  "university-physics-volume-2": {
+    repo: "osbooks-university-physics-bundle",
+    collection: "university-physics-volume-2.collection.xml",
+    blurb: "Calculus-based thermodynamics, electricity, magnetism, and electromagnetic waves.",
+    subject: "Physics",
+    icon: "B",
+  },
+  "university-physics-volume-3": {
+    repo: "osbooks-university-physics-bundle",
+    collection: "university-physics-volume-3.collection.xml",
+    blurb: "Calculus-based optics, relativity, quantum mechanics, and nuclear and particle physics.",
+    subject: "Physics",
+    icon: "λ",
+  },
+  "college-physics-2e": {
+    repo: "osbooks-college-physics-bundle",
+    collection: "college-physics-2e.collection.xml",
+    blurb: "Algebra-based physics from kinematics to particle physics, with everyday applications.",
+    subject: "Physics",
+    icon: "Δ",
+  },
+  "college-physics-ap-courses-2e": {
+    repo: "osbooks-college-physics-bundle",
+    collection: "college-physics-ap-courses-2e.collection.xml",
+    blurb: "College Physics 2e arranged for AP Physics 1 and 2, with AP practice material.",
+    subject: "Physics",
+    icon: "Σ",
+  },
+  physics: {
+    repo: "osbooks-physics",
+    collection: "physics.collection.xml",
+    blurb: "A first course in physics: motion, energy, waves, electricity, and the atom.",
+    subject: "Physics",
+    icon: "ν",
   },
 };
 

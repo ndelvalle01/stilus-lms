@@ -13,17 +13,34 @@ const parser = new XMLParser({
   isArray: (name) => name === "col:subcollection" || name === "col:module",
 });
 
+// Titles can carry numbered character codes such as &#x2019; (a curly apostrophe).
+function decode(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)));
+}
+
 // A tag with attributes parses to an object; its text is under "#text".
 function text(node: unknown): string {
   if (typeof node === "object" && node !== null) {
-    return String((node as Record<string, unknown>)["#text"] ?? "");
+    return decode(String((node as Record<string, unknown>)["#text"] ?? ""));
   }
-  return String(node ?? "");
+  return decode(String(node ?? ""));
 }
 
 function lessonTitle(moduleId: string): string {
   const file = path.join(BOOK_DIR, "modules", moduleId, "index.cnxml");
   return text(parser.parse(readFileSync(file, "utf8")).document.title);
+}
+
+// The chapters of a book, in order. Some books group their chapters into
+// units (a section holding sections); those are opened up so that a chapter
+// is always the section that directly holds the lessons.
+function chaptersOf(content: any): any[] {
+  return (content?.["col:subcollection"] ?? []).flatMap((section: any) => {
+    const inner = section["col:content"] ?? {};
+    return (inner["col:subcollection"] ?? []).length > 0 ? chaptersOf(inner) : [section];
+  });
 }
 
 async function main() {
@@ -47,7 +64,7 @@ async function main() {
     create: { slug, ...courseData },
   });
 
-  const chapters = book["col:content"]["col:subcollection"] ?? [];
+  const chapters = chaptersOf(book["col:content"]);
   for (const [i, chapter] of chapters.entries()) {
     const chapterTitle = text(chapter["md:title"]);
     const mod = await prisma.module.upsert({

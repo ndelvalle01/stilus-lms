@@ -37,6 +37,11 @@ type Ctx = {
 
 const unknown = new Map<string, number>();
 
+// Some books do not contain their practice questions: the source only points at
+// OpenStax's online exercise bank. Those pointers are counted and left out.
+let banked = 0;
+const isBankLink = (a: Record<string, string>) => String(a.url ?? "").startsWith("#ost/api/ex");
+
 // What each id in the lesson being converted points at ("the figure", "the table"...),
 // used as the text of a link the source leaves empty.
 let targets = new Map<string, string>();
@@ -97,13 +102,13 @@ const LIST_TYPES: Record<string, string> = {
 //   - math inside an <equation> is displayed on its own line
 //   - brackets only stretch around tall content such as fractions; stretchy
 //     brackets around ordinary symbols are drawn spaced out, as f ( x )
-// MathML usually carries an "m:" prefix, but some books write it without one.
+// MathML usually carries an "m:" prefix, but some books use "mml:" or none at all.
 const MATH_TAGS = new Set(
   ("math mi mn mo mtext mspace mrow mfrac msqrt mroot mstyle mpadded mphantom mfenced menclose " +
     "msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd").split(" ")
 );
-const isMath = (tag: string) => tag.startsWith("m:") || MATH_TAGS.has(tag);
-const mathName = (tag: string) => tag.replace(/^m:/, "");
+const isMath = (tag: string) => /^(m|mml):/.test(tag) || MATH_TAGS.has(tag);
+const mathName = (tag: string) => tag.replace(/^(m|mml):/, "");
 
 const TALL = ["mfrac", "munder", "mover", "munderover", "mtable"];
 const BRACKETS = "()[]{}|";
@@ -196,7 +201,8 @@ function renderNode(node: Node, ctx: Ctx): string {
 
   if (isMath(tag)) return renderMath(node, tag, a, ctx);
 
-  switch (tag) {
+  // A few book tags are written with a "c:" prefix; they mean the same as without it.
+  switch (tag.replace(/^c:/, "")) {
     case "document":
     case "content":
       return kids();
@@ -227,6 +233,10 @@ function renderNode(node: Node, ctx: Ctx): string {
     case "term":
       return ctx.parent === "definition" ? `<dt${id}>${kids()}</dt>` : `<dfn${id}>${kids()}</dfn>`;
     case "link": {
+      if (isBankLink(a)) {
+        banked++;
+        return "";
+      }
       const body = kids() || (!a.document && targets.get(a["target-id"])) || "(reference)";
       if (a.url) return `<a href="${esc(a.url)}" target="_blank" rel="noopener">${body}</a>`;
       if (a["target-id"] && !a.document) return `<a href="#${esc(a["target-id"])}">${body}</a>`;
@@ -259,7 +269,13 @@ function renderNode(node: Node, ctx: Ctx): string {
       return `<aside${id} class="note"${attr("data-kind", a.class)}>${kids()}</aside>`;
     case "example":
       return `<div${id} class="example">${kids({ worked: true })}</div>`;
-    case "exercise":
+    case "exercise": {
+      // An exercise that was only a pointer to the exercise bank has nothing left to show.
+      const before = banked;
+      const inner = kids();
+      if (banked > before && !/<img|<math/.test(inner) && !inner.replace(/<[^>]*>/g, "").trim()) return "";
+      return `<div${id} class="exercise">${inner}</div>`;
+    }
     case "problem":
     case "equation":
       return `<div${id} class="${tag}">${kids()}</div>`;
@@ -308,6 +324,8 @@ function renderNode(node: Node, ctx: Ctx): string {
       return `<thead>${kids({ inHead: true })}</thead>`;
     case "tbody":
       return `<tbody>${kids({ inHead: false })}</tbody>`;
+    case "tfoot":
+      return `<tfoot>${kids({ inHead: false })}</tfoot>`;
     case "row":
       return `<tr>${kids()}</tr>`;
     case "entry": {
@@ -351,13 +369,16 @@ function blocks(nodes: Node[], ctx: Ctx): string[] {
     const inner = { ...ctx, parent: "section", level };
     const children: Node[] = node[tag];
     const title = children.find((k) => "title" in k);
+    const body = blocks(children.filter((k) => k !== title), inner);
     if (title) {
+      // A heading with nothing under it (every question was in the exercise bank) is dropped.
+      if (body.length === 0) continue;
       const text = render(title.title, { ...inner, parent: "title" });
       out.push(`<h${level}${attr("id", a.id)}${attr("class", a.class)}>${text}</h${level}>`);
     } else if (a.id) {
       out.push(`<div${attr("id", a.id)}></div>`);
     }
-    out.push(...blocks(children.filter((k) => k !== title), inner));
+    out.push(...body);
   }
   return out;
 }
@@ -430,6 +451,7 @@ async function main() {
     flat: false,
   };
   let pageTotal = 0;
+  let bankedTotal = 0;
   let multi = 0;
   let longest = { title: "", pages: 0 };
 
@@ -441,7 +463,16 @@ async function main() {
     const glossaries = doc.filter((n) => "glossary" in n);
     targets = collectTargets(content);
 
+    banked = 0;
     const list = [...blocks(content, base), ...glossaries.map((g) => renderNode(g, base))];
+    if (banked > 0) {
+      bankedTotal += banked;
+      list.push(
+        `<p class="bank-note">${banked} practice ${banked === 1 ? "question" : "questions"} for this section ` +
+          `${banked === 1 ? "is" : "are"} held in OpenStax's online exercise bank and ${banked === 1 ? "is" : "are"} ` +
+          `not part of the book's source files. Open this section on openstax.org to answer them.</p>`
+      );
+    }
     const pages = linkAcrossPages(paginate(list));
 
     await prisma.lesson.update({
@@ -455,6 +486,7 @@ async function main() {
 
   console.log(`${BOOK}: converted ${lessons.length} lessons into ${pageTotal} pages`);
   console.log(`${multi} lessons span more than one page; longest: "${longest.title}" (${longest.pages} pages)`);
+  if (bankedTotal > 0) console.log(`${bankedTotal} questions held in the OpenStax exercise bank were left out`);
   if (unknown.size === 0) console.log("No unknown tags");
   else console.log("Unknown tags:", Object.fromEntries(unknown));
 }
