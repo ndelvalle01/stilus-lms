@@ -9,7 +9,7 @@ const BOOK = bookFromArgs();
 // exam files are named after a chapter (chapter-01.md).
 const KINDS = [
   { kind: "EXERCISE", dir: "exercises", min: 2, max: 4 },
-  { kind: "EXAM", dir: "exams", min: 4, max: 5 },
+  { kind: "EXAM", dir: "exams", min: 3, max: 6 },
 ] as const;
 
 type ParsedQuestion = {
@@ -31,7 +31,7 @@ function parse(file: string, source: string, min: number, max: number) {
   source.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     const n = i + 1;
-    if (!line) return;
+    if (!line || line.startsWith("<!--")) return; // blank lines and comments
     const current = questions[questions.length - 1];
     const time = line.match(/^Time:\s*(\d+)/i);
 
