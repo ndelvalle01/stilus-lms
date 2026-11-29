@@ -53,7 +53,7 @@ export default function Home() {
       >
         <div className="mx-auto max-w-6xl px-6 py-14">
           <p className="text-sm font-semibold uppercase tracking-widest opacity-80">OpenStax LMS</p>
-          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Your courses</h1>
+          <h1 className="mt-2 text-4xl font-bold sm:text-5xl">Course Library</h1>
           <p className="mt-3 max-w-2xl text-lg opacity-90">Pick a course to read, practice, and test yourself.</p>
         </div>
       </header>
