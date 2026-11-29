@@ -82,7 +82,7 @@ async function Admin({ searchParams }: Props) {
               One row per role and resource. The Admin row is fixed at full control.
             </p>
             <div className="mt-4 overflow-x-auto">
-              <table className="ui-table w-full text-sm">
+              <table className="ui-table ui-matrix w-full text-sm">
                 <thead>
                   <tr>
                     <th scope="col">Role</th>
@@ -199,7 +199,7 @@ async function Admin({ searchParams }: Props) {
                 : ": yours and the ones you created."}
             </p>
             <div className="mt-4 overflow-x-auto">
-              <table className="ui-table w-full text-sm">
+              <table className="ui-table ui-matrix w-full text-sm">
                 <thead>
                   <tr>
                     <th scope="col">Name</th>

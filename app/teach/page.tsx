@@ -27,7 +27,7 @@ function ExamTable({ rows, empty }: { rows: Row[]; empty: string }) {
   if (rows.length === 0) return <p className="mt-3 text-sm text-muted">{empty}</p>;
   return (
     <div className="mt-3 overflow-x-auto">
-      <table className="ui-table w-full text-sm">
+      <table className="ui-table ui-matrix w-full text-sm">
         <thead>
           <tr>
             <th scope="col">Exam</th>

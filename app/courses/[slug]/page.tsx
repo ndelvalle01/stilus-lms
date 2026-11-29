@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCourse } from "@/lib/access";
 import { UNITS, type Unit } from "@/lib/units";
+import { examHours, readingHours, schedule, type Activity } from "@/lib/cpm";
 import CourseTabs, { type Tab } from "@/app/CourseTabs";
+import Roadmap, { RoadmapLegend, type RoadmapNode } from "./Roadmap";
 
 type Params = Promise<{ slug: string }>;
 
@@ -17,13 +19,96 @@ async function Landing({ params }: { params: Params }) {
         orderBy: { position: "asc" },
         include: {
           lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
-          assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
+          assessments: {
+            where: { kind: "EXAM", status: "PUBLISHED" },
+            orderBy: { id: "asc" },
+            select: { id: true, title: true, timeLimitMinutes: true, _count: { select: { questions: true } } },
+          },
         },
       },
     },
   });
   if (!course) notFound();
-  await requireCourse(course.id);
+  const me = await requireCourse(course.id);
+
+  // For the roadmap: how long each chapter's text is, and what this person has finished.
+  const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+  const examIds = course.modules.flatMap((m) => m.assessments.map((e) => e.id));
+  const [lengths, progress, attempts] = await Promise.all([
+    prisma.$queryRaw<{ moduleId: number; chars: number }[]>`
+      SELECT l."moduleId" AS "moduleId", COALESCE(SUM(LENGTH(l."searchText")), 0)::int AS chars
+      FROM "Lesson" l JOIN "Module" m ON m.id = l."moduleId"
+      WHERE m."courseId" = ${course.id}
+      GROUP BY l."moduleId"`,
+    prisma.lessonProgress.findMany({
+      where: { learnerId: me.id, lessonId: { in: lessonIds } },
+      select: { lessonId: true },
+    }),
+    prisma.attempt.findMany({
+      where: { learnerId: me.id, assessmentId: { in: examIds }, submittedAt: { not: null } },
+      select: { assessmentId: true, score: true },
+    }),
+  ]);
+  const charsOf = new Map<number, number>(lengths.map((r): [number, number] => [r.moduleId, Number(r.chars)]));
+  const read = new Set<number>(progress.map((p) => p.lessonId));
+  const best = new Map<number, number>();
+  for (const a of attempts) best.set(a.assessmentId, Math.max(best.get(a.assessmentId) ?? 0, a.score ?? 0));
+
+  // The activities of the course, in the order the critical path method needs.
+  const activities: Activity[] = [];
+  const facts = new Map<string, Pick<RoadmapNode, "title" | "detail" | "state" | "href">>();
+  course.modules.forEach((m, i) => {
+    const readId = `read-${m.id}`;
+    const doneCount = m.lessons.filter((l) => read.has(l.id)).length;
+    const nextLesson = m.lessons.find((l) => !read.has(l.id)) ?? m.lessons[0];
+    activities.push({
+      id: readId,
+      kind: "read",
+      chapter: m.position,
+      label: m.title,
+      hours: readingHours(charsOf.get(m.id) ?? 0, m.lessons.length),
+      after: i > 0 ? [`read-${course.modules[i - 1].id}`] : [],
+    });
+    facts.set(readId, {
+      title: m.title,
+      detail: `${doneCount} of ${m.lessons.length} lessons`,
+      state: m.lessons.length > 0 && doneCount === m.lessons.length ? "done" : doneCount > 0 ? "started" : "todo",
+      href: nextLesson ? `/lessons/${nextLesson.id}` : `/courses/${course.slug}`,
+    });
+    if (m.assessments.length > 0) {
+      const examId = `exam-${m.id}`;
+      const taken = m.assessments.filter((e) => best.has(e.id));
+      const top = Math.max(0, ...taken.map((e) => best.get(e.id) ?? 0));
+      activities.push({
+        id: examId,
+        kind: "exam",
+        chapter: m.position,
+        label: m.title,
+        hours: m.assessments.reduce((h, e) => h + examHours(e.timeLimitMinutes, e._count.questions), 0),
+        after: [readId],
+      });
+      facts.set(examId, {
+        title: m.assessments.length === 1 ? m.assessments[0].title : `${m.assessments.length} exams`,
+        detail: taken.length === 0 ? "not taken" : `best ${Math.round(top)}%`,
+        state: taken.length === m.assessments.length ? "done" : taken.length > 0 ? "started" : "todo",
+        href: `/exams/${(m.assessments.find((e) => !best.has(e.id)) ?? m.assessments[0]).id}`,
+      });
+    }
+  });
+  const plan = schedule(activities);
+  const roadmap: RoadmapNode[] = plan.nodes.map((n) => ({ ...n, ...facts.get(n.id)! }));
+  const here = roadmap.find((n) => n.kind === "read" && n.state !== "done") ?? roadmap.find((n) => n.state !== "done");
+  const workHours = roadmap.reduce((h, n) => h + n.hours, 0);
+  const doneHours = roadmap.reduce((h, n) => {
+    if (n.kind === "exam") return h + (n.state === "done" ? n.hours : 0);
+    const [done, of] = n.detail.split(" of ").map((x) => parseInt(x, 10));
+    return h + (of > 0 ? (n.hours * done) / of : 0);
+  }, 0);
+  const chaptersDone = roadmap.filter((n) => n.kind === "read" && n.state === "done").length;
+  const criticalCount = roadmap.filter((n) => n.critical).length;
+  const pathLine = !here
+    ? "Course complete. Every activity on the critical path is done."
+    : `${chaptersDone} of ${course.modules.length} chapters read · about ${Math.max(0, workHours - doneHours).toFixed(1)} study hours remain · next: Chapter ${here.chapter}`;
 
   const chapters = course.modules.map((m) => ({
     id: m.id,
@@ -80,19 +165,84 @@ async function Landing({ params }: { params: Params }) {
             ))}
           </dl>
 
+          {roadmap.length > 0 && (
+            <p className="ui-path mt-6">
+              <span className="ui-path-tag">Critical path</span>
+              <span>{pathLine}</span>
+              <a className="ui-crumb" href="#roadmap">View roadmap →</a>
+            </p>
+          )}
+
           {firstLesson && (
             <a
-              href={`/lessons/${firstLesson.id}`}
-              className="ui-btn ui-btn-light mt-7 px-6 py-3"
+              href={here ? here.href : `/lessons/${firstLesson.id}`}
+              className="ui-btn ui-btn-light mt-6 px-6 py-3"
             >
-              Start with Chapter 1 →
+              {!here ? "Review Chapter 1 →" : doneHours > 0 ? `Continue with Chapter ${here.chapter} →` : "Start with Chapter 1 →"}
             </a>
           )}
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
-        <CourseTabs tabs={tabs} />
+        <CourseTabs
+          tabs={tabs}
+          roadmap={
+            roadmap.length === 0 ? null : (
+              <>
+                <p className="text-lg text-muted">
+                  The critical path to completing this course: {criticalCount} activities and{" "}
+                  {plan.total.toFixed(1)} study hours, start to finish.
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Chapters are read in order, and each exam follows its chapter. Reading is the spine of the
+                  course, so it has no float. An exam off the red path can wait without delaying the finish,
+                  though taking it straight after its chapter is the better way to learn. Hours are estimates
+                  from the length of each chapter and the size of each exam. Select a box to open it.
+                </p>
+                <RoadmapLegend />
+                <Roadmap nodes={roadmap} total={plan.total} hereId={here?.id ?? null} />
+                <details className="mt-6 text-sm">
+                  <summary className="ui-link cursor-pointer">Show the roadmap as a table</summary>
+                  <div className="mt-3 overflow-x-auto">
+                    <table className="ui-table ui-matrix w-full">
+                      <thead>
+                        <tr>
+                          <th scope="col">Activity</th>
+                          <th scope="col">Status</th>
+                          <th scope="col" className="text-right">Hours</th>
+                          <th scope="col" className="text-right">Earliest start</th>
+                          <th scope="col" className="text-right">Earliest finish</th>
+                          <th scope="col" className="text-right">Latest start</th>
+                          <th scope="col" className="text-right">Latest finish</th>
+                          <th scope="col" className="text-right">Float</th>
+                          <th scope="col">Critical</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {roadmap.map((n) => (
+                          <tr key={n.id}>
+                            <th scope="row">
+                              <a className="ui-link" href={n.href}>
+                                Chapter {n.chapter} {n.kind === "read" ? "reading" : "exam"}
+                              </a>
+                              <span className="block text-xs font-normal text-muted">{n.title}</span>
+                            </th>
+                            <td>{n.detail}</td>
+                            {[n.hours, n.es, n.ef, n.ls, n.lf, n.float].map((v, i) => (
+                              <td key={i} className="text-right tabular-nums">{v.toFixed(1)}</td>
+                            ))}
+                            <td>{n.critical ? "Yes" : "No"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </>
+            )
+          }
+        />
 
         <footer className="mt-12 border-t border-line pt-4 text-xs text-muted">
           Content from {course.sourceBook} by OpenStax, licensed under {course.license}. Access for

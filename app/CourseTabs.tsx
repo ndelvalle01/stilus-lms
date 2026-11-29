@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Theme } from "@/lib/units";
 
 type Chapter = {
@@ -14,8 +14,25 @@ export type Tab = { key: string; label: string; blurb: string; theme: Theme; cha
 
 import { THEMES } from "./themes";
 
-export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
+const ROADMAP = "roadmap";
+
+// The course's sections as tabs, plus a Roadmap tab holding the critical path chart.
+export default function CourseTabs({ tabs, roadmap }: { tabs: Tab[]; roadmap?: ReactNode }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key);
+
+  // "#roadmap" in the address (the header's "View roadmap" link) opens the Roadmap tab.
+  useEffect(() => {
+    const open = () => {
+      if (window.location.hash !== `#${ROADMAP}`) return;
+      setActiveKey(ROADMAP);
+      document.getElementById(`tab-${ROADMAP}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+
+  const showRoadmap = activeKey === ROADMAP && !!roadmap;
   const active = tabs.find((t) => t.key === activeKey) ?? tabs[0];
   if (!active) return <p>No chapters imported yet.</p>;
   const theme = THEMES[active.theme];
@@ -24,7 +41,7 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
     <>
       <div role="tablist" aria-label="Course sections" className="flex flex-wrap gap-2">
         {tabs.map((t) => {
-          const selected = t.key === active.key;
+          const selected = !showRoadmap && t.key === active.key;
           const first = t.chapters[0].position;
           const last = t.chapters[t.chapters.length - 1].position;
           return (
@@ -34,7 +51,10 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
               id={`tab-${t.key}`}
               aria-selected={selected}
               aria-controls={`panel-${t.key}`}
-              onClick={() => setActiveKey(t.key)}
+              onClick={() => {
+                setActiveKey(t.key);
+                if (window.location.hash) history.replaceState(null, "", window.location.pathname);
+              }}
               className={`ui-chip ${selected ? THEMES[t.theme].active : ""}`}
             >
               {t.label}
@@ -44,9 +64,34 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
             </button>
           );
         })}
+        {roadmap && (
+          <button
+            role="tab"
+            id={`tab-${ROADMAP}`}
+            aria-selected={showRoadmap}
+            aria-controls={`panel-${ROADMAP}`}
+            onClick={() => setActiveKey(ROADMAP)}
+            className={`ui-chip ui-chip-roadmap ${showRoadmap ? "on" : ""}`}
+          >
+            Roadmap
+            <span className="text-xs font-normal opacity-75">Critical path</span>
+          </button>
+        )}
       </div>
 
-      <section role="tabpanel" id={`panel-${active.key}`} aria-labelledby={`tab-${active.key}`} className="mt-6">
+      {showRoadmap && (
+        <section role="tabpanel" id={`panel-${ROADMAP}`} aria-labelledby={`tab-${ROADMAP}`} className="mt-6">
+          {roadmap}
+        </section>
+      )}
+
+      <section
+        role="tabpanel"
+        id={`panel-${active.key}`}
+        aria-labelledby={`tab-${active.key}`}
+        className="mt-6"
+        hidden={showRoadmap}
+      >
         {active.blurb && <p className="text-lg text-muted">{active.blurb}</p>}
 
         <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
