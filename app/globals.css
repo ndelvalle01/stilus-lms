@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Any leftover dark: utility applies only in the Dark theme, not from the computer's setting. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="crimson"], [data-theme="crimson"] *));
 
 /* ------------------------------------------------------------------
    Themes. Each theme sets the same list of variables; everything else
@@ -92,6 +92,7 @@
   --accent-soft: rgb(34 211 238 / 0.12);
   --accent-text: #67e8f9;
   --ok: #a3e635;
+  --accent-2: #a3e635;
   --btn-bg: #22d3ee;
   --btn-ink: #04121a;
   --radius: 16px;
@@ -109,6 +110,43 @@
   --hero-eyebrow: #a3e635;
   --hero-chip: #131c36;
   --hero-chip-line: #24325a;
+  --font-body: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-read: var(--font-inter), "Inter", system-ui, sans-serif;
+  --read-size: 1.03rem;
+  color-scheme: dark;
+}
+
+[data-theme="crimson"] {
+  --bg: #0f0608;
+  --surface: #1a0b0e;
+  --soft: #271217;
+  --ink: #f8ecec;
+  --muted: #bd9a9f;
+  --line: #3d1b22;
+  --accent: #ef4444;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(239 68 68 / 0.15);
+  --accent-text: #fca5a5;
+  --accent-2: #fb923c;
+  --ok: #4ade80;
+  --btn-bg: #dc2626;
+  --btn-ink: #ffffff;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 20px 40px -24px rgb(0 0 0 / 0.9);
+  --top-bg: #14080b;
+  --top-ink: #f8ecec;
+  --top-muted: #bd9a9f;
+  --top-line: #3d1b22;
+  --hero-bg: radial-gradient(700px 300px at 80% 0%, rgb(239 68 68 / 0.22), transparent),
+    radial-gradient(600px 300px at 10% 100%, rgb(251 146 60 / 0.1), transparent), #0f0608;
+  --hero-ink: #fff5f5;
+  --hero-muted: #cfa9ae;
+  --hero-line: #3d1b22;
+  --hero-eyebrow: #fb923c;
+  --hero-chip: #271217;
+  --hero-chip-line: #4a222b;
   --font-body: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-display: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-read: var(--font-inter), "Inter", system-ui, sans-serif;
@@ -179,7 +217,7 @@ body {
     radial-gradient(800px 500px at 0% 30%, rgb(147 197 253 / 0.3), transparent), var(--bg);
   background-attachment: fixed;
 }
-[data-theme="dark"] body {
+:is([data-theme="dark"], [data-theme="crimson"]) body {
   background:
     linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 100% 44px,
     linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 44px 100%, var(--bg);
@@ -195,6 +233,16 @@ h1, h2, h3 { font-family: var(--font-display); }
   border-bottom: 1px solid color-mix(in srgb, var(--top-muted) 25%, transparent);
 }
 .ui-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; white-space: nowrap; }
+
+/* the logo (app/Logo.tsx): tile, the three books on it, and the lettering */
+.logo-tile { fill: var(--logo-tile, var(--accent)); }
+.logo-books { fill: var(--logo-books, #ffffff); }
+.logo-stax { fill: var(--top-ink); }
+.logo-lib { fill: var(--logo-lib, var(--accent-text)); }
+.logo-lms { fill: var(--top-muted); }
+[data-theme="vibrant"] { --logo-tile: #ec4899; --logo-lib: #f9a8d4; }
+[data-theme="dark"] { --logo-books: #04121a; }
+[data-theme="editorial"] { --logo-books: #fbf7ef; }
 [data-theme="editorial"] .ui-brand { font-family: var(--font-display); font-size: 1.3rem; }
 .ui-mark {
   display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem;
@@ -206,7 +254,7 @@ h1, h2, h3 { font-family: var(--font-display); }
 .ui-nav a:hover { color: var(--top-ink); }
 .ui-nav a.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 [data-theme="vibrant"] .ui-nav a.on { background: rgb(255 255 255 / 0.14); color: #fff; }
-[data-theme="dark"] .ui-nav a.on { box-shadow: inset 0 0 0 1px rgb(34 211 238 / 0.35); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-nav a.on { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
 [data-theme="editorial"] .ui-nav a { border-radius: 0; }
 [data-theme="editorial"] .ui-nav a.on { background: transparent; box-shadow: inset 0 -2px 0 var(--accent); }
 .ui-top-link { color: var(--top-muted); }
@@ -229,6 +277,7 @@ h1, h2, h3 { font-family: var(--font-display); }
 .ui-swatch.t-clean { background: linear-gradient(135deg, #ffffff 50%, #4f46e5 50%); }
 .ui-swatch.t-vibrant { background: linear-gradient(135deg, #7c3aed, #ec4899 60%, #f97316); }
 .ui-swatch.t-dark { background: linear-gradient(135deg, #070b16 50%, #22d3ee 50%); }
+.ui-swatch.t-crimson { background: linear-gradient(135deg, #0f0608 50%, #ef4444 50%); }
 .ui-swatch.t-editorial { background: linear-gradient(135deg, #f6f1e7 50%, #7a1f2b 50%); }
 
 /* ---------- page header (hero) ---------- */
@@ -238,7 +287,7 @@ h1, h2, h3 { font-family: var(--font-display); }
   font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--hero-eyebrow);
 }
-[data-theme="dark"] .ui-eyebrow { font-family: var(--font-code); letter-spacing: 0.06em; }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-eyebrow { font-family: var(--font-code); letter-spacing: 0.06em; }
 .ui-hero-title { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
 [data-theme="vibrant"] .ui-hero-title { font-weight: 800; }
 [data-theme="editorial"] .ui-hero-title { font-weight: 600; letter-spacing: -0.01em; }
@@ -255,7 +304,7 @@ h1, h2, h3 { font-family: var(--font-display); }
 }
 .ui-stat dd { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
 .ui-stat dt { font-size: 0.8rem; color: var(--hero-muted); }
-[data-theme="dark"] .ui-stat dd { color: var(--accent-text); font-family: var(--font-code); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-stat dd { color: var(--accent-text); font-family: var(--font-code); }
 [data-theme="editorial"] .ui-stat {
   background: transparent; border: 0; border-left: 2px solid var(--accent); border-radius: 0;
 }
@@ -293,7 +342,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 [data-theme="editorial"] :is(.ui-btn, .ui-btn-ghost) { border-radius: var(--radius-sm); }
 .ui-hero .ui-btn-light { background: var(--hero-ink); color: var(--hero-bg-solid, var(--bg)); }
 [data-theme="vibrant"] .ui-hero .ui-btn-light { background: #fff; color: #6d28d9; }
-[data-theme="dark"] .ui-hero .ui-btn-light { background: var(--accent); color: var(--accent-ink); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-hero .ui-btn-light { background: var(--accent); color: var(--accent-ink); }
 
 .ui-input {
   display: block; width: 100%; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm);
@@ -301,7 +350,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 }
 .ui-input:focus-visible, .ui-btn:focus-visible, .ui-btn-ghost:focus-visible, .ui-chip:focus-visible,
 .ui-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-[data-theme="dark"] .ui-input { font-family: var(--font-code); font-size: 0.9rem; }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-input { font-family: var(--font-code); font-size: 0.9rem; }
 
 .ui-chip {
   display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.9rem; border-radius: 999px;
@@ -318,7 +367,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
   background: var(--accent-soft); color: var(--accent-text);
 }
 .ui-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-[data-theme="dark"] .ui-label { font-family: var(--font-code); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-label { font-family: var(--font-code); }
 [data-theme="editorial"] .ui-label, [data-theme="vibrant"] .ui-label { color: var(--accent-text); }
 .ui-link { color: var(--accent-text); font-weight: 600; }
 .ui-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -327,7 +376,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
 .ui-progress { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
 .ui-progress > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 [data-theme="vibrant"] .ui-progress > i { background: linear-gradient(90deg, #7c3aed, #ec4899); }
-[data-theme="dark"] .ui-progress > i { background: linear-gradient(90deg, #22d3ee, #a3e635); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-progress > i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 [data-theme="editorial"] :is(.ui-progress, .ui-progress > i) { border-radius: 0; height: 4px; }
 
 .ui-icon {
@@ -337,7 +386,7 @@ a.ui-card:hover, .ui-card.is-link:hover { border-color: var(--accent); }
   color: color-mix(in srgb, var(--subj, var(--accent)) 72%, var(--ink));
 }
 [data-theme="vibrant"] .ui-icon { background: linear-gradient(135deg, var(--subj, #7c3aed), #ec4899); color: #fff; }
-[data-theme="dark"] .ui-icon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--subj, var(--accent)) 40%, transparent); }
+:is([data-theme="dark"], [data-theme="crimson"]) .ui-icon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--subj, var(--accent)) 40%, transparent); }
 [data-theme="editorial"] .ui-icon {
   background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px;
   font-family: var(--font-display);
@@ -390,7 +439,7 @@ a.ui-nav-item:hover { background: var(--soft); }
 .lesson figure { margin: 1.5rem 0; }
 .lesson .subfigure { margin: 0.75rem 0; }
 .lesson img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
-[data-theme="dark"] .lesson img { background: #fff; padding: 0.4rem; }
+:is([data-theme="dark"], [data-theme="crimson"]) .lesson img { background: #fff; padding: 0.4rem; }
 .lesson figcaption, .lesson .title { font-size: 0.875rem; font-family: var(--font-body); }
 .lesson figcaption { color: var(--muted); }
 .lesson .title { font-weight: 600; }

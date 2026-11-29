@@ -18,7 +18,7 @@ const crimson = Crimson_Text({
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "Staxlib LMS",
+  title: "StaxLib LMS",
   description: "Courses built on OpenStax textbooks",
 };
 
