@@ -42,6 +42,11 @@ export const BOOKS: Record<string, Book> = {
     collection: "introductory-statistics-2e.collection.xml",
     blurb: "Data, probability, distributions, confidence intervals, and hypothesis tests.",
   },
+  "principles-economics-3e": {
+    repo: "osbooks-principles-economics-bundle",
+    collection: "principles-economics-3e.collection.xml",
+    blurb: "Microeconomics and macroeconomics in one course, from scarcity to global trade.",
+  },
 };
 
 export const bookDir = (slug: string) => path.join(CONTENT_DIR, BOOKS[slug].repo);

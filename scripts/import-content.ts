@@ -59,7 +59,7 @@ function collectTargets(nodes: Node[], found = new Map<string, string>()): Map<s
     if (a.id && TARGET_NAMES[tag]) {
       found.set(a.id, tag === "note" && a.class === "theorem" ? "the theorem" : TARGET_NAMES[tag]);
     }
-    if (!tag.startsWith("m:")) collectTargets(node[tag], found);
+    if (!isMath(tag)) collectTargets(node[tag], found);
   }
   return found;
 }
@@ -97,15 +97,25 @@ const LIST_TYPES: Record<string, string> = {
 //   - math inside an <equation> is displayed on its own line
 //   - brackets only stretch around tall content such as fractions; stretchy
 //     brackets around ordinary symbols are drawn spaced out, as f ( x )
-const TALL = ["m:mfrac", "m:munder", "m:mover", "m:munderover", "m:mtable"];
+// MathML usually carries an "m:" prefix, but some books write it without one.
+const MATH_TAGS = new Set(
+  ("math mi mn mo mtext mspace mrow mfrac msqrt mroot mstyle mpadded mphantom mfenced menclose " +
+    "msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd").split(" ")
+);
+const isMath = (tag: string) => tag.startsWith("m:") || MATH_TAGS.has(tag);
+const mathName = (tag: string) => tag.replace(/^m:/, "");
+
+const TALL = ["mfrac", "munder", "mover", "munderover", "mtable"];
 const BRACKETS = "()[]{}|";
 
 function hasTall(nodes: Node[]): boolean {
-  return nodes.some((n) => !("#text" in n) && (TALL.includes(tagOf(n)) || hasTall(n[tagOf(n)])));
+  return nodes.some(
+    (n) => !("#text" in n) && (TALL.includes(mathName(tagOf(n))) || hasTall(n[tagOf(n)]))
+  );
 }
 
 function renderMath(node: Node, tag: string, a: Record<string, string>, ctx: Ctx): string {
-  const name = tag.slice(2);
+  const name = mathName(tag);
   const children: Node[] = node[tag];
   const flat = !hasTall(children);
   const inner = (change: Partial<Ctx> = {}) =>
@@ -184,7 +194,7 @@ function renderNode(node: Node, ctx: Ctx): string {
     render(node[tag], { ...ctx, parent: tag, ...change });
   const id = attr("id", a.id);
 
-  if (tag.startsWith("m:")) return renderMath(node, tag, a, ctx);
+  if (isMath(tag)) return renderMath(node, tag, a, ctx);
 
   switch (tag) {
     case "document":
@@ -270,6 +280,11 @@ function renderNode(node: Node, ctx: Ctx): string {
       return "<br>";
     case "span":
       return `<span${id}${attr("class", a.class)}>${kids()}</span>`;
+    case "iframe":
+      // An embedded video or interactive: linked rather than embedded.
+      return a.src
+        ? `<p class="embed"><a href="${esc(a.src)}" target="_blank" rel="noopener">Open the linked media in a new tab ↗</a></p>`
+        : "";
     case "code":
       return a.display === "block" ? `<pre${id}><code>${kids()}</code></pre>` : `<code${id}>${kids()}</code>`;
     case "cite":

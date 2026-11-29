@@ -30,13 +30,15 @@ async function main() {
   const file = collectionFile(BOOK);
   const book = parser.parse(readFileSync(file, "utf8"))["col:collection"];
 
-  const slug = text(book.metadata["md:slug"]);
+  // Some collection files write the metadata tag with a "col:" prefix.
+  const meta = book.metadata ?? book["col:metadata"];
+  const slug = text(meta["md:slug"]);
   if (slug !== BOOK) throw new Error(`${file} is for "${slug}", expected "${BOOK}"`);
-  const title = text(book.metadata["md:title"]);
+  const title = text(meta["md:title"]);
   const courseData = {
     title,
     sourceBook: title,
-    license: text(book.metadata["md:license"]),
+    license: text(meta["md:license"]),
     attributionUrl: `https://openstax.org/books/${slug}/pages/1-introduction`,
   };
   const course = await prisma.course.upsert({

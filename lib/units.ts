@@ -70,6 +70,16 @@ export const UNITS: Record<string, Unit[]> = {
     { key: "models", label: "Chi-Square, Regression & ANOVA", from: 11, to: 13, theme: "violet",
       blurb: "The chi-square distribution, linear regression and correlation, and one-way ANOVA." },
   ],
+  "principles-economics-3e": [
+    { key: "foundations", label: "Foundations", from: 1, to: 5, theme: "amber",
+      blurb: "Scarcity and choice, demand and supply, labor and financial markets, and elasticity." },
+    { key: "micro", label: "Microeconomics", from: 6, to: 18, theme: "emerald",
+      blurb: "Consumers, firms, market structures, externalities, labor, inequality, and the public economy." },
+    { key: "macro", label: "Macroeconomics", from: 19, to: 32, theme: "rose",
+      blurb: "Growth, unemployment, inflation, aggregate demand and supply, money, and fiscal policy." },
+    { key: "trade", label: "International Trade", from: 33, to: 34, theme: "violet",
+      blurb: "Why countries trade, and the debate over globalization and protectionism." },
+  ],
 };
 
 // Finds the tab a chapter belongs to, e.g. chapter 9 of astronomy-2e -> Solar System.
