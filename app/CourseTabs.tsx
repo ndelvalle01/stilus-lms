@@ -64,15 +64,16 @@ export default function CourseTabs({ tabs }: { tabs: Tab[] }) {
 
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer">{c.lessons.length} lessons</summary>
-                  <ul className="mt-2 space-y-1">
-                    {c.lessons.map((l) => (
-                      <li key={l.id}>
+                  <ol className="mt-2 space-y-1">
+                    {c.lessons.map((l, i) => (
+                      <li key={l.id} className="flex gap-2">
+                        <span className="w-6 shrink-0 text-right tabular-nums text-muted">{i + 1}.</span>
                         <a className="underline-offset-2 hover:underline" href={`/lessons/${l.id}`}>
                           {l.title}
                         </a>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </details>
 
                 {c.exams.map((e) => (
