@@ -125,11 +125,12 @@ function renderMath(node: Node, tag: string, a: Record<string, string>, ctx: Ctx
   if (name === "menclose") {
     // Not in MathML Core. Long division becomes a bracket and an overline;
     // strikes and boxes become classes styled in globals.css.
-    const notation = (a.notation ?? "longdiv").split(/\s+/)[0];
-    if (notation === "longdiv") {
+    const notations = (a.notation ?? "longdiv").split(/\s+/).filter(Boolean);
+    if (notations.includes("longdiv")) {
       return `<mrow><mo stretchy="false">)</mo><mrow style="border-top:1px solid;padding:0 0.2em">${inner()}</mrow></mrow>`;
     }
-    return `<mrow class="enclose-${esc(notation)}">${inner()}</mrow>`;
+    const classes = notations.map((n) => `enclose-${n.replace(/[^a-z]/g, "")}`).join(" ");
+    return `<mrow class="${classes}">${inner()}</mrow>`;
   }
 
   // fontweight and fontstyle are old MathML attributes that browsers ignore.
@@ -269,6 +270,13 @@ function renderNode(node: Node, ctx: Ctx): string {
       return "<br>";
     case "span":
       return `<span${id}${attr("class", a.class)}>${kids()}</span>`;
+    case "code":
+      return a.display === "block" ? `<pre${id}><code>${kids()}</code></pre>` : `<code${id}>${kids()}</code>`;
+    case "cite":
+    case "cite-title":
+      return `<cite>${kids()}</cite>`;
+    case "div":
+      return `<div${id}${attr("class", a.class)}>${kids()}</div>`;
     case "foreign":
       return `<i class="foreign">${kids()}</i>`;
     case "space": {

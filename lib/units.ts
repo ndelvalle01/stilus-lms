@@ -50,6 +50,26 @@ export const UNITS: Record<string, Unit[]> = {
     { key: "systems", label: "Systems, Conics & Sequences", from: 7, to: 9, theme: "violet",
       blurb: "Systems of equations, analytic geometry, sequences, and probability." },
   ],
+  "precalculus-2e": [
+    { key: "functions", label: "Functions", from: 1, to: 4, theme: "amber",
+      blurb: "Functions in general, then linear, polynomial, rational, exponential, and logarithmic." },
+    { key: "trigonometry", label: "Trigonometry", from: 5, to: 8, theme: "emerald",
+      blurb: "Trigonometric and periodic functions, identities, equations, and applications." },
+    { key: "systems", label: "Systems & Analytic Geometry", from: 9, to: 10, theme: "rose",
+      blurb: "Systems of equations and inequalities, and the conic sections." },
+    { key: "beyond", label: "Sequences & Intro to Calculus", from: 11, to: 12, theme: "violet",
+      blurb: "Sequences, probability, counting, and a first look at limits and derivatives." },
+  ],
+  "introductory-statistics-2e": [
+    { key: "data", label: "Data & Probability", from: 1, to: 3, theme: "amber",
+      blurb: "Sampling, describing data, and the rules of probability." },
+    { key: "distributions", label: "Distributions", from: 4, to: 7, theme: "emerald",
+      blurb: "Discrete and continuous random variables, the normal curve, and the Central Limit Theorem." },
+    { key: "inference", label: "Inference", from: 8, to: 10, theme: "rose",
+      blurb: "Confidence intervals and hypothesis tests with one and two samples." },
+    { key: "models", label: "Chi-Square, Regression & ANOVA", from: 11, to: 13, theme: "violet",
+      blurb: "The chi-square distribution, linear regression and correlation, and one-way ANOVA." },
+  ],
 };
 
 // Finds the tab a chapter belongs to, e.g. chapter 9 of astronomy-2e -> Solar System.

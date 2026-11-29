@@ -1,0 +1,8 @@
+
+/* --- lms-books-3: partial borders in formulas, computer code --- */
+.enclose-top { border-top: 1px solid; }
+.enclose-bottom { border-bottom: 1px solid; }
+.enclose-left { border-left: 1px solid; }
+.enclose-right { border-right: 1px solid; }
+.lesson code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+.lesson pre { overflow-x: auto; margin: 0.9rem 0; }

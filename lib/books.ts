@@ -32,6 +32,16 @@ export const BOOKS: Record<string, Book> = {
     collection: "college-algebra-2e.collection.xml",
     blurb: "Equations, functions, polynomials, logarithms, systems, and sequences.",
   },
+  "precalculus-2e": {
+    repo: "osbooks-college-algebra-bundle",
+    collection: "precalculus-2e.collection.xml",
+    blurb: "Functions, trigonometry, analytic geometry, and a first look at calculus.",
+  },
+  "introductory-statistics-2e": {
+    repo: "osbooks-introductory-statistics-bundle",
+    collection: "introductory-statistics-2e.collection.xml",
+    blurb: "Data, probability, distributions, confidence intervals, and hypothesis tests.",
+  },
 };
 
 export const bookDir = (slug: string) => path.join(CONTENT_DIR, BOOKS[slug].repo);
