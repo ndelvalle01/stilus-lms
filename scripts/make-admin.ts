@@ -14,7 +14,7 @@ async function main() {
   }
   const person = await prisma.learner.findUnique({ where: { email } });
   if (!person) {
-    console.error(`No account with the email ${email}. Register it on the site first.`);
+    console.error(`No account with the email ${email}. Create it on the Users and entitlements page first.`);
     process.exitCode = 1;
     return;
   }
