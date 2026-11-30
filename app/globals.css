@@ -304,7 +304,7 @@ h1, h2, h3 { font-family: var(--font-display); }
 }
 .ui-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; white-space: nowrap; }
 
-/* the logo (app/Logo.tsx): tile, the stylus drawn on it, and the lettering */
+/* the logo (app/Logo.tsx): tile, the quill drawn on it, and the lettering */
 .logo-tile { fill: var(--logo-tile, var(--accent)); }
 .logo-books { fill: var(--logo-books, #ffffff); }
 .logo-word { fill: var(--top-ink); }
