@@ -2,20 +2,21 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
-import { ownClassrooms } from "@/lib/classrooms";
+import { visibleClassrooms } from "@/lib/classrooms";
 
 // What every page of a classroom starts from: the signed-in person, the
 // classroom with its roster, and the links between its pages. Answers
-// "not found" for anyone who may not see the classroom.
+// "not found" for anyone who may not see the classroom: it is open to the
+// Admin, its teacher and the head of its course's department.
 export async function classroomView(idParam: string) {
   const id = Number(idParam);
   if (!Number.isInteger(id)) notFound();
   const me = await requireLearner();
   if (!(await can(me, "classroom", "read"))) notFound();
   const classroom = await prisma.classroom.findFirst({
-    where: { id, ...ownClassrooms(me) },
+    where: { id, ...visibleClassrooms(me) },
     include: {
-      course: { select: { id: true, slug: true, title: true, passMark: true } },
+      course: { select: { id: true, slug: true, title: true, passMark: true, department: { select: { name: true } } } },
       teacher: { select: { name: true } },
       closedBy: { select: { name: true } },
       students: {
@@ -35,7 +36,9 @@ export async function classroomView(idParam: string) {
     { label: "Question analysis", href: `${base}/questions` },
     { label: "⌂ Course home", href: `/courses/${classroom.course.slug}` },
   ];
-  return { me, classroom, tabs, isOpen: classroom.status === "OPEN" };
+  // mine: the Admin and the classroom's own teacher may change it; a department head only looks.
+  const mine = me.role === "ADMIN" || classroom.teacherId === me.id;
+  return { me, classroom, tabs, mine, isOpen: classroom.status === "OPEN" };
 }
 
 export type ClassroomView = Awaited<ReturnType<typeof classroomView>>;

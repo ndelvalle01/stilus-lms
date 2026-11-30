@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
-import { dayText, ownClassrooms } from "@/lib/classrooms";
+import { dayText, visibleClassrooms } from "@/lib/classrooms";
 import { examAverages } from "@/lib/gradebook";
 import { csvText } from "@/lib/csv";
 import { classroomBook } from "@/app/classrooms/book";
@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!me || !(await can(me, "classroom", "read"))) return new Response("Not allowed.", { status: 403 });
   const classroom = Number.isInteger(id)
     ? await prisma.classroom.findFirst({
-        where: { id, ...ownClassrooms(me) },
+        where: { id, ...visibleClassrooms(me) },
         include: {
           course: { select: { id: true, title: true, passMark: true } },
           teacher: { select: { name: true } },

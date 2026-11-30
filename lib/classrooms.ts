@@ -39,6 +39,21 @@ export function durationLabel(start: Date, end: Date) {
 // classroom, anyone else the ones they teach.
 export const ownClassrooms = (me: Person) => (me.role === "ADMIN" ? {} : { teacherId: me.id });
 
+// A Prisma "where" for the classrooms a person may look at: their own, plus,
+// for the head of a department, every classroom of that department's courses,
+// and for the dean of a college, every classroom of its departments' courses.
+// Looking is all a head or dean gets; changes still go through ownClassrooms.
+export const visibleClassrooms = (me: Person) =>
+  me.role === "ADMIN"
+    ? {}
+    : {
+        OR: [
+          { teacherId: me.id },
+          { course: { department: { headId: me.id } } },
+          { course: { department: { college: { deanId: me.id } } } },
+        ],
+      };
+
 // End of class average: the mean of the students' grades. While a classroom is
 // open, students with no exam attempts have no grade yet and are left out.
 export function classAverage(averages: (number | null)[]) {

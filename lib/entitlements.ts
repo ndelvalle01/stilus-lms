@@ -39,6 +39,16 @@ export const RESOURCES = [
     label: "Classrooms",
     note: "Create opens a classroom for a course. Read lists a person's classrooms. Read also covers its gradebook, charts, pacing and question analysis. Update changes its name, dates and exam weights and closes it. Delete removes an open classroom. Assign registers and removes students and imports a roster.",
   },
+  {
+    id: "department",
+    label: "Departments",
+    note: "Read shows every department's courses, classrooms and averages. Create adds a department. Update renames it and names its head. Delete removes it. Assign moves courses between departments. A department's head always sees their own department.",
+  },
+  {
+    id: "college",
+    label: "Colleges",
+    note: "Read shows every college's departments and averages. Create adds a college. Update renames it and names its dean. Delete removes it. Assign moves departments between colleges. A college's dean always sees their own college.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];

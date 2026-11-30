@@ -13,13 +13,13 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: str
 const cellScore = (n: number | null) => (n === null ? "—" : `${Math.round(n)}%`);
 
 async function Gradebook({ params, searchParams }: Props) {
-  const { me, classroom, tabs, isOpen } = await classroomView((await params).id);
+  const { me, classroom, tabs, isOpen, mine } = await classroomView((await params).id);
   const { ok, error } = await searchParams;
   const { book, rows, average } = await classroomBook(classroom);
   const exams = examAverages(book);
   const totalWeight = exams.reduce((n, e) => n + e.weight, 0);
   const share = (w: number) => (totalWeight > 0 ? `${Math.round((w / totalWeight) * 100)}%` : "—");
-  const mayEdit = isOpen && (await can(me, "classroom", "update"));
+  const mayEdit = isOpen && mine && (await can(me, "classroom", "update"));
   const passMark = classroom.course.passMark;
 
   return (

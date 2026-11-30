@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { onlyCourses } from "@/lib/access";
 import { can } from "@/lib/entitlements";
-import { dayText, ownClassrooms, scoreText } from "@/lib/classrooms";
+import { dayText, visibleClassrooms, scoreText } from "@/lib/classrooms";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { reportViewer } from "./access";
@@ -26,7 +26,7 @@ async function Reports() {
   // Results saved when a classroom was closed: the Admin sees every one, a Teacher their own.
   const closed = (await can(me, "classroom", "read"))
     ? await prisma.classroom.findMany({
-        where: { status: "CLOSED", ...ownClassrooms(me) },
+        where: { status: "CLOSED", ...visibleClassrooms(me) },
         orderBy: { closedAt: "desc" },
         select: {
           id: true,

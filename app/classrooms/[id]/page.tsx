@@ -19,13 +19,13 @@ import {
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> };
 
 async function Classroom({ params, searchParams }: Props) {
-  const { me, classroom, tabs, isOpen } = await classroomView((await params).id);
+  const { me, classroom, tabs, isOpen, mine } = await classroomView((await params).id);
 
   const { ok, error } = await searchParams;
   const [mayEdit, mayAssign, mayDelete, mayAddAccounts, seeReports] = await Promise.all([
-    can(me, "classroom", "update"),
-    can(me, "classroom", "assign"),
-    can(me, "classroom", "delete"),
+    mine && can(me, "classroom", "update"),
+    mine && can(me, "classroom", "assign"),
+    mine && can(me, "classroom", "delete"),
     can(me, "user", "create"),
     can(me, "report", "read"),
   ]);
@@ -55,7 +55,7 @@ async function Classroom({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }]}
         title={classroom.name}
-        subtitle={`${classroom.course.title} · taught by ${classroom.teacher.name} · ${isOpen ? "open" : "closed"}`}
+        subtitle={`${classroom.course.title}${classroom.course.department ? ` · ${classroom.course.department.name}` : ""} · taught by ${classroom.teacher.name} · ${isOpen ? "open" : "closed"}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
-import { MAX_WEEKS, dayText, durationLabel, ownClassrooms, scoreText } from "@/lib/classrooms";
+import { MAX_WEEKS, dayText, durationLabel, scoreText, visibleClassrooms } from "@/lib/classrooms";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { assignableCourses } from "@/app/admin/manage";
@@ -20,7 +20,7 @@ async function Classrooms({ searchParams }: Props) {
   const mayCreate = await can(me, "classroom", "create");
   const [classrooms, courses] = await Promise.all([
     prisma.classroom.findMany({
-      where: ownClassrooms(me),
+      where: visibleClassrooms(me),
       orderBy: [{ startDate: "desc" }, { id: "desc" }],
       select: {
         id: true,
@@ -32,6 +32,7 @@ async function Classrooms({ searchParams }: Props) {
         classAverage: true,
         closedAt: true,
         course: { select: { title: true } },
+        teacherId: true,
         teacher: { select: { name: true } },
         _count: { select: { students: true } },
       },
@@ -40,7 +41,7 @@ async function Classrooms({ searchParams }: Props) {
   ]);
   const open = classrooms.filter((c) => c.status === "OPEN");
   const closed = classrooms.filter((c) => c.status === "CLOSED");
-  const showTeacher = me.role === "ADMIN";
+  const showTeacher = me.role === "ADMIN" || classrooms.some((c) => c.teacherId !== me.id);
   const today = dayText(new Date());
 
   return (

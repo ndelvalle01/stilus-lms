@@ -420,11 +420,11 @@ After courses are loaded, the Admin creates the other accounts and assigns each 
 
 The Admin manages these on the **Users and entitlements** page. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
 
-| Role | Exams and questions | Accounts and course access | Reports | Classrooms | Entitlements table |
-| --- | --- | --- | --- | --- | --- |
-| Admin | All five | All five | All five | All five | All five |
-| Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None |
-| Student | None | None | None | None | None |
+| Role | Exams and questions | Accounts and course access | Reports | Classrooms | Departments | Colleges | Entitlements table |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Admin | All five | All five | All five | All five | All five | All five | All five |
+| Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None | None | None |
+| Student | None | None | None | None | None | None | None |
 
 - **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on. The starting password is temporary: the person must choose their own at first sign-in.
 - **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
@@ -478,6 +478,29 @@ The staff bar shows a **Classrooms** link to anyone whose role has Read on the C
 - **What the student sees.** The course page shows the student's classroom for that course: its name, teacher, dates, how many days are left, today's target chapter and whether they are on schedule, or once it is closed, the closing date and their end of course average.
 
 The end date does not close a classroom by itself; the list marks a classroom that is past its end date so the teacher can close it. The `classrooms` migration adds two tables, `Classroom` and `ClassroomStudent`; the `gradebook` migration adds `ClassroomExamWeight`. Dates and "today" on these pages are in UTC.
+
+### Departments
+
+A department groups courses, such as the Science Department. A classroom belongs to the department of its course, so nothing is assigned classroom by classroom. The staff bar shows a **Departments** link to anyone whose role has Read on the Departments resource (the Admin by default) and to the head of a department.
+
+- **Setting up.** On the Departments page, **Set up from subjects** creates one department for each Course Library subject that has courses (Science Department, Nursing Department, and so on) and places every course that has none. It can be run again after new courses are imported; existing departments and courses already placed are left alone. The Admin can also create a department by hand, rename it, move courses between departments and delete it. Deleting a department keeps its courses, classrooms and results; the courses are left without a department until placed again.
+- **Roll-up.** Results roll up from students to classrooms, to courses, to departments. Every student counts equally at each level: a course's average is the mean of all its students' grades across its classrooms, not the mean of its classroom averages, and a department's average is the mean over all students in its courses' classrooms. A student in two classrooms counts once in each.
+- **Final and in progress.** Final figures come from closed classrooms and use the grades saved at closing. In-progress figures come from open classrooms and use grades so far; students with no exam taken yet have no grade and are left out. The two are always shown separately. Passed counts students at or above their course's pass mark.
+- **Head of department.** The Admin can name a Teacher as head of a department. The head sees that department's page and can open every classroom of its courses, with the gradebook, charts, pacing, question analysis and grade export, but cannot change a classroom they do not teach. Other Teachers do not see departments unless the Admin switches on Read for Teachers in the entitlements table, which shows them every department's roll-up.
+- **A course without a department** works as before; its classrooms simply do not appear in any roll-up.
+
+The `departments` migration adds the `Department` table and a `departmentId` column on `Course`.
+
+### Colleges
+
+A college groups related departments, such as a College of Business holding the Business and Economics departments. The staff bar shows a **Colleges** link to anyone whose role has Read on the Colleges resource (the Admin by default) and to the dean of a college. Set up departments first; colleges are built from them.
+
+- **Setting up.** On the Colleges page, **Set up suggested colleges** creates these colleges and places every department that has none: College of Business (Business, Economics); College of Science and Mathematics (Science, Physics, Mathematics, Computer Science); College of Health Sciences (Nursing); College of Humanities and Social Sciences (Social Sciences, History, Philosophy). A college is created only if it has a department to hold, departments are matched by the names "Set up from subjects" gives them, and it can be run again. The Admin can also create a college by hand, rename it, move departments between colleges and delete it. Deleting a college keeps its departments, courses, classrooms and results. The suggested list is `SUGGESTED_COLLEGES` in `lib/colleges.ts`.
+- **Roll-up.** Results roll up one more level: students, classrooms, courses, departments, college. Every student still counts equally, so a college's average is the mean of all the students' grades in its departments, not the mean of the department averages. Final and in-progress figures are shown separately, as for departments.
+- **Dean.** The Admin can name a Teacher as dean of a college. The dean sees that college's page, its departments' pages and every classroom of their courses, but cannot change a classroom they do not teach.
+- **A department without a college** works as before; its results simply do not appear in any college.
+
+The `colleges` migration adds the `College` table and a `collegeId` column on `Department`.
 
 ### Passwords and sign-in limits
 
