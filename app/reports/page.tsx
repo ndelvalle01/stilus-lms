@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { onlyCourses } from "@/lib/access";
+import { can } from "@/lib/entitlements";
+import { dayText, ownClassrooms, scoreText } from "@/lib/classrooms";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { reportViewer } from "./access";
@@ -9,7 +11,7 @@ const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
 
 async function Reports() {
-  const { courseIds } = await reportViewer();
+  const { me, courseIds } = await reportViewer();
   const courses = await prisma.course.findMany({
     where: onlyCourses(courseIds),
     orderBy: { title: "asc" },
@@ -21,6 +23,24 @@ async function Reports() {
     },
   });
   const withStudents = courses.filter((c) => c._count.enrollments > 0);
+  // Results saved when a classroom was closed: the Admin sees every one, a Teacher their own.
+  const closed = (await can(me, "classroom", "read"))
+    ? await prisma.classroom.findMany({
+        where: { status: "CLOSED", ...ownClassrooms(me) },
+        orderBy: { closedAt: "desc" },
+        select: {
+          id: true,
+          name: true,
+          startDate: true,
+          endDate: true,
+          closedAt: true,
+          finalClassSize: true,
+          classAverage: true,
+          course: { select: { title: true } },
+          teacher: { select: { name: true } },
+        },
+      })
+    : [];
   const empty = courses.length - withStudents.length;
 
   return (
@@ -70,6 +90,47 @@ async function Reports() {
             </p>
           )}
         </section>
+
+        {closed.length > 0 && (
+          <section aria-labelledby="classrooms-heading" className="ui-card p-6">
+            <h2 id="classrooms-heading" className="text-xl font-bold">Closed classrooms</h2>
+            <p className="mt-1 text-sm text-muted">
+              Final results saved when each classroom was closed. They do not change afterwards.
+            </p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="ui-table ui-matrix w-full text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col">Classroom</th>
+                    <th scope="col">Course</th>
+                    <th scope="col">Teacher</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">End</th>
+                    <th scope="col">Closed</th>
+                    <th scope="col" className="text-right">Final class size</th>
+                    <th scope="col" className="text-right">End of class average</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {closed.map((c) => (
+                    <tr key={c.id}>
+                      <th scope="row">
+                        <a className="ui-link" href={`/classrooms/${c.id}`}>{c.name}</a>
+                      </th>
+                      <td>{c.course.title}</td>
+                      <td>{c.teacher.name}</td>
+                      <td>{dayText(c.startDate)}</td>
+                      <td>{dayText(c.endDate)}</td>
+                      <td>{c.closedAt ? dayText(c.closedAt) : "—"}</td>
+                      <td className="text-right tabular-nums">{c.finalClassSize ?? "—"}</td>
+                      <td className="text-right tabular-nums">{scoreText(c.classAverage)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
       </main>
     </>
   );

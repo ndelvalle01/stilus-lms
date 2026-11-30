@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCourse } from "@/lib/access";
 import { weightedScore } from "@/lib/scoring";
+import { examFreeze } from "@/lib/classrooms";
 import { startAttempt } from "@/app/exams/actions";
 import Banner, { chapterFrame } from "@/app/Banner";
 
@@ -38,6 +39,7 @@ async function ExamOverview({ params }: Props) {
       })
     : [];
   const overall = weightedScore(attempts.map((a) => a.score ?? 0));
+  const frozen = await examFreeze(learner, exam.module.courseId);
 
   const { theme, crumbs } = chapterFrame(exam.module.course, exam.module);
   const firstLesson = exam.module.lessons[0];
@@ -70,12 +72,21 @@ async function ExamOverview({ params }: Props) {
                 : `Across ${attempts.length} attempt${attempts.length === 1 ? "" : "s"}.`}{" "}
               Recent attempts count more: attempt 1 has weight 1, attempt 2 has weight 2, and so on.
             </p>
-            <form action={startAttempt} className="mt-6">
-              <input type="hidden" name="assessmentId" value={exam.id} />
-              <button className={`cursor-pointer rounded-full px-5 py-2 font-semibold ${theme.exam}`}>
-                {attempts.length > 0 ? "Retake exam" : "Start exam"}
-              </button>
-            </form>
+            {frozen ? (
+              <p className="ui-flash mt-6" role="status">
+                Your classroom &ldquo;{frozen.name}&rdquo; was closed
+                {frozen.closedAt ? ` on ${frozen.closedAt.toISOString().slice(0, 10)}` : ""}, so exams in this course
+                can no longer be taken and your results are final. You can still read the lessons
+                {attempts.length > 0 ? " and review your attempts below" : ""}.
+              </p>
+            ) : (
+              <form action={startAttempt} className="mt-6">
+                <input type="hidden" name="assessmentId" value={exam.id} />
+                <button className={`cursor-pointer rounded-full px-5 py-2 font-semibold ${theme.exam}`}>
+                  {attempts.length > 0 ? "Retake exam" : "Start exam"}
+                </button>
+              </form>
+            )}
           </section>
 
           {attempts.length > 0 && (

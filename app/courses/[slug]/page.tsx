@@ -3,6 +3,7 @@ import { CourseSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCourse } from "@/lib/access";
+import { dayText, myClassrooms, scoreText, timingText } from "@/lib/classrooms";
 import { UNITS, type Unit } from "@/lib/units";
 import { examHours, readingHours, schedule, type Activity } from "@/lib/cpm";
 import CourseTabs, { type Tab } from "@/app/CourseTabs";
@@ -30,6 +31,7 @@ async function Landing({ params }: { params: Params }) {
   });
   if (!course) notFound();
   const me = await requireCourse(course.id);
+  const classrooms = await myClassrooms(me, course.id);
 
   // For the roadmap: how long each chapter's text is, and what this person has finished.
   const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
@@ -166,6 +168,18 @@ async function Landing({ params }: { params: Params }) {
               </div>
             ))}
           </dl>
+
+          {classrooms.map((c) => (
+            <p key={c.id} className="ui-path mt-6">
+              <span className={`ui-path-tag ${c.status === "OPEN" ? "is-open" : "is-closed"}`}>Classroom</span>
+              <span>
+                {c.name} · taught by {c.teacher} · {dayText(c.startDate)} to {dayText(c.endDate)} ·{" "}
+                {c.status === "OPEN"
+                  ? timingText(c.startDate, c.endDate)
+                  : `closed${c.closedAt ? ` ${dayText(c.closedAt)}` : ""} · your end of course average: ${scoreText(c.finalAverage)}`}
+              </span>
+            </p>
+          ))}
 
           {roadmap.length > 0 && (
             <p className="ui-path mt-6">

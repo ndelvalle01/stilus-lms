@@ -35,18 +35,20 @@ async function AccountBar() {
 async function StaffBar() {
   const learner = await getCurrentLearner();
   if (!learner) return null;
-  const [teach, reports, users, table] = await Promise.all([
+  const [teach, classrooms, reports, users, table] = await Promise.all([
     can(learner, "exam", "read"),
+    can(learner, "classroom", "read"),
     can(learner, "report", "read"),
     can(learner, "user", "read"),
     can(learner, "entitlement", "read"),
   ]);
-  if (!teach && !reports && !users && !table) return null;
+  if (!teach && !classrooms && !reports && !users && !table) return null;
   return (
     <nav aria-label="Teaching and administration" className="ui-staff">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
         <span className={`ui-role ui-role-${asRole(learner.role).toLowerCase()}`}>{ROLE_LABEL[asRole(learner.role)]}</span>
         {teach && <a className="ui-top-link" href="/teach">Exam Builder</a>}
+        {classrooms && <a className="ui-top-link" href="/classrooms">Classrooms</a>}
         {reports && <a className="ui-top-link" href="/reports">Reports</a>}
         {(users || table) && <a className="ui-top-link" href="/admin">{table ? "Users and entitlements" : "Accounts"}</a>}
       </div>

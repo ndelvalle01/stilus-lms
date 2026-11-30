@@ -34,6 +34,11 @@ export const RESOURCES = [
     label: "Reports",
     note: "Read shows student progress and exam analysis for the person's courses. Update sets a course's pass mark.",
   },
+  {
+    id: "classroom",
+    label: "Classrooms",
+    note: "Create opens a classroom for a course. Read lists a person's classrooms. Update changes its name and dates and closes it. Delete removes an open classroom. Assign registers and removes students.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];
@@ -49,6 +54,7 @@ const DEFAULTS: Record<Role, Partial<Record<Resource, Switches>>> = {
     exam: FULL,
     user: { create: true, read: true, update: true, delete: false, assign: true },
     report: { create: false, read: true, update: true, delete: false, assign: false },
+    classroom: FULL,
   },
   LEARNER: {},
 };

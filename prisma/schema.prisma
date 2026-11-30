@@ -27,6 +27,7 @@ model Course {
   passMark       Int          @default(70) // percent an exam's best score must reach to count as passed
   modules        Module[]
   enrollments    Enrollment[]
+  classrooms     Classroom[]
 }
 
 model Module {
@@ -139,6 +140,9 @@ model Learner {
   createdBy Learner? @relation("AccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
   createdAccounts Learner[] @relation("AccountCreator")
   mustChangePassword Boolean @default(false) // true while the password is one someone else chose
+  classroomsTaught Classroom[] @relation("ClassroomTeacher")
+  classroomsClosed Classroom[] @relation("ClassroomCloser")
+  classroomSeats ClassroomStudent[]
 }
 
 model Enrollment {
@@ -307,4 +311,50 @@ model SignInAttempt {
   at  DateTime @default(now())
 
   @@index([key, at])
+}
+
+enum ClassroomStatus {
+  OPEN
+  CLOSED
+}
+
+// One run of one course: a teacher, a roster and dates. Closing it saves the
+// final class size and averages, which never change afterwards.
+model Classroom {
+  id             Int             @id @default(autoincrement())
+  name           String
+  courseId       Int
+  teacherId      Int
+  startDate      DateTime        @db.Date
+  endDate        DateTime        @db.Date
+  status         ClassroomStatus @default(OPEN)
+  createdAt      DateTime        @default(now())
+  closedAt       DateTime?
+  closedById     Int?
+  finalClassSize Int? // students on the roster when the classroom was closed
+  classAverage   Float? // end of class average: the mean of the students' end of course averages
+  course         Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacher        Learner         @relation("ClassroomTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  closedBy       Learner?        @relation("ClassroomCloser", fields: [closedById], references: [id], onDelete: SetNull)
+  students       ClassroomStudent[]
+
+  @@index([courseId])
+  @@index([teacherId])
+}
+
+// A student's place in a classroom, with their results once it is closed.
+model ClassroomStudent {
+  id               Int       @id @default(autoincrement())
+  classroomId      Int
+  learnerId        Int
+  registeredAt     DateTime  @default(now())
+  grantedAccess    Boolean   @default(false) // true when registering is what assigned the course to the student
+  finalAverage     Float? // end of course average: the student's exam score for the course at closing
+  finalExamsTaken  Int?
+  finalExamsPassed Int?
+  classroom        Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  learner          Learner   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, learnerId])
+  @@index([learnerId])
 }

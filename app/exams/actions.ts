@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { mayOpenCourse } from "@/lib/access";
+import { examFreeze } from "@/lib/classrooms";
 
 const GRACE_MS = 30_000; // allowance for network delay on a timed exam
 
@@ -17,6 +18,8 @@ export async function startAttempt(formData: FormData) {
 
   const learner = await requireLearner();
   if (!(await mayOpenCourse(learner, exam.module.courseId))) throw new Error("This course is not assigned to you");
+  // A closed classroom ends exam-taking for its students; the exam page explains why.
+  if (await examFreeze(learner, exam.module.courseId)) redirect(`/exams/${assessmentId}`);
   const attempt = await prisma.attempt.create({
     data: { learnerId: learner.id, assessmentId },
   });

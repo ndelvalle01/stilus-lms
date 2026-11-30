@@ -420,11 +420,11 @@ After courses are loaded, the Admin creates the other accounts and assigns each 
 
 The Admin manages these on the **Users and entitlements** page. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
 
-| Role | Exams and questions | Accounts and course access | Reports | Entitlements table |
-| --- | --- | --- | --- | --- |
-| Admin | All five | All five | All five | All five |
-| Teacher | All five | Create, Read, Update, Assign | Read, Update | None |
-| Student | None | None | None | None |
+| Role | Exams and questions | Accounts and course access | Reports | Classrooms | Entitlements table |
+| --- | --- | --- | --- | --- | --- |
+| Admin | All five | All five | All five | All five | All five |
+| Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None |
+| Student | None | None | None | None | None |
 
 - **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on. The starting password is temporary: the person must choose their own at first sign-in.
 - **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
@@ -458,6 +458,20 @@ The staff bar shows a **Reports** link to anyone whose role has Read on the Repo
 - **Pass mark.** Each course has a pass mark, 70% by default, set on its roster page by anyone with Update on Reports. An exam is passed when the best score reaches it. Reports and the roadmap use the same mark.
 
 Reports are worked out from records the platform already keeps; nothing new is collected. The only new stored value is the pass mark, added by the `reports` migration.
+
+### Classrooms
+
+The staff bar shows a **Classrooms** link to anyone whose role has Read on the Classrooms resource. A classroom is one run of one course: a teacher, a roster of Students, a start date and an end date. The Admin sees every classroom; a Teacher sees the ones they created.
+
+- **Creating one.** The teacher names the classroom, picks one of their courses and enters a start date, then either an end date or a duration in weeks, from which the end date is worked out. The duration shown is counted from the two dates.
+- **Registering students.** The teacher ticks existing Student accounts or creates a new Student on the classroom page. The Admin can register any Student; a Teacher the Students they created and the ones who already have the course. Registering also assigns the course to a Student who does not have it. Removing a Student from an open classroom withdraws course access only if the classroom is what gave it.
+- **Figures while open.** Class size and each student's course average are worked out live. A student's course average is the average of their recency-weighted score on each exam of the course they have taken, the same figure as Exam score on the course report. The class average is the mean of those; Students with no exam attempts are left out of it rather than counted as zero.
+- **Closing.** Closing saves the final class size, each student's end of course average and the end of class average. Saved figures do not change afterwards. The classroom's Students keep the lessons and their past attempts but can no longer start an exam in that course, unless they are also in another open classroom for it. An attempt already under way can still be handed in. Students who have the course without a classroom are not affected.
+- **Reopening and deleting.** Only the Admin can reopen a closed classroom, which discards its saved results. An open classroom can be deleted; a closed one is a record and cannot.
+- **Reports.** Closed classrooms are listed on the Reports page with their saved figures.
+- **What the student sees.** The course page shows the student's classroom for that course: its name, teacher, dates and how many days are left, or once it is closed, the closing date and their end of course average.
+
+The end date does not close a classroom by itself; the list marks a classroom that is past its end date so the teacher can close it. The `classrooms` migration adds two tables, `Classroom` and `ClassroomStudent`.
 
 ### Passwords and sign-in limits
 
