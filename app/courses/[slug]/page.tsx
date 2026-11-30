@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireCourse } from "@/lib/access";
 import { dayText, myClassrooms, scoreText, timingText } from "@/lib/classrooms";
+import { chapterSchedule, expectedFraction, PACE_TOLERANCE, targetChapter } from "@/lib/pacing";
 import { UNITS, type Unit } from "@/lib/units";
 import { examHours, readingHours, schedule, type Activity } from "@/lib/cpm";
 import CourseTabs, { type Tab } from "@/app/CourseTabs";
@@ -114,6 +115,20 @@ async function Landing({ params }: { params: Params }) {
     ? "Course complete. Every activity on the critical path is done."
     : `${chaptersDone} of ${course.modules.length} chapters read · about ${Math.max(0, workHours - doneHours).toFixed(1)} study hours remain · next: Chapter ${here.chapter}`;
 
+  // Where a student's classroom says they should be today, from the same study hours.
+  const chapterHours = course.modules.map((m) => ({
+    position: m.position,
+    title: m.title,
+    hours: roadmap.filter((n) => n.chapter === m.position).reduce((h, n) => h + n.hours, 0),
+  }));
+  const paceNote = (c: { startDate: Date; endDate: Date }) => {
+    const today = new Date();
+    if (today < c.startDate || workHours <= 0) return "";
+    const target = targetChapter(chapterSchedule(chapterHours, c.startDate, c.endDate), today);
+    const behind = doneHours / workHours < expectedFraction(c.startDate, c.endDate, today) - PACE_TOLERANCE;
+    return ` · today's target: Chapter ${target?.position ?? "—"} · you are ${behind ? "behind schedule" : "on schedule"}`;
+  };
+
   const chapters = course.modules.map((m) => ({
     id: m.id,
     position: m.position,
@@ -175,9 +190,10 @@ async function Landing({ params }: { params: Params }) {
               <span>
                 {c.name} · taught by {c.teacher} · {dayText(c.startDate)} to {dayText(c.endDate)} ·{" "}
                 {c.status === "OPEN"
-                  ? timingText(c.startDate, c.endDate)
+                  ? timingText(c.startDate, c.endDate) + paceNote(c)
                   : `closed${c.closedAt ? ` ${dayText(c.closedAt)}` : ""} · your end of course average: ${scoreText(c.finalAverage)}`}
               </span>
+              <a className="ui-crumb" href={`/grades/${c.id}`}>My grades →</a>
             </p>
           ))}
 

@@ -1,5 +1,4 @@
 import { prisma } from "./db";
-import { courseReport } from "./reports";
 
 // Classrooms. A classroom is one run of one course: a teacher, a roster of
 // students, a start date and an end date. While it is open its figures are
@@ -40,25 +39,8 @@ export function durationLabel(start: Date, end: Date) {
 // classroom, anyone else the ones they teach.
 export const ownClassrooms = (me: Person) => (me.role === "ADMIN" ? {} : { teacherId: me.id });
 
-export type Standing = {
-  average: number | null; // end of course average: mean of the recency-weighted score on each exam taken
-  examsTaken: number;
-  examsPassed: number;
-};
-
-// Where each of these students stands in the course right now, by learner id.
-// Uses the same figures as the course roster on the Reports page.
-export async function standings(course: { id: number; passMark: number }, learnerIds: number[]) {
-  const byLearner = new Map<number, Standing>();
-  if (learnerIds.length === 0) return byLearner;
-  const { rows } = await courseReport(course, learnerIds);
-  for (const r of rows)
-    byLearner.set(r.learnerId, { average: r.weighted, examsTaken: r.examsTaken, examsPassed: r.examsPassed });
-  return byLearner;
-}
-
-// End of class average: the mean of the students' averages. Students with no
-// exam attempts have no average and are left out rather than counted as zero.
+// End of class average: the mean of the students' grades. While a classroom is
+// open, students with no exam attempts have no grade yet and are left out.
 export function classAverage(averages: (number | null)[]) {
   const scored = averages.filter((a): a is number => a !== null);
   return scored.length > 0 ? scored.reduce((a, b) => a + b, 0) / scored.length : null;

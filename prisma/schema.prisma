@@ -85,6 +85,7 @@ model Assessment {
   updatedAt DateTime @default(now()) @updatedAt
   author Learner? @relation("ExamAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   verifiedBy Learner? @relation("ExamVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  classroomWeights ClassroomExamWeight[]
 }
 
 model Question {
@@ -337,6 +338,7 @@ model Classroom {
   teacher        Learner         @relation("ClassroomTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
   closedBy       Learner?        @relation("ClassroomCloser", fields: [closedById], references: [id], onDelete: SetNull)
   students       ClassroomStudent[]
+  examWeights    ClassroomExamWeight[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -357,4 +359,18 @@ model ClassroomStudent {
 
   @@unique([classroomId, learnerId])
   @@index([learnerId])
+}
+
+// How much one exam counts toward the grade in one classroom. An exam with no
+// row here counts 1, so every exam counts equally until the teacher sets weights.
+model ClassroomExamWeight {
+  id           Int        @id @default(autoincrement())
+  classroomId  Int
+  assessmentId Int
+  weight       Float
+  classroom    Classroom  @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, assessmentId])
+  @@index([assessmentId])
 }

@@ -37,7 +37,7 @@ export const RESOURCES = [
   {
     id: "classroom",
     label: "Classrooms",
-    note: "Create opens a classroom for a course. Read lists a person's classrooms. Update changes its name and dates and closes it. Delete removes an open classroom. Assign registers and removes students.",
+    note: "Create opens a classroom for a course. Read lists a person's classrooms. Read also covers its gradebook, charts, pacing and question analysis. Update changes its name, dates and exam weights and closes it. Delete removes an open classroom. Assign registers and removes students and imports a roster.",
   },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;

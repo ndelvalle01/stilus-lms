@@ -35,14 +35,16 @@ export type ExamResult = {
 
 export type CourseReport = {
   totals: { lessons: number; chapters: number; practice: number; exams: number; hours: number };
+  chapters: { position: number; title: string; hours: number }[]; // study hours for each chapter, reading plus exams
   rows: RosterRow[];
   exams: Map<number, ExamResult[]>; // by learner id, every exam of the course in chapter order
 };
 
 type CourseRef = { id: number; passMark: number };
 
-// The roster for one course. Pass learnerIds to report on just those students.
-export async function courseReport(course: CourseRef, learnerIds?: number[]): Promise<CourseReport> {
+// The roster for one course. Pass learnerIds to report on just those students,
+// and until to count only exam attempts handed in by that moment.
+export async function courseReport(course: CourseRef, learnerIds?: number[], until?: Date): Promise<CourseReport> {
   const [modules, lengths, enrolled] = await Promise.all([
     prisma.module.findMany({
       where: { courseId: course.id },
@@ -50,6 +52,7 @@ export async function courseReport(course: CourseRef, learnerIds?: number[]): Pr
       select: {
         id: true,
         position: true,
+        title: true,
         lessons: { select: { id: true } },
         assessments: {
           where: { kind: "EXAM", status: "PUBLISHED" },
@@ -89,7 +92,11 @@ export async function courseReport(course: CourseRef, learnerIds?: number[]): Pr
       select: { learnerId: true, lessonId: true, completedAt: true },
     }),
     prisma.attempt.findMany({
-      where: { learnerId: { in: ids }, assessmentId: { in: examIds }, submittedAt: { not: null } },
+      where: {
+        learnerId: { in: ids },
+        assessmentId: { in: examIds },
+        submittedAt: until ? { not: null, lte: until } : { not: null },
+      },
       orderBy: { submittedAt: "asc" },
       select: { learnerId: true, assessmentId: true, score: true, submittedAt: true },
     }),
@@ -107,6 +114,7 @@ export async function courseReport(course: CourseRef, learnerIds?: number[]): Pr
   const chars = new Map<number, number>(lengths.map((r): [number, number] => [r.moduleId, Number(r.chars)]));
   const chapters = modules.map((m) => ({
     position: m.position,
+    title: m.title,
     lessonIds: m.lessons.map((l) => l.id),
     readHours: readingHours(chars.get(m.id) ?? 0, m.lessons.length),
     exams: m.assessments.map((e) => ({
@@ -200,6 +208,11 @@ export async function courseReport(course: CourseRef, learnerIds?: number[]): Pr
       exams: examIds.length,
       hours: Math.round(totalHours * 10) / 10,
     },
+    chapters: chapters.map((c) => ({
+      position: c.position,
+      title: c.title,
+      hours: c.readHours + c.exams.reduce((x, e) => x + e.hours, 0),
+    })),
     rows,
     exams,
   };
@@ -219,7 +232,9 @@ const MIN_ANSWERS = 5; // too few answers say nothing about a question
 const LOW_CORRECT = 0.3;
 
 // How students answered each question of one exam. Only students' submitted attempts count.
-export async function examAnalysis(examId: number, passMark: number) {
+// Pass learnerIds to look at just those students, such as one classroom.
+export async function examAnalysis(examId: number, passMark: number, learnerIds?: number[]) {
+  const who = { role: "LEARNER" as const, ...(learnerIds ? { id: { in: learnerIds } } : {}) };
   const [questions, attempts, responses] = await Promise.all([
     prisma.question.findMany({
       where: { assessmentId: examId },
@@ -232,11 +247,11 @@ export async function examAnalysis(examId: number, passMark: number) {
       },
     }),
     prisma.attempt.findMany({
-      where: { assessmentId: examId, submittedAt: { not: null }, learner: { role: "LEARNER" } },
+      where: { assessmentId: examId, submittedAt: { not: null }, learner: who },
       select: { learnerId: true, score: true },
     }),
     prisma.response.findMany({
-      where: { attempt: { assessmentId: examId, submittedAt: { not: null }, learner: { role: "LEARNER" } } },
+      where: { attempt: { assessmentId: examId, submittedAt: { not: null }, learner: who } },
       select: { questionId: true, choiceId: true },
     }),
   ]);

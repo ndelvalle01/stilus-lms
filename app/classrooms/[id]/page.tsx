@@ -1,18 +1,9 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
-import { requireLearner } from "@/lib/auth";
 import { can } from "@/lib/entitlements";
-import {
-  MAX_WEEKS,
-  classAverage,
-  dayText,
-  durationLabel,
-  ownClassrooms,
-  registrable,
-  scoreText,
-  standings,
-} from "@/lib/classrooms";
+import { MAX_WEEKS, classAverage, dayText, durationLabel, registrable, scoreText } from "@/lib/classrooms";
+import { gradebook } from "@/lib/gradebook";
+import { classroomView } from "@/app/classrooms/view";
+import ImportRoster from "./ImportRoster";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import {
@@ -28,26 +19,9 @@ import {
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> };
 
 async function Classroom({ params, searchParams }: Props) {
-  const id = Number((await params).id);
-  if (!Number.isInteger(id)) notFound();
-  const me = await requireLearner();
-  if (!(await can(me, "classroom", "read"))) notFound();
-  const classroom = await prisma.classroom.findFirst({
-    where: { id, ...ownClassrooms(me) },
-    include: {
-      course: { select: { id: true, slug: true, title: true, passMark: true } },
-      teacher: { select: { name: true } },
-      closedBy: { select: { name: true } },
-      students: {
-        orderBy: { learner: { name: "asc" } },
-        include: { learner: { select: { id: true, name: true, email: true } } },
-      },
-    },
-  });
-  if (!classroom) notFound();
+  const { me, classroom, tabs, isOpen } = await classroomView((await params).id);
 
   const { ok, error } = await searchParams;
-  const isOpen = classroom.status === "OPEN";
   const [mayEdit, mayAssign, mayDelete, mayAddAccounts, seeReports] = await Promise.all([
     can(me, "classroom", "update"),
     can(me, "classroom", "assign"),
@@ -56,20 +30,18 @@ async function Classroom({ params, searchParams }: Props) {
     can(me, "report", "read"),
   ]);
 
-  // Open: figures as they stand today. Closed: the figures saved at closing.
-  const live = isOpen
-    ? await standings(classroom.course, classroom.students.map((s) => s.learnerId))
-    : null;
+  // Open: grades as they stand today. Closed: the grades saved at closing.
+  const book = isOpen ? await gradebook(classroom, classroom.students.map((s) => s.learner)) : null;
   const roster = classroom.students.map((s) => {
-    const now = live?.get(s.learnerId);
+    const now = book?.rows.find((r) => r.learnerId === s.learnerId);
     return {
       learnerId: s.learnerId,
       name: s.learner.name,
       email: s.learner.email,
       registered: s.registeredAt,
-      average: live ? (now?.average ?? null) : s.finalAverage,
-      examsTaken: live ? (now?.examsTaken ?? 0) : (s.finalExamsTaken ?? 0),
-      examsPassed: live ? (now?.examsPassed ?? 0) : (s.finalExamsPassed ?? 0),
+      average: book ? (now?.grade ?? null) : s.finalAverage,
+      examsTaken: book ? (now?.examsTaken ?? 0) : (s.finalExamsTaken ?? 0),
+      examsPassed: book ? (now?.examsPassed ?? 0) : (s.finalExamsPassed ?? 0),
     };
   });
   const size = isOpen ? roster.length : (classroom.finalClassSize ?? roster.length);
@@ -84,11 +56,7 @@ async function Classroom({ params, searchParams }: Props) {
         crumbs={[{ label: "Classrooms", href: "/classrooms" }]}
         title={classroom.name}
         subtitle={`${classroom.course.title} · taught by ${classroom.teacher.name} · ${isOpen ? "open" : "closed"}`}
-        tabs={[
-          { label: "← All classrooms", href: "/classrooms" },
-          { label: "⌂ Course home", href: `/courses/${classroom.course.slug}` },
-          ...(seeReports ? [{ label: "Course report", href: `/reports/courses/${classroom.course.slug}` }] : []),
-        ]}
+        tabs={tabs}
         bar="ui-accent-bar"
       />
       <main className="ui-rise mx-auto w-full max-w-6xl space-y-6 px-6 py-8">
@@ -133,9 +101,10 @@ async function Classroom({ params, searchParams }: Props) {
               : `Saved when the classroom was closed${classroom.closedAt ? ` on ${dayText(classroom.closedAt)}` : ""}${
                   classroom.closedBy ? ` by ${classroom.closedBy.name}` : ""
                 }. They no longer change.`}{" "}
-            The class average is the mean of the students&rsquo; course averages; {scored} of {roster.length}{" "}
-            {roster.length === 1 ? "student has" : "students have"} one. Students with no exam attempts are left out
-            of it.
+            The class average is the mean of the students&rsquo; grades
+            {isOpen
+              ? `; ${scored} of ${roster.length} ${roster.length === 1 ? "student has" : "students have"} one so far. Students with no exam attempts are left out until the classroom is closed, when an exam not taken counts as zero.`
+              : ". An exam a student did not take counts as zero in their final grade."}
           </p>
         </section>
 
@@ -187,8 +156,9 @@ async function Classroom({ params, searchParams }: Props) {
             </div>
           )}
           <p className="mt-3 text-xs text-muted">
-            A student&rsquo;s course average is the average of their recency-weighted score on each exam of this
-            course they have taken, the same figure as Exam score on the course report.
+            A student&rsquo;s course average is their grade in the gradebook: their recency-weighted score on each
+            exam, counted by the weight the exam has in this classroom. Exams count equally until weights are set
+            on the Gradebook page.
           </p>
         </section>
 
@@ -251,6 +221,8 @@ async function Classroom({ params, searchParams }: Props) {
             )}
           </div>
         )}
+
+        {isOpen && mayAssign && <ImportRoster classroomId={classroom.id} mayCreate={mayAddAccounts} />}
 
         {isOpen && mayEdit && (
           <section aria-labelledby="details-heading" className="ui-card p-6">

@@ -13,8 +13,11 @@ import {
   ownClassrooms,
   parseDay,
   registrable,
-  standings,
 } from "@/lib/classrooms";
+import { MAX_WEIGHT, gradebook } from "@/lib/gradebook";
+import { parseRoster } from "@/lib/csv";
+import { randomInt } from "node:crypto";
+import { refresh } from "next/cache";
 
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 
@@ -183,18 +186,22 @@ export async function removeStudent(formData: FormData) {
 }
 
 // Closes the classroom: saves the final class size, each student's end of course
-// average and the end of class average. From then on its students can read the
-// course but can no longer start its exams.
+// average (their gradebook grade, with untaken exams counted as zero) and the end
+// of class average. From then on its students can read the course but can no
+// longer start its exams.
 export async function closeClassroom(formData: FormData) {
   const { me, classroom, path } = await gate(formData, "update");
   if (formData.get("confirm") !== "on") done(path, "error", "Tick the box to confirm before closing.");
   const seats = await prisma.classroomStudent.findMany({
     where: { classroomId: classroom.id },
-    select: { id: true, learnerId: true },
+    select: { id: true, learnerId: true, learner: { select: { id: true, name: true, email: true } } },
   });
   if (seats.length === 0) done(path, "error", "A classroom with no students cannot be closed. Delete it instead.");
-  const now = await standings(classroom.course, seats.map((s) => s.learnerId));
-  const finals = seats.map((s) => ({ id: s.id, ...(now.get(s.learnerId) ?? { average: null, examsTaken: 0, examsPassed: 0 }) }));
+  const book = await gradebook(classroom, seats.map((s) => s.learner));
+  const finals = seats.map((s) => {
+    const row = book.rows.find((r) => r.learnerId === s.learnerId);
+    return { id: s.id, average: row?.finalGrade ?? null, examsTaken: row?.examsTaken ?? 0, examsPassed: row?.examsPassed ?? 0 };
+  });
   const average = classAverage(finals.map((f) => f.average));
   await prisma.$transaction([
     ...finals.map((f) =>
@@ -218,7 +225,7 @@ export async function closeClassroom(formData: FormData) {
     path,
     "ok",
     `Classroom closed with ${seats.length} ${seats.length === 1 ? "student" : "students"}` +
-      (average === null ? "; no exams were taken, so there is no class average." : ` and a class average of ${average.toFixed(1)}%.`)
+      (average === null ? "; the course has no counted exams, so there is no class average." : ` and a class average of ${average.toFixed(1)}%.`)
   );
 }
 
@@ -254,3 +261,124 @@ export async function deleteClassroom(formData: FormData) {
   ]);
   done("/classrooms", "ok", `Deleted the classroom "${classroom.name}".`);
 }
+
+// Saves how much each exam counts toward the grade in this classroom.
+export async function setWeights(formData: FormData) {
+  const { classroom } = await gate(formData, "update");
+  const path = `/classrooms/${classroom.id}/gradebook`;
+  const exams = await prisma.assessment.findMany({
+    where: { kind: "EXAM", status: "PUBLISHED", module: { courseId: classroom.courseId } },
+    select: { id: true },
+  });
+  const rows: { assessmentId: number; weight: number }[] = [];
+  for (const e of exams) {
+    const raw = formData.get(`weight-${e.id}`);
+    if (raw === null) continue;
+    const weight = Number(raw);
+    if (!Number.isFinite(weight) || weight < 0 || weight > MAX_WEIGHT)
+      done(path, "error", `Each weight must be a number from 0 to ${MAX_WEIGHT}.`);
+    rows.push({ assessmentId: e.id, weight: Math.round(weight * 100) / 100 });
+  }
+  if (rows.length > 0 && rows.every((r) => r.weight === 0)) done(path, "error", "At least one exam must count toward the grade.");
+  await prisma.$transaction(
+    rows.map((r) =>
+      prisma.classroomExamWeight.upsert({
+        where: { classroomId_assessmentId: { classroomId: classroom.id, assessmentId: r.assessmentId } },
+        create: { classroomId: classroom.id, ...r },
+        update: { weight: r.weight },
+      })
+    )
+  );
+  done(path, "ok", "Exam weights saved.");
+}
+
+const MAX_IMPORT = 500; // students in one roster file
+const PASSWORD_LETTERS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no look-alikes such as l, 1, O, 0
+
+// A random starting password that is easy to read aloud and type.
+function startingPassword() {
+  let out = "";
+  for (let i = 0; i < 12; i++) out += PASSWORD_LETTERS[randomInt(PASSWORD_LETTERS.length)];
+  return out;
+}
+
+export type ImportResult = {
+  error?: string;
+  created?: { name: string; email: string; password: string }[]; // shown once; passwords are not kept
+  registered?: { name: string; email: string }[]; // existing accounts added to the roster
+  skipped?: string[];
+};
+
+// Registers a whole roster from a CSV file of names and emails. New students get
+// an account with a random starting password, returned here once so the teacher
+// can hand them out; only the hashes are stored.
+export async function importRoster(_previous: ImportResult, formData: FormData): Promise<ImportResult> {
+  const me = await requireLearner();
+  const id = Number(formData.get("classroomId"));
+  const classroom = Number.isInteger(id)
+    ? await prisma.classroom.findFirst({ where: { id, ...ownClassrooms(me) }, select: { id: true, courseId: true, status: true } })
+    : null;
+  if (!classroom) return { error: "That classroom was not found." };
+  if (!(await can(me, "classroom", "assign"))) return { error: "Your role does not allow registering students." };
+  if (classroom.status !== "OPEN") return { error: "This classroom is closed, so it can no longer be changed." };
+  if (!(await mayOpenCourse(me, classroom.courseId))) return { error: "This course is no longer assigned to you." };
+
+  const file = formData.get("file");
+  const typed = String(formData.get("pasted") ?? "");
+  const source = file instanceof File && file.size > 0 ? await file.text() : typed;
+  if (!source.trim()) return { error: "Choose a CSV file or paste the roster." };
+  const { students, problems } = parseRoster(source);
+  if (students.length === 0) return { error: problems[0] ?? "No students were found in the file." };
+  if (students.length > MAX_IMPORT) return { error: `A roster can hold at most ${MAX_IMPORT} students; this one has ${students.length}.` };
+
+  const [existing, mayRegister, seated, mayCreate] = await Promise.all([
+    prisma.learner.findMany({
+      where: { email: { in: students.map((s) => s.email) } },
+      select: { id: true, name: true, email: true, role: true },
+    }),
+    registrable(me, classroom),
+    prisma.classroomStudent.findMany({ where: { classroomId: classroom.id }, select: { learnerId: true } }),
+    can(me, "user", "create"),
+  ]);
+  const byEmail = new Map(existing.map((a) => [a.email, a]));
+  const allowed = new Set(mayRegister.map((a) => a.id));
+  const inClass = new Set(seated.map((s) => s.learnerId));
+
+  const skipped = [...problems];
+  const created: NonNullable<ImportResult["created"]> = [];
+  const registered: NonNullable<ImportResult["registered"]> = [];
+  const toSeat: number[] = [];
+  for (const s of students) {
+    const account = byEmail.get(s.email);
+    if (!account) {
+      if (!mayCreate) {
+        skipped.push(`Line ${s.line}: ${s.email} has no account and your role does not allow creating accounts.`);
+        continue;
+      }
+      const password = startingPassword();
+      const made = await prisma.learner.create({
+        data: {
+          name: s.name,
+          email: s.email,
+          role: "LEARNER",
+          passwordHash: await hashPassword(password),
+          mustChangePassword: true,
+          createdById: me.id,
+        },
+      });
+      created.push({ name: s.name, email: s.email, password });
+      toSeat.push(made.id);
+    } else if (inClass.has(account.id)) skipped.push(`Line ${s.line}: ${s.email} is already in this classroom.`);
+    else if (account.role !== "LEARNER") skipped.push(`Line ${s.line}: ${s.email} is a Teacher or Admin account, not a Student.`);
+    else if (!allowed.has(account.id))
+      skipped.push(`Line ${s.line}: ${s.email} belongs to a Student you did not create and who does not have this course. Ask the Admin to register them.`);
+    else {
+      registered.push({ name: account.name, email: account.email });
+      toSeat.push(account.id);
+    }
+  }
+  if (toSeat.length > 0) await seat(classroom, toSeat);
+  refresh();
+  return { created, registered, skipped };
+}
+

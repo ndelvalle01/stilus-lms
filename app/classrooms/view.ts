@@ -1,0 +1,41 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { requireLearner } from "@/lib/auth";
+import { can } from "@/lib/entitlements";
+import { ownClassrooms } from "@/lib/classrooms";
+
+// What every page of a classroom starts from: the signed-in person, the
+// classroom with its roster, and the links between its pages. Answers
+// "not found" for anyone who may not see the classroom.
+export async function classroomView(idParam: string) {
+  const id = Number(idParam);
+  if (!Number.isInteger(id)) notFound();
+  const me = await requireLearner();
+  if (!(await can(me, "classroom", "read"))) notFound();
+  const classroom = await prisma.classroom.findFirst({
+    where: { id, ...ownClassrooms(me) },
+    include: {
+      course: { select: { id: true, slug: true, title: true, passMark: true } },
+      teacher: { select: { name: true } },
+      closedBy: { select: { name: true } },
+      students: {
+        orderBy: { learner: { name: "asc" } },
+        include: { learner: { select: { id: true, name: true, email: true } } },
+      },
+    },
+  });
+  if (!classroom) notFound();
+  const base = `/classrooms/${classroom.id}`;
+  const tabs = [
+    { label: "← All classrooms", href: "/classrooms" },
+    { label: "Roster", href: base },
+    { label: "Gradebook", href: `${base}/gradebook` },
+    { label: "Grades and charts", href: `${base}/grades` },
+    { label: "Pacing", href: `${base}/pacing` },
+    { label: "Question analysis", href: `${base}/questions` },
+    { label: "⌂ Course home", href: `/courses/${classroom.course.slug}` },
+  ];
+  return { me, classroom, tabs, isOpen: classroom.status === "OPEN" };
+}
+
+export type ClassroomView = Awaited<ReturnType<typeof classroomView>>;
