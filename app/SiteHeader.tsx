@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentLearner } from "@/lib/auth";
 import { ROLE_LABEL, asRole, can } from "@/lib/entitlements";
+import { PLATFORM_OWNER, PLATFORM_YEAR } from "@/lib/site";
 import { logout } from "@/app/account/actions";
 import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
@@ -17,11 +18,14 @@ async function AccountBar() {
     );
   }
   return (
-    <form action={logout} className="flex items-center gap-3">
+    <form action={logout} className="flex items-center gap-2">
       <span className="ui-avatar" title={`Signed in as ${learner.name}`} aria-hidden="true">
         {learner.name.trim().charAt(0).toUpperCase()}
       </span>
-      <span className="hidden lg:inline">{learner.name}</span>
+      {/* First name only, so a long name cannot push the bar onto two rows */}
+      <span className="hidden max-w-20 truncate lg:inline" title={learner.name}>
+        {learner.name.trim().split(/\s+/)[0]}
+      </span>
       <button className="ui-top-link cursor-pointer">Sign out</button>
     </form>
   );
@@ -49,8 +53,6 @@ async function StaffBar() {
 }
 
 // Who owns the platform, as distinct from the course content it presents.
-const PLATFORM_OWNER = "delvacomm, LLC";
-const PLATFORM_YEAR = 2026; // year the platform design was first published
 
 // The bar above every page: copyright line, site name, main navigation, theme selector, account.
 export default function SiteHeader() {
@@ -58,8 +60,9 @@ export default function SiteHeader() {
     <div className="ui-top">
       <p className="ui-legal">
         <span className="mx-auto block max-w-6xl px-6">
-          © {PLATFORM_YEAR} {PLATFORM_OWNER}. StaxLib LMS platform design and software. All rights
-          reserved. Course content is by OpenStax under Creative Commons licenses, credited on each page.
+          © {PLATFORM_YEAR} {PLATFORM_OWNER}. StaxLib LMS is distributed under the{" "}
+          <a href="/license" className="underline underline-offset-2">GNU Affero General Public License, version 3 (AGPL 3.0)</a>.
+          Course content is by OpenStax under Creative Commons licenses, credited on each page.
         </span>
       </p>
       <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2 text-sm">

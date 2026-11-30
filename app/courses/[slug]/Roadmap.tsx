@@ -20,12 +20,14 @@ const GAP_X = 44; // between columns
 const GAP_Y = 30; // between a Read box and its Exam box
 const BAND_GAP = 60; // between bands
 const M = 40; // margin
+const R = H / 2; // corner radius: half the height, which makes each box a pill
+const NUDGE = 8; // the corner figures sit this far in from where a square box would put them
 const WIDTH = 2 * M + COLS * W + (COLS - 1) * GAP_X;
 
 const hours = (n: number) => (Math.abs(n) < 0.05 ? 0 : n).toFixed(1); // never "-0.0"
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 
-// A box in the standard activity-on-node form:
+// A pill-shaped box in the standard activity-on-node form:
 //   ES | duration | EF
 //        name
 //   LS |  float   | LF
@@ -42,26 +44,30 @@ function Box({ n, x, y, here }: { n: RoadmapNode; x: number; y: number; here: bo
           `latest start ${hours(n.ls)}, latest finish ${hours(n.lf)}, float ${hours(n.float)}.` +
           (n.critical ? " On the critical path." : "")}
       </title>
-      <rect x={x} y={y} width={W} height={H} rx={6} className={`rm-box rm-${n.state} ${n.critical ? "rm-critical" : ""}`} />
+      <clipPath id={`rm-clip-${n.id}`}>
+        <rect x={x} y={y} width={W} height={H} rx={R} />
+      </clipPath>
+      <rect x={x} y={y} width={W} height={H} rx={R} className={`rm-box rm-${n.state} ${n.critical ? "rm-critical" : ""}`} />
       <path
         className="rm-rule"
+        clipPath={`url(#rm-clip-${n.id})`}
         d={`M${x} ${y + STRIP}H${x + W}M${x} ${y + H - STRIP}H${x + W}` +
           `M${x + third} ${y}V${y + STRIP}M${x + 2 * third} ${y}V${y + STRIP}` +
           `M${x + third} ${y + H - STRIP}V${y + H}M${x + 2 * third} ${y + H - STRIP}V${y + H}`}
       />
       <text className="rm-num" textAnchor="middle">
-        <tspan x={x + third / 2} y={top}>{hours(n.es)}</tspan>
+        <tspan x={x + third / 2 + NUDGE} y={top}>{hours(n.es)}</tspan>
         <tspan x={x + W / 2} y={top} className="rm-strong">{hours(n.hours)}</tspan>
-        <tspan x={x + W - third / 2} y={top}>{hours(n.ef)}</tspan>
-        <tspan x={x + third / 2} y={bottom}>{hours(n.ls)}</tspan>
+        <tspan x={x + W - third / 2 - NUDGE} y={top}>{hours(n.ef)}</tspan>
+        <tspan x={x + third / 2 + NUDGE} y={bottom}>{hours(n.ls)}</tspan>
         <tspan x={x + W / 2} y={bottom} className={n.critical ? "rm-strong rm-red" : "rm-strong"}>{hours(n.float)}</tspan>
-        <tspan x={x + W - third / 2} y={bottom}>{hours(n.lf)}</tspan>
+        <tspan x={x + W - third / 2 - NUDGE} y={bottom}>{hours(n.lf)}</tspan>
       </text>
       <text x={x + W / 2} y={y + STRIP + 16} textAnchor="middle" className="rm-name">
         {mark}Ch {n.chapter} · {n.kind === "read" ? "Read" : "Exam"} · {n.detail}
       </text>
       <text x={x + W / 2} y={y + STRIP + 31} textAnchor="middle" className="rm-title">
-        {clip(n.title, 34)}
+        {clip(n.title, 32)}
       </text>
       {here && (
         <g>
@@ -184,18 +190,21 @@ export default function Roadmap({ nodes, total, hereId }: Props) {
 export function RoadmapLegend() {
   return (
     <div className="rm-legend">
-      <svg viewBox="0 0 200 80" width="200" height="80" role="img" aria-label="How to read a box" className="rm-svg">
-        <rect x="1" y="1" width="198" height="78" rx="6" className="rm-box rm-todo" />
-        <path className="rm-rule" d="M1 21H199M1 59H199M67 1V21M133 1V21M67 59V79M133 59V79" />
+      <svg viewBox="0 0 270 80" width="270" height="80" role="img" aria-label="How to read a box" className="rm-svg">
+        <clipPath id="rm-clip-key">
+          <rect x="1" y="1" width="268" height="78" rx="39" />
+        </clipPath>
+        <rect x="1" y="1" width="268" height="78" rx="39" className="rm-box rm-todo" />
+        <path className="rm-rule" clipPath="url(#rm-clip-key)" d="M1 21H269M1 59H269M96 1V21M174 1V21M96 59V79M174 59V79" />
         <text className="rm-num" textAnchor="middle">
-          <tspan x="34" y="15">Earliest start</tspan>
-          <tspan x="100" y="15" className="rm-strong">Hours</tspan>
-          <tspan x="166" y="15">Earliest finish</tspan>
-          <tspan x="34" y="73">Latest start</tspan>
-          <tspan x="100" y="73" className="rm-strong">Float</tspan>
-          <tspan x="166" y="73">Latest finish</tspan>
+          <tspan x="58" y="15">Earliest start</tspan>
+          <tspan x="135" y="15" className="rm-strong">Hours</tspan>
+          <tspan x="213" y="15">Earliest finish</tspan>
+          <tspan x="58" y="73">Latest start</tspan>
+          <tspan x="135" y="73" className="rm-strong">Float</tspan>
+          <tspan x="213" y="73">Latest finish</tspan>
         </text>
-        <text x="100" y="44" textAnchor="middle" className="rm-name">Activity</text>
+        <text x="135" y="44" textAnchor="middle" className="rm-name">Activity</text>
       </svg>
       <ul>
         <li><span className="rm-key rm-key-red" /> Critical path: no float. A delay here delays finishing the course.</li>

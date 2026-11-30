@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/", label: "Course Library", under: ["/courses", "/lessons", "/exams"] },
   { href: "/dashboard", label: "Course Performance Metrics", under: ["/dashboard"] },
   { href: "/notes", label: "My Notes", under: ["/notes"] },
+  { href: "/license", label: "License", under: ["/license"] },
 ];
 
 // The main navigation in the top bar, with the current section highlighted.
