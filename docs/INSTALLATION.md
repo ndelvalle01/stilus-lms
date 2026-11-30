@@ -420,11 +420,11 @@ After courses are loaded, the Admin creates the other accounts and assigns each 
 
 The Admin manages these on the **Users and entitlements** page. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
 
-| Role | Exams and questions | Accounts and course access | Reports | Classrooms | Departments | Colleges | Entitlements table |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Admin | All five | All five | All five | All five | All five | All five | All five |
-| Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None | None | None |
-| Student | None | None | None | None | None | None | None |
+| Role | Exams and questions | Accounts and course access | Reports | Classrooms | Departments | Colleges | Universities | Entitlements table |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Admin | All five | All five | All five | All five | All five | All five | All five | All five |
+| Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None | None | None | None |
+| Student | None | None | None | None | None | None | None | None |
 
 - **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on. The starting password is temporary: the person must choose their own at first sign-in.
 - **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
@@ -501,6 +501,19 @@ A college groups related departments, such as a College of Business holding the 
 - **A department without a college** works as before; its results simply do not appear in any college.
 
 The `colleges` migration adds the `College` table and a `collegeId` column on `Department`.
+
+### Universities
+
+A university groups colleges and is the top of the roll-up. There can be more than one university; a college belongs to one of them. The staff bar shows a **Universities** link to anyone whose role has Read on the Universities resource (the Admin by default) and to the president of a university. Set up departments and colleges first.
+
+- **Setting up.** On the Universities page the Admin names a new university. A tick box, on by default, places every college that has no university in it, so the first university takes all the colleges in one step. On the university's page the Admin can rename it, move colleges in or out and delete it. Deleting a university keeps its colleges and everything under them. The platform does not insist on two or more colleges; a university can hold any number.
+- **Roll-up.** Students, classrooms, courses, departments, colleges, university. Every student still counts equally, so a university's average is the mean of all the students' grades in its colleges, not the mean of the college averages. Final and in-progress figures are shown separately.
+- **President.** The Admin can name a Teacher as president of a university. The president sees that university's page, its colleges and departments, and every classroom under them, but cannot change a classroom they do not teach.
+- **A college without a university** works as before; its results simply do not appear in any university.
+
+The whole structure, from the top: University, College, Department, Course, Classroom, Student. Each level has one view-only role named by the Admin (president, dean, head), and the classroom's own teacher is the only Teacher who can change it.
+
+The `universities` migration adds the `University` table and a `universityId` column on `College`.
 
 ### Passwords and sign-in limits
 

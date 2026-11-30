@@ -41,7 +41,7 @@ async function College({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Colleges", href: "/colleges" }]}
         title={c.name}
-        subtitle={`${c.dean ? `Dean: ${c.dean.name}` : "No dean named"} · ${count(c.departments.length, "department")} · ${count(c.courses, "course")} · ${count(c.final.classrooms + c.progress.classrooms, "classroom")}`}
+        subtitle={`${c.university ? `${c.university.name} · ` : ""}${c.dean ? `Dean: ${c.dean.name}` : "No dean named"} · ${count(c.departments.length, "department")} · ${count(c.courses, "course")} · ${count(c.final.classrooms + c.progress.classrooms, "classroom")}`}
         tabs={[{ label: "← All colleges", href: "/colleges" }, { label: "Departments", href: "/departments" }]}
         bar="ui-accent-bar"
       />

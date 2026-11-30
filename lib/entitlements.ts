@@ -49,6 +49,11 @@ export const RESOURCES = [
     label: "Colleges",
     note: "Read shows every college's departments and averages. Create adds a college. Update renames it and names its dean. Delete removes it. Assign moves departments between colleges. A college's dean always sees their own college.",
   },
+  {
+    id: "university",
+    label: "Universities",
+    note: "Read shows every university's colleges and averages. Create adds a university. Update renames it and names its president. Delete removes it. Assign moves colleges between universities. A university's president always sees their own university.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];

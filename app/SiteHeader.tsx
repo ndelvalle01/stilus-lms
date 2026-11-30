@@ -9,6 +9,7 @@ import NavLinks from "./NavLinks";
 import ThemePicker from "./ThemePicker";
 import { headsAny } from "@/lib/departments";
 import { deanOfAny } from "@/lib/colleges";
+import { presidentOfAny } from "@/lib/universities";
 
 async function AccountBar() {
   const learner = await getCurrentLearner();
@@ -37,16 +38,17 @@ async function AccountBar() {
 async function StaffBar() {
   const learner = await getCurrentLearner();
   if (!learner) return null;
-  const [teach, classrooms, departments, colleges, reports, users, table] = await Promise.all([
+  const [teach, classrooms, departments, colleges, universities, reports, users, table] = await Promise.all([
     can(learner, "exam", "read"),
     can(learner, "classroom", "read"),
     can(learner, "department", "read").then((all) => all || headsAny(learner)),
     can(learner, "college", "read").then((all) => all || deanOfAny(learner)),
+    can(learner, "university", "read").then((all) => all || presidentOfAny(learner)),
     can(learner, "report", "read"),
     can(learner, "user", "read"),
     can(learner, "entitlement", "read"),
   ]);
-  if (!teach && !classrooms && !departments && !colleges && !reports && !users && !table) return null;
+  if (!teach && !classrooms && !departments && !colleges && !universities && !reports && !users && !table) return null;
   return (
     <nav aria-label="Teaching and administration" className="ui-staff">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
@@ -55,6 +57,7 @@ async function StaffBar() {
         {classrooms && <a className="ui-top-link" href="/classrooms">Classrooms</a>}
         {departments && <a className="ui-top-link" href="/departments">Departments</a>}
         {colleges && <a className="ui-top-link" href="/colleges">Colleges</a>}
+        {universities && <a className="ui-top-link" href="/universities">Universities</a>}
         {reports && <a className="ui-top-link" href="/reports">Reports</a>}
         {(users || table) && <a className="ui-top-link" href="/admin">{table ? "Users and entitlements" : "Accounts"}</a>}
       </div>

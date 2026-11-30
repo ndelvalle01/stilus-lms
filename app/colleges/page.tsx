@@ -82,6 +82,7 @@ async function Colleges({ searchParams }: Props) {
                 <thead>
                   <tr>
                     <th scope="col">College</th>
+                    <th scope="col">University</th>
                     <th scope="col">Dean</th>
                     <th scope="col" className="text-right">Departments</th>
                     <th scope="col" className="text-right">Courses</th>
@@ -98,6 +99,7 @@ async function Colleges({ searchParams }: Props) {
                   {lines.map((c) => (
                     <tr key={c.id}>
                       <th scope="row"><a className="ui-link" href={`/colleges/${c.id}`}>{c.name}</a></th>
+                      <td>{c.university?.name ?? <span className="text-muted">—</span>}</td>
                       <td>{c.dean?.name ?? <span className="text-muted">—</span>}</td>
                       <td className="text-right tabular-nums">{c.departments.length}</td>
                       <td className="text-right tabular-nums">{c.courses}</td>

@@ -10,12 +10,15 @@ import { departmentRollup, type DepartmentLine, type Tally } from "./departments
 type Person = { id: number; role: unknown };
 
 // A Prisma "where" for the colleges a person may see: every college for anyone
-// whose role has Read on Colleges (the Admin by default), otherwise the colleges they are dean of.
+// whose role has Read on Colleges (the Admin by default), otherwise the colleges
+// they are dean of and the colleges of a university they are president of.
 export async function visibleColleges(me: Person) {
-  return (await can(me, "college", "read")) ? {} : { deanId: me.id };
+  return (await can(me, "college", "read")) ? {} : { OR: [{ deanId: me.id }, { university: { presidentId: me.id } }] };
 }
 
-export const deanOfAny = async (me: Person) => (await prisma.college.count({ where: { deanId: me.id } })) > 0;
+// Whether a person has any college to look at as its dean or as the president of its university.
+export const deanOfAny = async (me: Person) =>
+  (await prisma.college.count({ where: { OR: [{ deanId: me.id }, { university: { presidentId: me.id } }] } })) > 0;
 
 // Adds tallies together so that every student still counts equally.
 export function combine(tallies: Tally[]): Tally {
@@ -33,6 +36,7 @@ export type CollegeLine = {
   id: number;
   name: string;
   dean: { id: number; name: string } | null;
+  university: { id: number; name: string } | null;
   departments: DepartmentLine[];
   courses: number;
   final: Tally; // closed classrooms
@@ -44,7 +48,12 @@ export async function collegeRollup(where: object = {}): Promise<CollegeLine[]> 
   const colleges = await prisma.college.findMany({
     where,
     orderBy: { name: "asc" },
-    select: { id: true, name: true, dean: { select: { id: true, name: true } } },
+    select: {
+      id: true,
+      name: true,
+      dean: { select: { id: true, name: true } },
+      university: { select: { id: true, name: true } },
+    },
   });
   if (colleges.length === 0) return [];
   const departments = await departmentRollup({ collegeId: { in: colleges.map((c) => c.id) } });
@@ -54,6 +63,7 @@ export async function collegeRollup(where: object = {}): Promise<CollegeLine[]> 
       id: c.id,
       name: c.name,
       dean: c.dean,
+      university: c.university,
       departments: mine,
       courses: mine.reduce((n, d) => n + d.courses.length, 0),
       final: combine(mine.map((d) => d.final)),

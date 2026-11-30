@@ -12,16 +12,25 @@ import { gradebook } from "./gradebook";
 
 type Person = { id: number; role: unknown };
 
+// The departments within a person's reach as head, as dean of the college, or
+// as president of the college's university.
+const reach = (me: Person) => [
+  { headId: me.id },
+  { college: { deanId: me.id } },
+  { college: { university: { presidentId: me.id } } },
+];
+
 // A Prisma "where" for the departments a person may see: every department for
 // anyone whose role has Read on Departments (the Admin by default), otherwise
-// the departments they head and the departments of a college they are dean of.
+// the departments they head and the departments of a college they are dean of
+// or of a university they are president of.
 export async function visibleDepartments(me: Person) {
-  return (await can(me, "department", "read")) ? {} : { OR: [{ headId: me.id }, { college: { deanId: me.id } }] };
+  return (await can(me, "department", "read")) ? {} : { OR: reach(me) };
 }
 
 // Whether a person has any department to look at as its head or as the dean of its college.
 export const headsAny = async (me: Person) =>
-  (await prisma.department.count({ where: { OR: [{ headId: me.id }, { college: { deanId: me.id } }] } })) > 0;
+  (await prisma.department.count({ where: { OR: reach(me) } })) > 0;
 
 export type Tally = {
   classrooms: number;

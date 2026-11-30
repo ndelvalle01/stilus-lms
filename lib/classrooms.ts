@@ -41,8 +41,9 @@ export const ownClassrooms = (me: Person) => (me.role === "ADMIN" ? {} : { teach
 
 // A Prisma "where" for the classrooms a person may look at: their own, plus,
 // for the head of a department, every classroom of that department's courses,
-// and for the dean of a college, every classroom of its departments' courses.
-// Looking is all a head or dean gets; changes still go through ownClassrooms.
+// for the dean of a college, every classroom of its departments' courses, and
+// for the president of a university, every classroom of its colleges.
+// Looking is all a head, dean or president gets; changes still go through ownClassrooms.
 export const visibleClassrooms = (me: Person) =>
   me.role === "ADMIN"
     ? {}
@@ -51,6 +52,7 @@ export const visibleClassrooms = (me: Person) =>
           { teacherId: me.id },
           { course: { department: { headId: me.id } } },
           { course: { department: { college: { deanId: me.id } } } },
+          { course: { department: { college: { university: { presidentId: me.id } } } } },
         ],
       };
 

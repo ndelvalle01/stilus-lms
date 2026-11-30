@@ -150,6 +150,7 @@ model Learner {
   classroomSeats ClassroomStudent[]
   departmentsHeaded Department[] @relation("DepartmentHead")
   collegesLed College[] @relation("CollegeDean")
+  universitiesLed University[] @relation("UniversityPresident")
 }
 
 model Enrollment {
@@ -410,6 +411,24 @@ model College {
   createdAt   DateTime     @default(now())
   dean        Learner?     @relation("CollegeDean", fields: [deanId], references: [id], onDelete: SetNull)
   departments Department[]
+  universityId Int?
+  university  University?  @relation(fields: [universityId], references: [id], onDelete: SetNull)
 
   @@index([deanId])
+  @@index([universityId])
+}
+
+// A university groups colleges and is the top of the roll-up: students,
+// classrooms, courses, departments, colleges, university. There can be more
+// than one university; a college belongs to one of them. The president is a
+// Teacher who may view, but not change, everything in the university.
+model University {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  presidentId Int?
+  createdAt   DateTime  @default(now())
+  president   Learner?  @relation("UniversityPresident", fields: [presidentId], references: [id], onDelete: SetNull)
+  colleges    College[]
+
+  @@index([presidentId])
 }
