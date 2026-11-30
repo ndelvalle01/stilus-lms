@@ -8,8 +8,15 @@ export const metadata = { title: "License · Stilus LMS" };
 // The License page: how Stilus LMS is licensed, followed by the full text of
 // the GNU Affero General Public License from the LICENSE file. Open to everyone,
 // signed in or not.
+// The LICENSE file never changes while the site runs, so it is read once and
+// cached; that also lets a production build prepare this page ahead of time.
+async function licenseText() {
+  "use cache";
+  return readFile(path.join(process.cwd(), "LICENSE"), "utf8").catch(() => null);
+}
+
 export default async function LicensePage() {
-  const text = await readFile(path.join(process.cwd(), "LICENSE"), "utf8").catch(() => null);
+  const text = await licenseText();
   return (
     <>
       <Banner

@@ -221,7 +221,7 @@ Nine steps bring up an empty site with one Admin account and no courses; allow a
 
    Open `http://localhost:3000` and sign in as the Admin. The Course Library is empty until courses are loaded. The Admin sees every course; every other account sees only the courses assigned to it.
 
-The site runs in Next.js development mode. A production build (`next build`, `next start`) has not been tested; see "Review notes".
+`npm run dev` is the development mode, used while changing the code. To run the site for other people, use the production build described in "Run the production build".
 
 ## Load course content
 
@@ -588,6 +588,66 @@ npm run dev
 
 Re-running an import script for a book updates that book's lesson text in place. The backup and restore lines are standard PostgreSQL commands and have not yet been exercised on this install. Re-running the question generators rewrites generated exam files; exam attempts taken before a rewrite may no longer line up with their questions.
 
+## Run the production build
+
+The production build is the compiled, faster form of the site, run as a service that starts with the computer. These steps set it up for a home network: people on the same network open it by the computer's address, and nothing is exposed to the internet.
+
+1. **Home-network setting.** In production the sign-in cookie is marked Secure, so browsers send it only over HTTPS. A home network uses plain `http://`, so without this setting sign-in appears to work and then returns to the sign-in page on every computer except the server itself. Create the file `.env.production` in the app folder with one line:
+
+   ```
+   SESSION_COOKIE_SECURE=false
+   ```
+
+   Delete this file when the site is put behind HTTPS.
+
+2. **Build.** Stop the development server first. The build downloads the fonts, so it needs an internet connection.
+
+   ```bash
+   cd /data/openstax-lms/app
+   npm run build
+   ```
+
+   The build is stricter than development mode. If it stops with an error, fix what it reports and run it again.
+
+3. **Install the service.**
+
+   ```bash
+   bash deploy/install-service.sh
+   ```
+
+   The script writes a systemd service named `stilus-lms` that runs the build on port 3000 as your user, makes the database's Docker container restart with the computer, starts the service and prints the addresses to open. To use another port: `PORT=8080 bash deploy/install-service.sh`.
+
+4. **Open it** from another computer on the network at the address the script printed, for example `http://192.168.1.171:3000`, and sign in.
+
+Day to day:
+
+| Task | Command |
+| --- | --- |
+| See whether it is running | `systemctl status stilus-lms` |
+| Follow the log | `journalctl -u stilus-lms -f` |
+| Stop or start it | `sudo systemctl stop stilus-lms` / `sudo systemctl start stilus-lms` |
+| Back up the database | `bash deploy/backup-db.sh` |
+
+**After changing the code**, the running site does not change until it is rebuilt:
+
+```bash
+cd /data/openstax-lms/app
+npx prisma migrate deploy      # applies any new migrations
+npx prisma generate
+npm run build
+sudo systemctl restart stilus-lms
+```
+
+**Development alongside production.** `npm run dev -- -p 3001` runs the development mode on another port while the service keeps port 3000. Both use the same database, so anything changed while developing is changed for real. Do not run `npm run build` while testing in development mode on the same folder; stop one first.
+
+**Backups.** `deploy/backup-db.sh` saves a dated, compressed copy of the database to `/data/openstax-lms/backups` and keeps the newest 14. To run it every night at 2:15, add this line with `crontab -e`:
+
+```
+15 2 * * * /bin/bash /data/openstax-lms/app/deploy/backup-db.sh >> /data/openstax-lms/backups/backup.log 2>&1
+```
+
+**Keeping it on the home network.** A home router does not pass outside connections to port 3000 unless a port-forwarding rule is added, so leave that off. Reaching the site from the internet needs a reverse proxy with HTTPS in front of it, a domain name, and the `.env.production` file removed; that is a separate piece of work.
+
 ## Licensing and attribution
 
 Stilus LMS follows the same structure as OpenStax's own projects: the software is under the GNU Affero General Public License, version 3, and the course content keeps its Creative Commons licenses. This section records the facts for Rice's review; it is not legal advice.
@@ -613,7 +673,7 @@ The code is ready for a technical review; it is not ready for public or large-sc
 
 | Area | Current state | Needed before wider deployment |
 | --- | --- | --- |
-| Run mode | Runs with `npm run dev`. A production build has never been made or tested. | Build with `next build`, run with `next start` behind a reverse proxy with HTTPS, and fix whatever the build reports. |
+| Run mode | Runs with `npm run dev` or as a production build under systemd on a home network, over plain HTTP with the Secure cookie flag switched off (see "Run the production build"). | For anything beyond a home network: a reverse proxy with HTTPS, the `.env.production` override removed, and security response headers. |
 | Scale | One machine, a handful of test accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
 | Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). A password set by someone else is temporary and must be replaced at the next sign-in; people change their own on a My account page. Five wrong passwords for one email in 15 minutes lock that email for 15 minutes. | An independent security review. There is no reset by email, email verification, two-step sign-in or single sign-on. The per-address sign-in limit only works behind a reverse proxy. No security response headers are set. |
 | Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | An independent review of the access checks. The author's own pass over every route found and fixed six gaps, listed under Passwords and sign-in limits. Also an audit log of administrative actions and account deletion. |

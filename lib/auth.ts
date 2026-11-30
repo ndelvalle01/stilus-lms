@@ -32,6 +32,14 @@ export async function verifyPassword(password: string, stored: string) {
 // The database keeps only a fingerprint of each session token.
 const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
 
+// Whether the session cookie is marked Secure, which makes browsers send it
+// over HTTPS only. A production build does so unless SESSION_COOKIE_SECURE=false
+// is set, which is meant for a site reached over plain http:// on a home
+// network. Remove that setting as soon as the site is served over HTTPS.
+function cookieSecure() {
+  return process.env.NODE_ENV === "production" && process.env.SESSION_COOKIE_SECURE !== "false";
+}
+
 export async function createSession(learnerId: number) {
   const token = randomBytes(32).toString("hex");
   await prisma.session.create({
@@ -46,7 +54,7 @@ export async function createSession(learnerId: number) {
     sameSite: "lax",
     path: "/",
     maxAge: THIRTY_DAYS,
-    secure: process.env.NODE_ENV === "production",
+    secure: cookieSecure(),
   });
 }
 
