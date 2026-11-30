@@ -690,7 +690,7 @@ html[data-focus="on"] .lesson-layout { display: block; max-width: 50rem; }
 @keyframes ui-pulse { 50% { opacity: 0.5; } }
 
 /* a soft cross-fade between pages, in browsers that support it */
-@view-transition { navigation: auto; }
+/* @view-transition { navigation: auto; } disabled: aborted transitions raised InvalidStateError */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
 html { scroll-behavior: smooth; }
 .lesson :is(h2, h3) { scroll-margin-top: 1.5rem; }
