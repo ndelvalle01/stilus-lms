@@ -138,6 +138,7 @@ model Learner {
   createdById Int?
   createdBy Learner? @relation("AccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
   createdAccounts Learner[] @relation("AccountCreator")
+  mustChangePassword Boolean @default(false) // true while the password is one someone else chose
 }
 
 model Enrollment {
@@ -297,4 +298,13 @@ model Entitlement {
   canAssign Boolean @default(false)
 
   @@unique([role, resource])
+}
+
+// A failed sign-in or password check. Rows older than the lock window are deleted as new ones arrive.
+model SignInAttempt {
+  id  Int      @id @default(autoincrement())
+  key String // "email:<address>", "ip:<address>" or "account:<id>"
+  at  DateTime @default(now())
+
+  @@index([key, at])
 }

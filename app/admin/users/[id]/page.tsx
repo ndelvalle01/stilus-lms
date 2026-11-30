@@ -90,7 +90,7 @@ async function Account({ params, searchParams }: Props) {
             <input type="hidden" name="learnerId" value={account.id} />
             <h2 className="text-xl font-bold">Reset password</h2>
             <p className="mt-1 text-sm text-muted">
-              Sets a new password and signs this account out everywhere. Pass the new password on yourself;
+              Sets a temporary password and signs this account out everywhere. At the next sign-in the person must choose their own. Pass the new password on yourself;
               the site sends no email.
             </p>
             <div className="mt-4 flex flex-wrap items-end gap-3">

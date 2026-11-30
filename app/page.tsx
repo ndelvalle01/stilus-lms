@@ -12,9 +12,10 @@ const RECENT = 3;
 async function Library() {
   // Only the courses assigned to this person; the Admin sees every course.
   const learner = await requireLearner();
+  const courseIds = await courseIdsFor(learner);
   const [courses] = await Promise.all([
     prisma.course.findMany({
-      where: onlyCourses(await courseIdsFor(learner)),
+      where: onlyCourses(courseIds),
       orderBy: { title: "asc" },
       include: {
         modules: {
@@ -43,7 +44,11 @@ async function Library() {
   // "Continue where you left off": the lessons opened most recently, newest first.
   const visits = learner
     ? await prisma.lessonVisit.findMany({
-        where: { learnerId: learner.id },
+        // Lessons from a course that is no longer assigned are left out.
+        where: {
+          learnerId: learner.id,
+          ...(courseIds === null ? {} : { lesson: { module: { courseId: { in: courseIds } } } }),
+        },
         orderBy: { updatedAt: "desc" },
         take: RECENT,
         select: {

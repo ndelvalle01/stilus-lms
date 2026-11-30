@@ -29,6 +29,15 @@ export async function mayOpenCourse(person: Person, courseId: number) {
   return row !== null;
 }
 
+// May this person open that lesson? False when the lesson does not exist.
+export async function mayOpenLesson(person: Person, lessonId: number) {
+  const lesson = await prisma.lesson.findUnique({
+    where: { id: lessonId },
+    select: { module: { select: { courseId: true } } },
+  });
+  return lesson !== null && (await mayOpenCourse(person, lesson.module.courseId));
+}
+
 // For any page inside a course: returns the signed-in person. Signed-out
 // visitors go to the sign-in page; anyone without the course sees "not found".
 export async function requireCourse(courseId: number) {

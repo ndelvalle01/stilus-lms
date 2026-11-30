@@ -11,6 +11,7 @@ const scryptAsync = promisify(scrypt) as (
 ) => Promise<Buffer>;
 
 const COOKIE = "lms_session";
+export const MIN_PASSWORD = 8; // shortest password the site accepts
 const THIRTY_DAYS = 60 * 60 * 24 * 30; // in seconds
 
 // Stored as "salt:hash". The salt makes identical passwords hash differently.
@@ -49,6 +50,12 @@ export async function createSession(learnerId: number) {
   });
 }
 
+// The stored id of the session this request is signed in with, if any.
+export async function currentSessionId() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? fingerprint(token) : null;
+}
+
 export async function destroySession() {
   const store = await cookies();
   const token = store.get(COOKIE)?.value;
@@ -67,9 +74,12 @@ export async function getCurrentLearner() {
   return session.learner;
 }
 
-// For actions that need an account: sends signed-out visitors to the sign-in page.
+// For pages and actions that need an account: sends signed-out visitors to the
+// sign-in page, and anyone still on a password someone else chose for them to
+// the page where they set their own.
 export async function requireLearner() {
   const learner = await getCurrentLearner();
   if (!learner) redirect("/login");
+  if (learner.mustChangePassword) redirect("/account?must=1");
   return learner;
 }

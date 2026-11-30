@@ -2,11 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { hashPassword, requireLearner } from "@/lib/auth";
+import { MIN_PASSWORD, hashPassword, requireLearner } from "@/lib/auth";
 import { ACTIONS, COLUMN, RESOURCES, can } from "@/lib/entitlements";
 import { assignableCourses, manages } from "./manage";
 
-const MIN_PASSWORD = 8;
 
 // Returns to a page with a message shown at the top.
 function done(kind: "ok" | "error", message: string, path = "/admin"): never {
@@ -37,7 +36,14 @@ export async function createAccount(formData: FormData) {
 
   const { chosen } = await tickedCourses(me, formData);
   const account = await prisma.learner.create({
-    data: { name, email, role, passwordHash: await hashPassword(password), createdById: me.id },
+    data: {
+      name,
+      email,
+      role,
+      passwordHash: await hashPassword(password),
+      mustChangePassword: true, // they choose their own at first sign-in
+      createdById: me.id,
+    },
   });
   if (chosen.length > 0) {
     await prisma.enrollment.createMany({
@@ -49,7 +55,7 @@ export async function createAccount(formData: FormData) {
     "ok",
     `Created ${name} as a ${role === "TEACHER" ? "Teacher" : "Student"} with ${chosen.length} ${
       chosen.length === 1 ? "course" : "courses"
-    }. Give them their email and starting password.`
+    }. Give them their email and starting password; they will be asked to choose their own at first sign-in.`
   );
 }
 
@@ -91,10 +97,13 @@ export async function resetPassword(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   if (password.length < MIN_PASSWORD) done("error", `The password needs at least ${MIN_PASSWORD} characters.`, path);
   await prisma.$transaction([
-    prisma.learner.update({ where: { id: account.id }, data: { passwordHash: await hashPassword(password) } }),
+    prisma.learner.update({
+      where: { id: account.id },
+      data: { passwordHash: await hashPassword(password), mustChangePassword: true },
+    }),
     prisma.session.deleteMany({ where: { learnerId: account.id } }),
   ]);
-  done("ok", `Password changed for ${account.name}. Give them the new one.`, path);
+  done("ok", `Password reset for ${account.name}. Give them the new one; they will be asked to choose their own.`, path);
 }
 
 // Saves one row of the entitlements table: a role's five switches for a resource.

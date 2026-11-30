@@ -27,10 +27,15 @@ export async function submitAttempt(formData: FormData) {
   const attemptId = Number(formData.get("attemptId"));
   const attempt = await prisma.attempt.findUnique({
     where: { id: attemptId },
-    include: { assessment: { include: { questions: { include: { choices: true } } } } },
+    include: {
+      assessment: { include: { questions: { include: { choices: true } }, module: { select: { courseId: true } } } },
+    },
   });
   if (!attempt) throw new Error("Attempt not found");
-  if (attempt.learnerId !== (await requireLearner()).id) throw new Error("Not your attempt");
+  const learner = await requireLearner();
+  if (attempt.learnerId !== learner.id) throw new Error("Not your attempt");
+  if (!(await mayOpenCourse(learner, attempt.assessment.module.courseId)))
+    throw new Error("This course is not assigned to you");
 
   const url = `/exams/${attempt.assessmentId}/attempts/${attempt.id}`;
   if (attempt.submittedAt) redirect(url); // already graded; never grade twice

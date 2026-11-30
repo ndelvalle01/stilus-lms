@@ -19,13 +19,13 @@ async function AccountBar() {
   }
   return (
     <form action={logout} className="flex items-center gap-2">
-      <span className="ui-avatar" title={`Signed in as ${learner.name}`} aria-hidden="true">
+      <a className="ui-avatar" href="/account" title={`Signed in as ${learner.name}: my account`} aria-label="My account">
         {learner.name.trim().charAt(0).toUpperCase()}
-      </span>
+      </a>
       {/* First name only, so a long name cannot push the bar onto two rows */}
-      <span className="hidden max-w-20 truncate lg:inline" title={learner.name}>
+      <a className="ui-top-link hidden max-w-20 truncate lg:inline" href="/account" title={`${learner.name}: my account`}>
         {learner.name.trim().split(/\s+/)[0]}
-      </span>
+      </a>
       <button className="ui-top-link cursor-pointer">Sign out</button>
     </form>
   );

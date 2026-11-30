@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
+import { mayOpenLesson } from "@/lib/access";
 
 const MAX_QUOTE = 2000;
 const MAX_NOTE = 4000;
@@ -26,8 +27,8 @@ export async function saveHighlight(input: {
   if (!whole || page < 1 || start < 0 || end <= start || !quote.trim()) {
     return { ok: false, reason: "invalid" };
   }
-  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
-  if (!lesson) return { ok: false, reason: "invalid" };
+  // Notes can only be attached to lessons in courses assigned to this person.
+  if (!(await mayOpenLesson(learner, lessonId))) return { ok: false, reason: "invalid" };
 
   const row = await prisma.highlight.create({
     data: {
@@ -71,8 +72,7 @@ export async function toggleBookmark(lessonId: number, page: number) {
   const removed = await prisma.bookmark.deleteMany({ where: key });
   if (removed.count > 0) return { ok: true, bookmarked: false };
 
-  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
-  if (!lesson) return { ok: false, bookmarked: false };
+  if (!(await mayOpenLesson(learner, lessonId))) return { ok: false, bookmarked: false };
   await prisma.bookmark.create({ data: key });
   return { ok: true, bookmarked: true };
 }
@@ -89,8 +89,7 @@ export async function savePageNote(lessonId: number, page: number, body: string)
     await prisma.pageNote.deleteMany({ where: key });
     return { ok: true };
   }
-  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
-  if (!lesson) return { ok: false };
+  if (!(await mayOpenLesson(learner, lessonId))) return { ok: false };
   await prisma.pageNote.upsert({
     where: { learnerId_lessonId_page: key },
     update: { body: text },

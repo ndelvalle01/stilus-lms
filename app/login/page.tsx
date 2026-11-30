@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { login } from "@/app/account/actions";
 import Banner from "@/app/Banner";
+import { LOCK_MINUTES } from "@/lib/ratelimit";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
@@ -12,7 +13,9 @@ async function ErrorNote({ searchParams }: Props) {
   if (!error) return null;
   return (
     <p role="alert" className="mb-4 rounded-lg border border-red-600 bg-red-600/10 px-3 py-2 text-sm">
-      That email and password do not match an account.
+      {error === "locked"
+        ? `Too many wrong tries. Wait ${LOCK_MINUTES} minutes, then try again.`
+        : "That email and password do not match an account."}
     </p>
   );
 }
@@ -34,18 +37,19 @@ export default function Page({ searchParams }: Props) {
           <form action={login} className="space-y-4">
             <label className="block text-sm">
               Email
-              <input name="email" type="email" required className={FIELD} />
+              <input name="email" type="email" required autoComplete="username" className={FIELD} />
             </label>
             <label className="block text-sm">
               Password
-              <input name="password" type="password" required className={FIELD} />
+              <input name="password" type="password" required autoComplete="current-password" className={FIELD} />
             </label>
             <button className="ui-btn">
               Sign in
             </button>
           </form>
           <p className="mt-6 text-sm">
-            Accounts are created by a teacher or the Admin. Ask them if you need one.
+            Accounts are created by a teacher or the Admin. Ask them if you need one, or if you have
+            forgotten your password.
           </p>
         </main>
       </div>
