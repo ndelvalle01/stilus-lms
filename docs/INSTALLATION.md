@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · Nelson Del Valle
 
-> Exported from the working copy of this guide on 2026-11-29. If the two differ, the working copy is newer.
+> Exported from the working copy of this guide on 2026-11-30. If the two differ, the working copy is newer.
 
 ## Purpose and audience
 
@@ -426,7 +426,7 @@ The Admin manages these on the **Users and entitlements** page. Each role has a 
 | Teacher | All five | Create, Read, Update, Assign | Read, Update | None |
 | Student | None | None | None | None |
 
-- **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on.
+- **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on. The starting password is temporary: the person must choose their own at first sign-in.
 - **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
 - **Which courses.** The Admin can assign any course. A Teacher can assign only courses assigned to them.
 - **One Admin.** The role is set from the terminal with `create-admin.ts` on a new install, or handed over with `make-admin.ts <email> --replace`. It cannot be granted on the web page.
@@ -459,9 +459,31 @@ The staff bar shows a **Reports** link to anyone whose role has Read on the Repo
 
 Reports are worked out from records the platform already keeps; nothing new is collected. The only new stored value is the pass mark, added by the `reports` migration.
 
+### Passwords and sign-in limits
+
+Every person can change their own password, and a password chosen by someone else never stays in use.
+
+- **My account.** Clicking the name or initial in the top bar opens a page for changing the password. It asks for the current one and signs out every other device.
+- **Temporary passwords.** A password set when an account is created or reset must be replaced at the next sign-in; no other page opens until it is.
+- **Forgotten passwords.** A Teacher or the Admin resets the accounts they manage on the accounts page. For any account, the Admin's included, run `npx tsx scripts/reset-password.ts` on the server.
+- **Sign-in limit.** Five wrong passwords for one email within 15 minutes lock that email for 15 minutes. Unknown emails get the same message and take the same time. A second limit per caller address applies only behind a reverse proxy that reports the address.
+
+The author's pass over every page, route and server action found the pages, Exam Builder, accounts and reports checked correctly, and fixed these six gaps:
+
+| Where | Gap | Fix |
+| --- | --- | --- |
+| Book images | Served without a sign-in | Sign-in required; an image file cannot run scripts as the site |
+| Highlights, bookmarks and page notes | Could be attached to a lesson in an unassigned course | Course access checked |
+| Practice results | Could be recorded for an unassigned course or an unpublished set | Course access and published status checked |
+| Exam submission | An attempt begun before a course was unassigned could still be submitted | Course access rechecked |
+| Continue where you left off | Listed lessons from a course since unassigned | Filtered to assigned courses |
+| Sessions | Expired sessions were never removed | Cleared at each sign-in |
+
+These protections add one field and one table, created by the `sign_in_protection` migration.
+
 ## Verify the installation
 
-A working install passes these fifteen checks.
+A working install passes these sixteen checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -478,6 +500,7 @@ A working install passes these fifteen checks.
 - [ ] On **Users and entitlements**, creating a Student with one course works; signed in as that Student, only that course appears.
 - [ ] A Teacher account with a course can create a draft in the **Exam Builder**, and a second Teacher can verify it.
 - [ ] Signed in as a Teacher, Reports lists the course with that Student; the roster shows the Student's activity and downloads as a CSV file. Signed in as the Student, the Reports address shows a not-found page.
+- [ ] A newly created Student is asked to choose a password at first sign-in and can open nothing else until it is done; six wrong passwords in a row for one email show the too-many-tries message.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -536,8 +559,8 @@ The code is ready for a technical review; it is not ready for public or large-sc
 | --- | --- | --- |
 | Run mode | Runs with `npm run dev`. A production build has never been made or tested. | Build with `next build`, run with `next start` behind a reverse proxy with HTTPS, and fix whatever the build reports. |
 | Scale | One machine, a handful of test accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
-| Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). Passwords are set by whoever creates the account. | An independent security review. There is no self-service password change or reset, no email verification, no rate limiting and no single sign-on. |
-| Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | A review of every route for missing checks; an audit log of administrative actions; account deletion. |
+| Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). A password set by someone else is temporary and must be replaced at the next sign-in; people change their own on a My account page. Five wrong passwords for one email in 15 minutes lock that email for 15 minutes. | An independent security review. There is no reset by email, email verification, two-step sign-in or single sign-on. The per-address sign-in limit only works behind a reverse proxy. No security response headers are set. |
+| Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | An independent review of the access checks. The author's own pass over every route found and fixed six gaps, listed under Passwords and sign-in limits. Also an audit log of administrative actions and account deletion. |
 | Lesson images | Served without a sign-in check. They are the public OpenStax figures. | Decide whether media should follow course access. |
 | Accessibility | Built with labels, keyboard paging and reduced-motion support, but never audited. The roadmap chart has a table alternative. | A WCAG audit and screen-reader testing. |
 | Automated tests | None in the repository. Features were checked by hand and with throwaway browser scripts against a stand-in database. | A test suite and continuous integration. |
@@ -588,4 +611,4 @@ All scripts run from `/data/openstax-lms/app`.
 | `python3 scripts/fetch-bank-questions.py <book> [--dry-run]` | Generate exam and practice files from OpenStax Exercises. |
 | `npx tsx scripts/import-assessments.ts <book>` | Load a book's exam and practice files into the database. It leaves teacher-built exams alone. |
 | `npx tsx scripts/build-search-index.ts` | Rebuild the search text for every lesson. Only needed for lessons imported before search existed. |
-| `node scripts/add-*-schema.mjs` (five files) | One-time helpers used on the author's machine to extend an older schema. A fresh install does not need them. |
+| `node scripts/add-*-schema.mjs` (six files) | One-time helpers used on the author's machine to extend an older schema. A fresh install does not need them. |
