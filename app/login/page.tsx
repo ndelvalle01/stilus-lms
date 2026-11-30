@@ -21,7 +21,7 @@ export default function Page({ searchParams }: Props) {
   return (
     <>
       <Banner
-        crumbs={[{ label: "StaxLib LMS", href: "/" }]}
+        crumbs={[{ label: "Stilus LMS", href: "/" }]}
         title="Sign in"
         subtitle="Your exam attempts and progress are saved to your account."
         bar="ui-accent-bar"

@@ -3,9 +3,9 @@ import path from "node:path";
 import Banner from "@/app/Banner";
 import { PLATFORM_OWNER, PLATFORM_YEAR, SOURCE_URL } from "@/lib/site";
 
-export const metadata = { title: "License · StaxLib LMS" };
+export const metadata = { title: "License · Stilus LMS" };
 
-// The License page: how StaxLib LMS is licensed, followed by the full text of
+// The License page: how Stilus LMS is licensed, followed by the full text of
 // the GNU Affero General Public License from the LICENSE file. Open to everyone,
 // signed in or not.
 export default async function LicensePage() {
@@ -13,24 +13,24 @@ export default async function LicensePage() {
   return (
     <>
       <Banner
-        crumbs={[{ label: "StaxLib LMS", href: "/" }]}
+        crumbs={[{ label: "Stilus LMS", href: "/" }]}
         title="License"
-        subtitle="StaxLib LMS is distributed under the GNU Affero General Public License, version 3 (AGPL 3.0)."
+        subtitle="Stilus LMS is distributed under the GNU Affero General Public License, version 3 (AGPL 3.0)."
         tabs={[{ label: "⌂ Course Library", href: "/" }]}
         bar="ui-accent-bar"
       />
       <main className="ui-rise mx-auto w-full max-w-4xl space-y-6 px-6 py-8">
         <section aria-labelledby="notice-heading" className="ui-card p-6 sm:p-8">
-          <h2 id="notice-heading" className="text-xl font-bold">StaxLib LMS is distributed under AGPL 3.0</h2>
+          <h2 id="notice-heading" className="text-xl font-bold">Stilus LMS is distributed under AGPL 3.0</h2>
           <p className="mt-3">
             Copyright © {PLATFORM_YEAR} {PLATFORM_OWNER}.
           </p>
           <p className="mt-3">
-            StaxLib LMS is free software: you can redistribute it and/or modify it under the terms of the GNU
+            Stilus LMS is free software: you can redistribute it and/or modify it under the terms of the GNU
             Affero General Public License, version 3, as published by the Free Software Foundation.
           </p>
           <p className="mt-3">
-            StaxLib LMS is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+            Stilus LMS is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
             even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
             Affero General Public License below for more details.
           </p>
@@ -48,7 +48,7 @@ export default async function LicensePage() {
           </p>
           <h3 className="mt-6 font-semibold">What this license does not cover</h3>
           <p className="mt-2 text-sm text-muted">
-            The AGPL covers the StaxLib LMS software. Course text, figures and questions come from OpenStax
+            The AGPL covers the Stilus LMS software. Course text, figures and questions come from OpenStax
             (Rice University) and keep their own Creative Commons licenses, which are credited at the foot of
             every lesson. Questions from OpenStax Exercises are credited to OpenStax Exercises and Rice
             University.

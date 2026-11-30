@@ -20,8 +20,8 @@ type Props = {
 };
 
 const SCALES = [0.9, 1, 1.15, 1.3, 1.5];
-const SCALE_KEY = "staxlib-read-scale";
-const FOCUS_KEY = "staxlib-focus";
+const SCALE_KEY = "stilus-read-scale";
+const FOCUS_KEY = "stilus-focus";
 const MAX_QUOTE = 2000;
 
 // Where a selection sits in the page's text, counted in characters from the start.
@@ -100,7 +100,7 @@ export default function Reader(props: Props) {
 
   // Tell the "Notes on this page" panel whenever the highlights change.
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("staxlib:highlights", { detail: [...notes.values()] }));
+    window.dispatchEvent(new CustomEvent("stilus:highlights", { detail: [...notes.values()] }));
   }, [notes]);
 
   // Paint the saved highlights once the text is on the page.

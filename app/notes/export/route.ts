@@ -21,18 +21,18 @@ export async function GET(request: Request) {
   const today = day(new Date());
   const count = (pick: "highlights" | "bookmarks" | "pageNotes") =>
     courses.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l[pick].length, 0), 0);
-  const title = slug && courses[0] ? `${courses[0].title} — notes` : "StaxLib LMS notes";
+  const title = slug && courses[0] ? `${courses[0].title} — notes` : "Stilus LMS notes";
 
   const out: string[] = [
     "---",
     `title: ${quoted(title)}`,
-    "source: StaxLib LMS",
+    "source: Stilus LMS",
     `exported: ${today}`,
     `highlights: ${count("highlights")}`,
     `bookmarks: ${count("bookmarks")}`,
     `page_notes: ${count("pageNotes")}`,
     "tags:",
-    "  - staxlib",
+    "  - stilus",
     "  - study-notes",
     ...courses.map((c) => `  - ${tag(c.title)}`),
     "---",
@@ -51,12 +51,12 @@ export async function GET(request: Request) {
       for (const n of lesson.pageNotes) {
         out.push(`**Page ${n.page} note** · ${day(n.updatedAt)}`, "");
         out.push(...n.body.split(/\r?\n/).map((line) => line.trimEnd()), "");
-        out.push(`[Open in StaxLib LMS](${link(n.page)})`, "");
+        out.push(`[Open in Stilus LMS](${link(n.page)})`, "");
       }
       for (const h of lesson.highlights) {
         out.push(`> [!quote] Page ${h.page} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
         if (h.note) out.push(...h.note.split(/\r?\n/).map((line) => line.trimEnd()), "");
-        out.push(`[Open in StaxLib LMS](${link(h.page)})`, "");
+        out.push(`[Open in Stilus LMS](${link(h.page)})`, "");
       }
       if (lesson.bookmarks.length > 0) {
         out.push("**Bookmarks**", "");
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     }
   }
 
-  const file = `staxlib-notes-${slug ?? "all"}-${today}.md`;
+  const file = `stilus-notes-${slug ?? "all"}-${today}.md`;
   return new Response(out.join("\n"), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",

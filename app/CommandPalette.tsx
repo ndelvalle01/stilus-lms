@@ -20,7 +20,7 @@ function setTheme(id: string) {
   } catch {
     // private browsing: applies until the tab is closed
   }
-  window.dispatchEvent(new CustomEvent("staxlib:theme", { detail: id }));
+  window.dispatchEvent(new CustomEvent("stilus:theme", { detail: id }));
 }
 
 // Things you can jump to without searching.

@@ -41,7 +41,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   return new Response(lines.map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="staxlib-roster-${course.slug}-${today}.csv"`,
+      "Content-Disposition": `attachment; filename="stilus-roster-${course.slug}-${today}.csv"`,
       "Cache-Control": "no-store",
     },
   });

@@ -19,7 +19,7 @@ const crimson = Crimson_Text({
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "StaxLib LMS",
+  title: "Stilus LMS",
   description: "Courses built on OpenStax textbooks",
 };
 
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 const applyTheme = `(function(){var t;try{t=localStorage.getItem(${JSON.stringify(THEME_KEY)})}catch(e){}
 if(${JSON.stringify(THEME_IDS)}.indexOf(t)<0){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"clean"}
 var d=document.documentElement;d.dataset.theme=t;
-try{var s=parseFloat(localStorage.getItem("staxlib-read-scale"));if(s>=0.8&&s<=1.6)d.style.setProperty("--read-scale",s);
-if(sessionStorage.getItem("staxlib-focus")==="on")d.dataset.focus="on"}catch(e){}})()`;
+try{var s=parseFloat(localStorage.getItem("stilus-read-scale"));if(s>=0.8&&s<=1.6)d.style.setProperty("--read-scale",s);
+if(sessionStorage.getItem("stilus-focus")==="on")d.dataset.focus="on"}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

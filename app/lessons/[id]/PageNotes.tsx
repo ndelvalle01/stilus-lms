@@ -18,8 +18,8 @@ export default function PageNotes({ lessonId, page, highlights, note, badge }: P
 
   useEffect(() => {
     const onChange = (e: Event) => setList((e as CustomEvent<SavedHighlight[]>).detail);
-    window.addEventListener("staxlib:highlights", onChange);
-    return () => window.removeEventListener("staxlib:highlights", onChange);
+    window.addEventListener("stilus:highlights", onChange);
+    return () => window.removeEventListener("stilus:highlights", onChange);
   }, []);
 
   async function save() {

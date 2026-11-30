@@ -33,7 +33,7 @@ async function Dashboard() {
   if (!learner) {
     return (
       <>
-        <Banner crumbs={[{ label: "StaxLib LMS", href: "/" }]} title="Course Performance Metrics" tabs={HOME} bar="ui-accent-bar" />
+        <Banner crumbs={[{ label: "Stilus LMS", href: "/" }]} title="Course Performance Metrics" tabs={HOME} bar="ui-accent-bar" />
         <div className="mx-auto w-full max-w-6xl px-6 py-8">
           <main className={`max-w-md ${CARD} p-6 sm:p-8`}>
             <p>Sign in to see your progress.</p>
@@ -102,7 +102,7 @@ async function Dashboard() {
   return (
     <>
       <Banner
-        crumbs={[{ label: "StaxLib LMS", href: "/" }]}
+        crumbs={[{ label: "Stilus LMS", href: "/" }]}
         title="Course Performance Metrics"
         subtitle={`Signed in as ${learner.name}`}
         tabs={HOME}

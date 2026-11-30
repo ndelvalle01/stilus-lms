@@ -6,7 +6,7 @@ import { notesFor } from "./data";
 import { NoteEditor, RemoveBookmark, RemovePageNote } from "./NoteTools";
 
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
-const CRUMBS = [{ label: "StaxLib LMS", href: "/" }];
+const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
 const pageHref = (lessonId: number, page: number) =>
   page > 1 ? `/lessons/${lessonId}?page=${page}` : `/lessons/${lessonId}`;
 

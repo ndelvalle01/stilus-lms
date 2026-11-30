@@ -33,9 +33,9 @@ _spec = importlib.util.spec_from_file_location("harvest", os.path.join(HERE, "ha
 harvest = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(harvest)
 
-API = os.environ.get("STAXLIB_BANK_API", "https://exercises.openstax.org/api/exercises")
-AGENT = "StaxLibLMS/1.0 (personal study use)"
-PAUSE = float(os.environ.get("STAXLIB_BANK_PAUSE", "0.5"))  # seconds between requests
+API = os.environ.get("STILUS_BANK_API", "https://exercises.openstax.org/api/exercises")
+AGENT = "StilusLMS/1.0 (personal study use)"
+PAUSE = float(os.environ.get("STILUS_BANK_PAUSE", "0.5"))  # seconds between requests
 PER_PAGE = 100
 CREDIT = "<!-- Questions from OpenStax Exercises (exercises.openstax.org), © Rice University. -->"
 BLOCKED_TAGS = {"img", "math", "table", "iframe", "svg", "video", "audio"}

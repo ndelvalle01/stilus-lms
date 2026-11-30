@@ -18,7 +18,7 @@ import { assignableCourses, manages } from "./manage";
 
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
-const CRUMBS = [{ label: "StaxLib LMS", href: "/" }];
+const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
 const TABLE_ROLES: Role[] = ["ADMIN", "TEACHER", "LEARNER"];
 
 async function Admin({ searchParams }: Props) {

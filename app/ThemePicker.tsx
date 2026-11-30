@@ -13,8 +13,8 @@ export default function ThemePicker() {
   useEffect(() => {
     setCurrent(document.documentElement.dataset.theme ?? "clean");
     const follow = (e: Event) => setCurrent(String((e as CustomEvent).detail));
-    window.addEventListener("staxlib:theme", follow);
-    return () => window.removeEventListener("staxlib:theme", follow);
+    window.addEventListener("stilus:theme", follow);
+    return () => window.removeEventListener("stilus:theme", follow);
   }, []);
 
   function choose(id: string) {

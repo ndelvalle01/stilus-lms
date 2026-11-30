@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 // Shows a short message at the bottom of the screen. Any part of the site can
 // raise one with:  toast("Highlight saved")
 export function toast(message: string) {
-  window.dispatchEvent(new CustomEvent("staxlib:toast", { detail: message }));
+  window.dispatchEvent(new CustomEvent("stilus:toast", { detail: message }));
 }
 
 export default function Toaster() {
@@ -18,9 +18,9 @@ export default function Toaster() {
       clearTimeout(timer);
       timer = setTimeout(() => setMessage(null), 2600);
     };
-    window.addEventListener("staxlib:toast", show);
+    window.addEventListener("stilus:toast", show);
     return () => {
-      window.removeEventListener("staxlib:toast", show);
+      window.removeEventListener("stilus:toast", show);
       clearTimeout(timer);
     };
   }, []);

@@ -11,4 +11,4 @@ export const THEMES_LIST = [
 ] as const;
 
 export const THEME_IDS = THEMES_LIST.map((t) => t.id);
-export const THEME_KEY = "staxlib-theme"; // where the browser remembers the choice
+export const THEME_KEY = "stilus-theme"; // where the browser remembers the choice

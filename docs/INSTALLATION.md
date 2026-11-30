@@ -1,4 +1,4 @@
-# StaxLib LMS — Installation Guide
+# Stilus LMS — Installation Guide
 
 Nov 29, 2026 · Nelson Del Valle
 
@@ -6,15 +6,15 @@ Nov 29, 2026 · Nelson Del Valle
 
 ## Purpose and audience
 
-This guide takes a reviewer from an empty Linux machine to a running copy of StaxLib LMS with courses, exams and practice sets loaded. It is written for the OpenStax team at Rice University, to support a technical review of the code.
+This guide takes a reviewer from an empty Linux machine to a running copy of Stilus LMS with courses, exams and practice sets loaded. It is written for the OpenStax team at Rice University, to support a technical review of the code.
 
-StaxLib LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). It has run on one workstation for one learner. It has not been run as a public service, and the section "Review notes" lists what stands between this code and a wider deployment.
+Stilus LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). It has run on one workstation for one learner. It has not been run as a public service, and the section "Review notes" lists what stands between this code and a wider deployment.
 
 Every command below was run on the author's machine during development, but the sequence as a whole has not yet been rehearsed on a second, clean machine. Treat a failure on a fresh install as a defect in this guide and report it.
 
-## What StaxLib LMS is
+## What Stilus LMS is
 
-StaxLib LMS turns OpenStax textbooks into self-paced courses: it reads a book's source repository, converts each section to a web lesson, and adds exams, practice questions and progress tracking around it.
+Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's source repository, converts each section to a web lesson, and adds exams, practice questions and progress tracking around it.
 
 | Area | What it does |
 | --- | --- |
@@ -138,7 +138,7 @@ The Node package list above was taken from a development snapshot; `package.json
 
 ## Install the platform
 
-Nine steps bring up an empty site with one Admin account and no courses; allow about 20 minutes. The code is at [github.com/ndelvalle01/staxlib-lms](https://github.com/ndelvalle01/staxlib-lms), on the `master` branch. The repository is private at the time of writing, so ask the author for access first. Replace `<password>` with a database password of your choosing.
+Nine steps bring up an empty site with one Admin account and no courses; allow about 20 minutes. The code is at [github.com/ndelvalle01/stilus-lms](https://github.com/ndelvalle01/stilus-lms), on the `master` branch. The repository is private at the time of writing, so ask the author for access first. Replace `<password>` with a database password of your choosing.
 
 1. **Install the system packages.**
 
@@ -162,7 +162,7 @@ Nine steps bring up an empty site with one Admin account and no courses; allow a
    sudo mkdir -p /data/openstax-lms
    sudo chown $USER /data/openstax-lms
    mkdir /data/openstax-lms/content
-   git clone https://github.com/ndelvalle01/staxlib-lms.git /data/openstax-lms/app
+   git clone https://github.com/ndelvalle01/stilus-lms.git /data/openstax-lms/app
    ```
 4. **Define and start the database.** Save this as `/data/openstax-lms/docker-compose.yml`. Indent with two spaces, no tabs.
 
@@ -511,7 +511,7 @@ Re-running an import script for a book updates that book's lesson text in place.
 
 ## Licensing and attribution
 
-StaxLib LMS follows the same structure as OpenStax's own projects: the software is under the GNU Affero General Public License, version 3, and the course content keeps its Creative Commons licenses. This section records the facts for Rice's review; it is not legal advice.
+Stilus LMS follows the same structure as OpenStax's own projects: the software is under the GNU Affero General Public License, version 3, and the course content keeps its Creative Commons licenses. This section records the facts for Rice's review; it is not legal advice.
 
 | Material | Owner | Terms | How the platform handles it |
 | --- | --- | --- | --- |
@@ -521,10 +521,10 @@ StaxLib LMS follows the same structure as OpenStax's own projects: the software 
 
 Points for Rice to decide or confirm:
 
-- **Same license as OpenStax's software.** `rex-web`, `tutor-js`, `openstax-cms`, `highlights-api` and `open-search` each carry an AGPL 3.0 `LICENSE` file; the StaxLib `LICENSE` text was copied from `rex-web`.
+- **Same license as OpenStax's software.** `rex-web`, `tutor-js`, `openstax-cms`, `highlights-api` and `open-search` each carry an AGPL 3.0 `LICENSE` file; the Stilus LMS `LICENSE` text was copied from `rex-web`.
 - **Version 3 only.** The author chose "version 3" over "version 3 or later". OpenStax's `exercises` repository uses the "or later" wording; the grant can be widened if Rice prefers.
 - **Share-alike content.** Lessons converted from CC BY-NC-SA books are adaptations and carry that license; the platform is non-commercial as built.
-- **Name and logo.** "StaxLib" and its logo were chosen by the author and echo the OpenStax name. Whether that is acceptable is Rice's call. The AGPL does not license the name or logo as trademarks.
+- **Name and logo.** The platform was first called StaxLib and was renamed Stilus LMS so that its name and logo no longer echo the OpenStax name. Stilus is the Latin word for a writing stylus. The name has not had a trademark search, and an unrelated Spanish proofreading product is also called Stilus. The AGPL does not license the name or logo as trademarks.
 - **Answer keys.** The platform shows correct answers and explanations to learners after each practice question and after an exam is submitted. Rice may have a view on exposing bank answers this way.
 - **AI tools.** An OpenStax help article, [Using OpenStax Content with AI Tools](https://help.openstax.org/0TO6f0000003F84GAE), describes conditions for such use. The platform does not send book text to any AI model.
 
