@@ -78,6 +78,7 @@ async function Landing({ params }: { params: Params }) {
     if (m.assessments.length > 0) {
       const examId = `exam-${m.id}`;
       const taken = m.assessments.filter((e) => best.has(e.id));
+      const passed = m.assessments.filter((e) => (best.get(e.id) ?? -1) >= course.passMark);
       const top = Math.max(0, ...taken.map((e) => best.get(e.id) ?? 0));
       activities.push({
         id: examId,
@@ -90,8 +91,9 @@ async function Landing({ params }: { params: Params }) {
       facts.set(examId, {
         title: m.assessments.length === 1 ? m.assessments[0].title : `${m.assessments.length} exams`,
         detail: taken.length === 0 ? "not taken" : `best ${Math.round(top)}%`,
-        state: taken.length === m.assessments.length ? "done" : taken.length > 0 ? "started" : "todo",
-        href: `/exams/${(m.assessments.find((e) => !best.has(e.id)) ?? m.assessments[0]).id}`,
+        // Done means passed: the best score on every exam of the chapter reached the pass mark.
+        state: passed.length === m.assessments.length ? "done" : taken.length > 0 ? "started" : "todo",
+        href: `/exams/${(m.assessments.find((e) => !passed.includes(e)) ?? m.assessments[0]).id}`,
       });
     }
   });
@@ -197,7 +199,8 @@ async function Landing({ params }: { params: Params }) {
                 <p className="mt-2 text-sm text-muted">
                   Chapters are read in order, and each exam follows its chapter. Reading is the spine of the
                   course, so it has no float. An exam off the red path can wait without delaying the finish,
-                  though taking it straight after its chapter is the better way to learn. Hours are estimates
+                  though taking it straight after its chapter is the better way to learn. An exam is done once
+                  your best score reaches the pass mark of {course.passMark}%. Hours are estimates
                   from the length of each chapter and the size of each exam. Select a box to open it.
                 </p>
                 <RoadmapLegend />

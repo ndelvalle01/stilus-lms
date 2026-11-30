@@ -29,6 +29,11 @@ export const RESOURCES = [
     label: "Accounts and course access",
     note: "Create adds Teacher or Student accounts. Read lists the accounts a person manages. Update resets a password. Assign sets an account's role and courses.",
   },
+  {
+    id: "report",
+    label: "Reports",
+    note: "Read shows student progress and exam analysis for the person's courses. Update sets a course's pass mark.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];
@@ -40,7 +45,11 @@ const FULL: Switches = { create: true, read: true, update: true, delete: true, a
 // What a role may do when the table has no row for it.
 const DEFAULTS: Record<Role, Partial<Record<Resource, Switches>>> = {
   ADMIN: {}, // the Admin always has full control; see entitlementsFor
-  TEACHER: { exam: FULL, user: { create: true, read: true, update: true, delete: false, assign: true } },
+  TEACHER: {
+    exam: FULL,
+    user: { create: true, read: true, update: true, delete: false, assign: true },
+    report: { create: false, read: true, update: true, delete: false, assign: false },
+  },
   LEARNER: {},
 };
 

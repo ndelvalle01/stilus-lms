@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Course" ADD COLUMN     "passMark" INTEGER NOT NULL DEFAULT 70;

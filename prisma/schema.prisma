@@ -24,6 +24,7 @@ model Course {
   sourceBook     String
   license        String
   attributionUrl String
+  passMark       Int          @default(70) // percent an exam's best score must reach to count as passed
   modules        Module[]
   enrollments    Enrollment[]
 }
