@@ -1,0 +1,591 @@
+# StaxLib LMS — Installation Guide
+
+Nov 29, 2026 · Nelson Del Valle
+
+> Exported from the working copy of this guide on 2026-11-29. If the two differ, the working copy is newer.
+
+## Purpose and audience
+
+This guide takes a reviewer from an empty Linux machine to a running copy of StaxLib LMS with courses, exams and practice sets loaded. It is written for the OpenStax team at Rice University, to support a technical review of the code.
+
+StaxLib LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). It has run on one workstation for one learner. It has not been run as a public service, and the section "Review notes" lists what stands between this code and a wider deployment.
+
+Every command below was run on the author's machine during development, but the sequence as a whole has not yet been rehearsed on a second, clean machine. Treat a failure on a fresh install as a defect in this guide and report it.
+
+## What StaxLib LMS is
+
+StaxLib LMS turns OpenStax textbooks into self-paced courses: it reads a book's source repository, converts each section to a web lesson, and adds exams, practice questions and progress tracking around it.
+
+| Area | What it does |
+| --- | --- |
+| Course Library | One card per course assigned to the signed-in person, with progress, a search box and subject filters. 48 OpenStax books are registered. |
+| Lessons | Book sections converted from CNXML to HTML, split into pages, with formulas (MathML), figures, tables, worked solutions and cross-links between lessons. |
+| Reading tools | Text size, focus mode, bookmarks, arrow-key paging, a reading-progress bar and an "On this page" outline. |
+| Highlights and notes | Select text to highlight and annotate; one free-standing note per page; a My Notes page; Markdown export. |
+| Study panel | Beside each lesson: progress, a quick-check question, notes for the page, and the book's key terms. |
+| Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
+| Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
+| Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
+| Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
+| Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
+| Search | Ctrl+K searches course titles, lesson titles and lesson text within the person's assigned courses. |
+| Accounts and roles | Three roles: Admin, Teacher and Student. The Admin and Teachers create accounts and assign courses. There is no public registration, and every course page requires signing in. |
+| Entitlements | A table of what each role may Create, Read, Update, Delete and Assign, editable by the Admin. |
+| Themes | Seven selectable themes, light and dark. |
+| License | A License tab showing the AGPL 3.0 notice and full text. |
+
+Exam and practice questions come from three places: files written by hand, the multiple-choice review questions inside the books, and the OpenStax Exercises question bank. The hand-written files were drafted with AI assistance; the other two sources are OpenStax's own questions, used unchanged apart from conversion to plain text.
+
+### Themes
+
+The platform has seven themes, chosen from the row of colour swatches in the top bar and remembered per browser. Each screenshot shows the Course Library at 1440 by 900 pixels, taken from the author's development copy with sample progress data.
+
+**Clean** — light, indigo accent.
+
+![Course Library in the Clean theme](images/theme-clean.png)
+
+**Mint** — light, green accent.
+
+![Course Library in the Mint theme](images/theme-mint.png)
+
+**Vibrant** — colour gradients.
+
+![Course Library in the Vibrant theme](images/theme-vibrant.png)
+
+**Dark** — navy, technical.
+
+![Course Library in the Dark theme](images/theme-dark.png)
+
+**Crimson** — dark with a red accent.
+
+![Course Library in the Crimson theme](images/theme-crimson.png)
+
+**Editorial** — light, serif, academic.
+
+![Course Library in the Editorial theme](images/theme-editorial.png)
+
+**Azure** — editorial layout with a light blue accent.
+
+![Course Library in the Azure theme](images/theme-azure.png)
+
+## Architecture and requirements
+
+The platform is one Next.js application and one PostgreSQL database on a single Linux machine; course text is imported once from local clones of the OpenStax book repositories and then served from the database.
+
+| Component | Version used | Role |
+| --- | --- | --- |
+| Linux | Zorin OS (Ubuntu-based) | Host. Any recent Ubuntu or Debian should behave the same. |
+| Node.js | Current LTS, installed with nvm | Runs the web application and the import scripts. |
+| Next.js | 16.4.6 (App Router, TypeScript) | Web application: pages, server actions, search and export routes. |
+| React | 19.3.0 | User interface. |
+| Tailwind CSS | 4 | Styling and the seven themes. |
+| Prisma | 7.10.1, with `@prisma/adapter-pg` | Database schema, migrations and queries. |
+| PostgreSQL | 17, official Docker image | All course text, questions, learners and progress. |
+| Docker + Compose | From the distribution's packages | Runs PostgreSQL only. |
+| Python | 3, standard library only | The two question-harvesting scripts. |
+| git | Any recent version | Fetches the code and the book repositories. |
+
+### Layout on disk
+
+The paths below are the ones the code expects. Two of them are fixed in the code today: the content folder (`CONTENT_DIR` in `app/lib/books.ts`) and the database volume (in `docker-compose.yml`). Change both if you install elsewhere.
+
+| Path | Holds |
+| --- | --- |
+| `/data/openstax-lms/docker-compose.yml` | The PostgreSQL service definition. |
+| `/data/openstax-lms/pgdata/` | PostgreSQL's data files. Owned by the database; do not change its permissions. |
+| `/data/openstax-lms/app/` | The application: `app/` (pages), `lib/`, `scripts/` (importers), `prisma/` (schema and migrations), `public/`. |
+| `/data/openstax-lms/content/<repo>/` | One clone per OpenStax book repository. |
+| `/data/openstax-lms/content/exams/<book>/` | Chapter exam files, one Markdown file per chapter. |
+| `/data/openstax-lms/content/exercises/<book>/` | Lesson practice-set files, one per lesson. |
+| `/data/openstax-lms/content/bank-cache/` | Questions downloaded from OpenStax Exercises, kept so re-runs do not download again. |
+
+### Capacity
+
+The 39 book repositories behind the 48 registered books take about 15 GB on disk. The full import produces roughly 935 chapters and 6,270 lessons. Allow 30 GB of free disk and 8 GB of memory.
+
+## What ships with this guide
+
+Only the application's source repository needs to accompany this guide; every software package is downloaded during installation from its public source, so the machine needs internet access.
+
+| Item | Sent with the guide? | Where it comes from |
+| --- | --- | --- |
+| Application source: `app/`, `lib/`, `scripts/`, `public/`, `prisma/` (schema and migrations) | Yes, in the repository | The author |
+| `package.json` and `package-lock.json` | Yes, in the repository | They name every Node package and its exact version. |
+| Configuration: `tsconfig.json`, `postcss.config.mjs`, `prisma7.config.ts` | Yes, in the repository | The author |
+| `LICENSE` (AGPL 3.0) | Yes, in the repository | The same text OpenStax ships in `rex-web` and `tutor-js`. |
+| Hand-written files for Astronomy 2e: the Chapter 1 exam and one lesson practice set | In the repository's `authored/` folder | Written on the author's machine; see step 8 of the install. |
+| `docker-compose.yml` | Not in the repository | Reproduced in full in "Install the platform". |
+| Node packages (`node_modules/`) | No | `npm install` downloads them from the npm registry. |
+| Generated database client (`generated/`) and build cache (`.next/`) | No | Created by `npx prisma generate` and by starting the site. |
+| `.env` | No, never | It holds the database password. Each install writes its own. |
+| Database files (`pgdata/`) | No | Each install starts with an empty database: no accounts, courses, progress or teacher-built exams. |
+| OpenStax book repositories (about 15 GB) | No | Cloned from github.com/openstax. |
+| Question-bank downloads (`content/bank-cache/`) | No | Fetched from exercises.openstax.org by the fetcher. |
+
+### Packages installed along the way
+
+| Kind | Packages | Installed by |
+| --- | --- | --- |
+| System | `docker.io`, `docker-compose-v2`, `git`, `python3`, `curl` | `apt`, step 1 |
+| Runtime | nvm 0.40.3 and Node.js LTS | Step 2 |
+| Database | The `postgres:17` Docker image | `docker compose up -d`, step 4 |
+| Node, application | `next` 16.4.6, `react` 19.3.0, `react-dom` 19.3.0, `@prisma/client` 7.10.1, `@prisma/adapter-pg` 7.10.1, `dotenv`, `fast-xml-parser` 5 | `npm install`, step 6 |
+| Node, build tools | `prisma` 7.10.1, `typescript` 5, `tsx` 4, `tailwindcss` 4, `@tailwindcss/postcss` 4, and the `@types` packages for Node and React | `npm install`, step 6 |
+| Python | None beyond the standard library | Nothing to install |
+| Fonts | The site's typefaces, fetched from Google Fonts by Next.js when the site first starts | Automatic |
+
+The Node package list above was taken from a development snapshot; `package.json` in the repository is the authority.
+
+## Install the platform
+
+Nine steps bring up an empty site with one Admin account and no courses; allow about 20 minutes. The code is at [github.com/ndelvalle01/staxlib-lms](https://github.com/ndelvalle01/staxlib-lms), on the `master` branch. The repository is private at the time of writing, so ask the author for access first. Replace `<password>` with a database password of your choosing.
+
+1. **Install the system packages.**
+
+   ```bash
+   sudo apt update
+   sudo apt install -y docker.io docker-compose-v2 git python3 curl
+   sudo usermod -aG docker $USER
+   ```
+
+   Log out and back in so the `docker` group takes effect.
+2. **Install Node.js with nvm.**
+
+   ```bash
+   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+   source ~/.bashrc
+   nvm install --lts
+   ```
+3. **Create the folders and fetch the code.**
+
+   ```bash
+   sudo mkdir -p /data/openstax-lms
+   sudo chown $USER /data/openstax-lms
+   mkdir /data/openstax-lms/content
+   git clone https://github.com/ndelvalle01/staxlib-lms.git /data/openstax-lms/app
+   ```
+4. **Define and start the database.** Save this as `/data/openstax-lms/docker-compose.yml`. Indent with two spaces, no tabs.
+
+   ```yaml
+   services:
+     db:
+       image: postgres:17
+       environment:
+         POSTGRES_USER: lms
+         POSTGRES_PASSWORD: <password>
+         POSTGRES_DB: lms
+       ports: ["127.0.0.1:5432:5432"]
+       volumes: ["/data/openstax-lms/pgdata:/var/lib/postgresql/data"]
+   ```
+
+   ```bash
+   cd /data/openstax-lms
+   docker compose up -d
+   docker compose exec db psql -U lms -c '\l'
+   ```
+
+   The last command should list a database named `lms`. The port is bound to `127.0.0.1` so the database is reachable only from this machine.
+5. **Tell the application where the database is.** Create `/data/openstax-lms/app/.env` with one line, using the same password:
+
+   ```
+   DATABASE_URL="postgresql://lms:<password>@localhost:5432/lms"
+   ```
+6. **Install packages and build the database tables.**
+
+   ```bash
+   cd /data/openstax-lms/app
+   npm install
+   npx prisma migrate deploy
+   npx prisma generate
+   npx tsc --noEmit
+   ```
+
+   `migrate deploy` applies the migrations stored in `prisma/migrations`. `tsc` should print nothing; any output is a type error to report. Ignore any notice offering a newer major version of Prisma or npm.
+7. **Create the Admin account.** The site has no public registration, so the first account is made from the terminal. The script asks for a name, an email and a password of at least eight characters.
+
+   ```bash
+   npx tsx scripts/create-admin.ts
+   ```
+8. **Copy in the hand-written exams.**
+
+   ```bash
+   [ -d authored ] && cp -r authored/* /data/openstax-lms/content/
+   ```
+
+   They are loaded later, with each course's other exams.
+9. **Start the site.**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:3000` and sign in as the Admin. The Course Library is empty until courses are loaded. The Admin sees every course; every other account sees only the courses assigned to it.
+
+The site runs in Next.js development mode. A production build (`next build`, `next start`) has not been tested; see "Review notes".
+
+## Load course content
+
+A course is loaded by cloning its OpenStax repository and running three import scripts with the book's name; start with one book to prove the pipeline, then load the rest.
+
+### One course first
+
+```bash
+cd /data/openstax-lms/content
+git clone --depth 1 https://github.com/openstax/osbooks-astronomy.git
+
+cd /data/openstax-lms/app
+npx tsx scripts/import-toc.ts astronomy-2e
+npx tsx scripts/import-content.ts astronomy-2e
+npx tsx scripts/import-summaries.ts astronomy-2e
+```
+
+| Script | What it does |
+| --- | --- |
+| `import-toc.ts` | Reads the book's collection file and creates the course, its chapters and its lessons. Units are flattened into chapters. |
+| `import-content.ts` | Converts each lesson from CNXML to HTML, rewrites cross-links, and stores the text and its search index. It ends with a count of lessons and pages and reports any CNXML tag it did not recognise. |
+| `import-summaries.ts` | Builds the summary shown beside each lesson from its learning objectives. |
+
+For Astronomy 2e expect 30 chapters and 185 lessons. Reload the Course Library and open a lesson to check text, figures and formulas.
+
+The clones must stay on disk after import: lesson images are served straight from each repository's `media` folder.
+
+### All registered courses
+
+Clone the 39 repositories (about 15 GB):
+
+```bash
+cd /data/openstax-lms/content
+for r in osbooks-american-government osbooks-anatomy-physiology osbooks-astronomy \
+  osbooks-biology-bundle osbooks-business-ethics osbooks-business-law osbooks-calculus-bundle \
+  osbooks-chemistry-bundle osbooks-college-algebra-bundle osbooks-college-physics-bundle \
+  osbooks-entrepreneurship osbooks-foundations-information-systems \
+  osbooks-introduction-anthropology osbooks-introduction-business \
+  osbooks-introduction-intellectual-property osbooks-introduction-philosophy \
+  osbooks-introduction-political-science osbooks-introduction-python-programming \
+  osbooks-introduction-sociology osbooks-introductory-statistics-bundle \
+  osbooks-life-liberty-and-pursuit-happiness osbooks-lifespan-development osbooks-microbiology \
+  osbooks-neuroscience osbooks-nursing-external-bundle osbooks-organic-chemistry osbooks-physics \
+  osbooks-prealgebra-bundle osbooks-principles-accounting-bundle osbooks-principles-data-science \
+  osbooks-principles-economics-bundle osbooks-principles-finance osbooks-principles-marketing \
+  osbooks-principles-of-management osbooks-psychology osbooks-university-physics-bundle \
+  osbooks-us-history osbooks-workplace-software-skills osbooks-world-history; do
+  [ -d "$r" ] || git clone --depth 1 "https://github.com/openstax/$r.git" || break
+done
+```
+
+Then import every course. The loop stops at the first error.
+
+```bash
+cd /data/openstax-lms/app
+for b in astronomy-2e biology-2e microbiology anatomy-and-physiology-2e chemistry-2e organic-chemistry \
+  calculus-volume-1 prealgebra-2e college-algebra-2e precalculus-2e introductory-statistics-2e \
+  principles-economics-3e university-physics-volume-1 university-physics-volume-2 \
+  university-physics-volume-3 college-physics-2e physics introduction-business-2e business-ethics \
+  business-law-i-essentials-2e principles-management organizational-behavior entrepreneurship \
+  principles-marketing principles-finance-2e principles-financial-accounting \
+  principles-managerial-accounting introduction-intellectual-property \
+  foundations-information-systems workplace-software-skills introduction-philosophy-2e \
+  introduction-python-programming principles-data-science us-history world-history-volume-1 \
+  world-history-volume-2 life-liberty-and-pursuit-happiness psychology-2e \
+  introduction-sociology-3e american-government-4e introduction-political-science \
+  introduction-anthropology lifespan-development introduction-behavioral-neuroscience \
+  nutrition pharmacology population-health; do
+  npx tsx scripts/import-toc.ts $b && npx tsx scripts/import-content.ts $b && \
+  npx tsx scripts/import-summaries.ts $b || break
+done
+```
+
+This loads 47 courses. The 48th registered book, `college-physics-ap-courses-2e`, is left out because it largely repeats College Physics 2e; add it to the loop if wanted.
+
+Running any import script with no book name prints the list of registered books. To register another OpenStax book, add an entry to `app/lib/books.ts` naming its repository, collection file, subject and a one-line description.
+
+## Build exams and practice sets
+
+Exams and practice sets are Markdown files that one loader, `import-assessments.ts`, reads into the database; two scripts generate those files from OpenStax's own questions, and files can also be written by hand.
+
+| Source | Script | Applies to |
+| --- | --- | --- |
+| Review questions inside the book | `scripts/harvest-questions.py` | Books whose source files hold multiple-choice questions with an answer letter. |
+| OpenStax Exercises question bank | `scripts/fetch-bank-questions.py` | Books whose lessons only refer to questions held at exercises.openstax.org. |
+| Hand-written files | none | Any book. Astronomy 2e has one hand-written chapter exam and one hand-written practice set. |
+
+### Rules both generators follow
+
+- Only multiple-choice questions with 3 to 6 choices and exactly one identifiable correct answer are used.
+- Questions containing a formula, picture or table, or referring to a figure, are left out. Code blocks are kept.
+- Each lesson keeps questions for practice first: two if it has five or more usable questions, one if it has two to four.
+- The chapter exam then takes up to 20 of the rest, spread across the chapter's lessons. An exam needs at least five questions; held-back questions are returned to reach that.
+- Whatever the exam does not take joins the lesson's practice set, up to six questions.
+- Generated exams have no time limit. A file written by hand is never overwritten.
+- Each script prints, per book, how many questions it left out and why.
+
+### Books with questions in their source files
+
+```bash
+cd /data/openstax-lms/app
+for b in biology-2e anatomy-and-physiology-2e microbiology psychology-2e \
+  introduction-sociology-3e us-history american-government-4e \
+  principles-financial-accounting principles-managerial-accounting \
+  college-physics-2e introductory-statistics-2e business-law-i-essentials-2e; do
+  python3 scripts/harvest-questions.py $b && npx tsx scripts/import-assessments.ts $b || break
+done
+```
+
+Results from the author's test run of the generator:
+
+| Course | Chapters | Chapter exams | Lesson practice sets |
+| --- | --- | --- | --- |
+| Biology 2e | 47 | 47 | 205 |
+| Anatomy and Physiology 2e | 28 | 28 | 166 |
+| Microbiology | 26 | 26 | 120 |
+| U.S. History | 32 | 32 | 112 |
+| Psychology 2e | 16 | 16 | 86 |
+| Introduction to Sociology 3e | 21 | 21 | 74 |
+| College Physics 2e | 34 | 13 | 64 |
+| Principles of Financial Accounting | 16 | 16 | 54 |
+| Principles of Managerial Accounting | 13 | 13 | 44 |
+| Business Law I Essentials 2e | 14 | 1 | 27 |
+| American Government 4e | 17 | 15 | 25 |
+| Introductory Statistics 2e | 13 | 2 | 15 |
+
+That is 230 chapter exams and 992 practice sets from 3,545 questions. Counts can differ slightly if a book repository has been revised since.
+
+### Books with questions in the question bank
+
+```bash
+cd /data/openstax-lms/app
+for b in nutrition pharmacology population-health principles-marketing principles-finance-2e \
+  business-ethics introduction-intellectual-property foundations-information-systems \
+  workplace-software-skills introduction-python-programming principles-data-science \
+  introduction-philosophy-2e introduction-political-science introduction-anthropology \
+  lifespan-development introduction-behavioral-neuroscience organic-chemistry physics \
+  world-history-volume-1 world-history-volume-2 life-liberty-and-pursuit-happiness; do
+  python3 scripts/fetch-bank-questions.py $b && npx tsx scripts/import-assessments.ts $b || break
+done
+```
+
+The fetcher uses only questions the book's lessons refer to. It asks the bank for the book in pages of 100, falls back to one question every half second for anything missed, and waits when the bank reports it is busy. A stopped run resumes from `content/bank-cache/` when the command is repeated.
+
+The bank publishes the correct answer for some books and withholds it for others; a question without a published answer cannot be scored and is left out. Chapter exams produced on the author's machine:
+
+| Course | Chapters | Chapter exams | Main reason questions were left out |
+| --- | --- | --- | --- |
+| Pharmacology | 40 | 40 | None left out |
+| Population Health | 35 | 35 | None left out |
+| Nutrition | 20 | 20 | None left out |
+| Principles of Marketing | 19 | 19 | Not multiple choice |
+| Introduction to Behavioral Neuroscience | 19 | 19 | Answer not published |
+| Lifespan Development | 17 | 17 | Not multiple choice |
+| Introduction to Python Programming | 15 | 15 | Not multiple choice |
+| Foundations of Information Systems | 12 | 12 | Not multiple choice |
+| Business Ethics | 11 | 8 | Not multiple choice |
+| Introduction to Intellectual Property | 5 | 5 | Not multiple choice |
+| Principles of Data Science | 10 | 2 | Not multiple choice |
+| Principles of Finance 2e | 20 | 0 | Not multiple choice, or answer not published |
+| Workplace Software Skills | 15 | 0 | Not multiple choice, or answer not published |
+| Introduction to Political Science | 16 | 0 | Answer not published |
+| Introduction to Philosophy 2e | 12 | 0 | Not multiple choice |
+| Introduction to Anthropology | 20 | 0 | Not multiple choice |
+| Organic Chemistry | 31 | 0 | Not multiple choice |
+
+Four more courses produced no exams. Physics (high school, 23 chapters): the answer is not published for 810 of its 847 questions. World History Volume 1 (17 chapters) and Volume 2 (15 chapters): about half the questions are not multiple choice and the answer is not published for the rest. Life, Liberty, and the Pursuit of Happiness (16 chapters): no answers are published. In total the bank supplied 192 chapter exams across 11 of the 21 courses.
+
+### Courses with no generated exams
+
+These books offer only open-ended problems or formula-based questions, so their exams must be written: Astronomy 2e (Chapter 1 is written), Calculus Volume 1, Chemistry 2e, Prealgebra 2e, College Algebra 2e, Precalculus 2e, University Physics Volumes 1 to 3, Principles of Economics 3e, Introduction to Business 2e, Principles of Management, Organizational Behavior and Entrepreneurship.
+
+### Writing an exam by hand
+
+Save chapter exams as `content/exams/<book>/chapter-NN.md` and lesson practice sets as `content/exercises/<book>/<module-id>.md`, then run `import-assessments.ts` for the book.
+
+```markdown
+# Chapter 1 exam: Science and the Universe
+Time: 20
+
+Q: Which unit do astronomers use for distances between stars?
+- Kilometre
+* Light-year
+- Astronomical unit
+- Parsec per second
+Why: A light-year is the distance light travels in one year.
+```
+
+`*` marks the correct choice, `-` the others, `Why:` the explanation shown after answering, and the optional `Time:` line sets a limit in minutes. Exams take 3 to 6 choices and practice sets 2 to 4. A code block goes between two lines of three backticks after the `Q:`, a choice or the `Why:` line.
+
+## Accounts, course access and the Exam Builder
+
+After courses are loaded, the Admin creates the other accounts and assigns each one its courses; nobody but the Admin sees a course until it is assigned.
+
+### Roles and entitlements
+
+The Admin manages these on the **Users and entitlements** page. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
+
+| Role | Exams and questions | Accounts and course access | Reports | Entitlements table |
+| --- | --- | --- | --- | --- |
+| Admin | All five | All five | All five | All five |
+| Teacher | All five | Create, Read, Update, Assign | Read, Update | None |
+| Student | None | None | None | None |
+
+- **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on.
+- **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
+- **Which courses.** The Admin can assign any course. A Teacher can assign only courses assigned to them.
+- **One Admin.** The role is set from the terminal with `create-admin.ts` on a new install, or handed over with `make-admin.ts <email> --replace`. It cannot be granted on the web page.
+
+### Exam Builder
+
+A teacher's exam moves through four states, and learners see it only in the last.
+
+1. **Draft.** The author picks a chapter, reads a lesson in the left pane and writes questions in the right. Each question has 3 to 6 choices with one correct, and is linked to the lesson shown. Practice questions the lesson already has can be copied in.
+2. **In review.** Submitting needs at least three sound questions. A teacher other than the author verifies each question against its lesson, then marks the exam verified or returns it with a note. The Admin may verify any exam, including his own.
+3. **Verified.** Anyone with the Assign entitlement publishes it to its chapter.
+4. **Published.** The exam appears on its chapter beside any imported exam. It can later be retired, which hides it and keeps past attempts.
+
+Editing a question clears its verification. Teachers work only on exams in their assigned courses, and the importer never overwrites a teacher's exam.
+
+### Course roadmap
+
+Each course page has a **Roadmap** tab drawing the course as an activity-on-node network. Chapters are read in book order and each exam follows its chapter, so reading forms the critical path and an exam taken late has float. Hours are estimates: reading at 200 words a minute from the length of each chapter, and an exam's time limit or 1.5 minutes per question. An exam counts as done once the learner's best score reaches the course's pass mark; a lower score shows the exam as started.
+
+### Reports and pass marks
+
+The staff bar shows a **Reports** link to anyone whose role has Read on the Reports resource. The Admin reports on every course; a Teacher only on courses assigned to them. Students cannot open any report.
+
+- **Course roster.** One row per Student assigned to the course: lessons completed, chapters read, practice sets, exams passed, the recency-weighted exam score, study hours left on the roadmap and the date last active. Staff accounts are left out.
+- **Needs attention.** A Student is flagged as not started, as inactive for 14 days or more, or as having an exam waiting when a chapter is fully read and its exam is not yet passed.
+- **CSV download.** The roster downloads as a `.csv` file for a spreadsheet.
+- **Student page.** The same figures for each course the viewer reports on, with every exam attempt, its date and whether the exam is passed.
+- **Exam analysis.** For each question, how many Students picked each choice. A question with five or more answers is marked for checking when most Students chose a different answer from the keyed one, or fewer than 30% answered correctly.
+- **Pass mark.** Each course has a pass mark, 70% by default, set on its roster page by anyone with Update on Reports. An exam is passed when the best score reaches it. Reports and the roadmap use the same mark.
+
+Reports are worked out from records the platform already keeps; nothing new is collected. The only new stored value is the pass mark, added by the `reports` migration.
+
+## Verify the installation
+
+A working install passes these fifteen checks.
+
+- [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
+- [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
+- [ ] A course page lists its chapters, and each chapter lists its lessons numbered 1, 2, 3.
+- [ ] The course's **Roadmap** tab draws a chart with one pill per chapter and a red path from Start to Course complete.
+- [ ] A lesson shows text, figures and formulas; a lesson from Calculus Volume 1 or College Physics 2e is a good formula test.
+- [ ] Ctrl+K opens search; a word from a lesson's body finds that lesson and opens the right page.
+- [ ] Selecting text offers **Highlight**; the highlight is still there after a reload and appears on **My Notes**.
+- [ ] **Export all as Markdown** on My Notes downloads a `.md` file.
+- [ ] On a screen at least 1440 pixels wide, the study panel appears to the right of the lesson.
+- [ ] A chapter with an exam shows **Take the exam**; submitting it shows a score and a review of each question.
+- [ ] A lesson with a practice set shows it on the lesson's last page, with feedback after each answer.
+- [ ] **Course Performance Metrics** shows the lesson, practice and exam activity just created.
+- [ ] On **Users and entitlements**, creating a Student with one course works; signed in as that Student, only that course appears.
+- [ ] A Teacher account with a course can create a draft in the **Exam Builder**, and a second Teacher can verify it.
+- [ ] Signed in as a Teacher, Reports lists the course with that Student; the roster shows the Student's activity and downloads as a CSV file. Signed in as the Student, the Reports address shows a not-found page.
+
+If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
+
+## Operate and update
+
+Day to day the platform needs two commands to start and one to stop.
+
+| Task | Command |
+| --- | --- |
+| Start the database | `cd /data/openstax-lms && docker compose up -d` |
+| Start the site | `cd /data/openstax-lms/app && npm run dev` |
+| Stop the site | Ctrl+C in its terminal |
+| Stop the database | `cd /data/openstax-lms && docker compose stop` |
+| Back up the database | `docker compose exec db pg_dump -U lms lms > lms-backup.sql` |
+| Restore a backup | `docker compose exec -T db psql -U lms lms < lms-backup.sql` (into an empty database) |
+
+To apply a code update:
+
+```bash
+cd /data/openstax-lms/app
+git pull
+npm install
+npx prisma migrate deploy
+npx prisma generate
+npx tsc --noEmit
+rm -rf .next
+npm run dev
+```
+
+Re-running an import script for a book updates that book's lesson text in place. The backup and restore lines are standard PostgreSQL commands and have not yet been exercised on this install. Re-running the question generators rewrites generated exam files; exam attempts taken before a rewrite may no longer line up with their questions.
+
+## Licensing and attribution
+
+StaxLib LMS follows the same structure as OpenStax's own projects: the software is under the GNU Affero General Public License, version 3, and the course content keeps its Creative Commons licenses. This section records the facts for Rice's review; it is not legal advice.
+
+| Material | Owner | Terms | How the platform handles it |
+| --- | --- | --- | --- |
+| Platform code and design | delvacomm, LLC | AGPL 3.0 (version 3 only, not "or later"). | A `LICENSE` file at the top of the repository, `AGPL-3.0-only` in `package.json`, a notice at the top of every page, and a **License** tab with the full text and a link to the source repository. |
+| Textbook content | OpenStax, Rice University | Creative Commons, set per book: CC BY 4.0 for some, CC BY-NC-SA 4.0 for others. | Each course stores its book's license. Every lesson page ends with an attribution line naming the book, OpenStax, the license and the openstax.org address, and states that the text was converted to HTML. |
+| Question-bank content | Rice University | The bank's [copyright page](https://exercises.openstax.org/copyright) says many questions carry a Creative Commons Attribution license and that each question has its own details. | Each generated file carries a credit line to OpenStax Exercises and Rice University. Only questions whose answers the bank already publishes are used. |
+
+Points for Rice to decide or confirm:
+
+- **Same license as OpenStax's software.** `rex-web`, `tutor-js`, `openstax-cms`, `highlights-api` and `open-search` each carry an AGPL 3.0 `LICENSE` file; the StaxLib `LICENSE` text was copied from `rex-web`.
+- **Version 3 only.** The author chose "version 3" over "version 3 or later". OpenStax's `exercises` repository uses the "or later" wording; the grant can be widened if Rice prefers.
+- **Share-alike content.** Lessons converted from CC BY-NC-SA books are adaptations and carry that license; the platform is non-commercial as built.
+- **Name and logo.** "StaxLib" and its logo were chosen by the author and echo the OpenStax name. Whether that is acceptable is Rice's call. The AGPL does not license the name or logo as trademarks.
+- **Answer keys.** The platform shows correct answers and explanations to learners after each practice question and after an exam is submitted. Rice may have a view on exposing bank answers this way.
+- **AI tools.** An OpenStax help article, [Using OpenStax Content with AI Tools](https://help.openstax.org/0TO6f0000003F84GAE), describes conditions for such use. The platform does not send book text to any AI model.
+
+## Review notes
+
+The code is ready for a technical review; it is not ready for public or large-scale deployment, and the gaps below are the reasons.
+
+| Area | Current state | Needed before wider deployment |
+| --- | --- | --- |
+| Run mode | Runs with `npm run dev`. A production build has never been made or tested. | Build with `next build`, run with `next start` behind a reverse proxy with HTTPS, and fix whatever the build reports. |
+| Scale | One machine, a handful of test accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
+| Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). Passwords are set by whoever creates the account. | An independent security review. There is no self-service password change or reset, no email verification, no rate limiting and no single sign-on. |
+| Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | A review of every route for missing checks; an audit log of administrative actions; account deletion. |
+| Lesson images | Served without a sign-in check. They are the public OpenStax figures. | Decide whether media should follow course access. |
+| Accessibility | Built with labels, keyboard paging and reduced-motion support, but never audited. The roadmap chart has a table alternative. | A WCAG audit and screen-reader testing. |
+| Automated tests | None in the repository. Features were checked by hand and with throwaway browser scripts against a stand-in database. | A test suite and continuous integration. |
+| Search | Lesson text is matched with a case-insensitive scan and no dedicated index. | A full-text or trigram index for many concurrent users. |
+| Fixed paths | The content folder and database volume are written into `lib/books.ts` and `docker-compose.yml`. | Move both to configuration. |
+| Content conversion | All registered books convert with no unrecognised CNXML tags. Rendering was spot-checked, not proofread. | A content QA pass per book, especially formulas and tables. |
+| Question coverage | About a quarter of chapters get exams from book review questions; bank coverage depends on which answers are published. Twenty-four of the 47 loaded books have no generated exams. | Authored question sets (the Exam Builder now supports this), or access to bank answers that are not public. |
+| Question fidelity | Questions with formulas, pictures or tables are dropped because exams render plain text and code only. | Rich rendering in exams (MathML and images). |
+| Roadmap estimates | Study hours come from text length and question counts, not from measured learner time. The pass mark starts at 70% for every course. | Calibrate against real usage; set a pass mark for each course. |
+| Privacy | Stores names, email addresses, password hashes, progress, notes and exam attempts. Reports show Teachers the progress and exam results of Students in their courses, and the roster can be downloaded as a file that then sits outside the platform. No privacy policy or data-deletion tool. | Policy, consent and retention decisions; FERPA and GDPR review for institutional use. |
+
+Two things to know about how the code was produced:
+
+- **AI assistance.** The application code and this guide were written with an AI assistant (Claude) under the author's direction and tested by the author on his own machine. Reviewers should read the code on that basis.
+- **Files outside the repository.** `docker-compose.yml` and the `.env` file live outside the application's git repository; the first is reproduced and the second described in this guide. The two hand-written files for Astronomy 2e travel in the repository's `authored/` folder.
+
+## Appendix: courses and scripts
+
+### Registered courses
+
+The name in the right-hand column is the one passed to every script.
+
+| Subject | Course names |
+| --- | --- |
+| Science | `astronomy-2e`, `biology-2e`, `microbiology`, `anatomy-and-physiology-2e`, `chemistry-2e`, `organic-chemistry` |
+| Mathematics | `calculus-volume-1`, `prealgebra-2e`, `college-algebra-2e`, `precalculus-2e`, `introductory-statistics-2e` |
+| Physics | `university-physics-volume-1`, `university-physics-volume-2`, `university-physics-volume-3`, `college-physics-2e`, `college-physics-ap-courses-2e`, `physics` |
+| Economics | `principles-economics-3e` |
+| Business | `introduction-business-2e`, `business-ethics`, `business-law-i-essentials-2e`, `principles-management`, `organizational-behavior`, `entrepreneurship`, `principles-marketing`, `principles-finance-2e`, `principles-financial-accounting`, `principles-managerial-accounting`, `introduction-intellectual-property`, `foundations-information-systems`, `workplace-software-skills` |
+| Computer Science | `introduction-python-programming`, `principles-data-science` |
+| Philosophy | `introduction-philosophy-2e` |
+| History | `us-history`, `world-history-volume-1`, `world-history-volume-2`, `life-liberty-and-pursuit-happiness` |
+| Social Sciences | `psychology-2e`, `introduction-sociology-3e`, `american-government-4e`, `introduction-political-science`, `introduction-anthropology`, `lifespan-development`, `introduction-behavioral-neuroscience` |
+| Nursing | `nutrition`, `pharmacology`, `population-health` |
+
+### Scripts
+
+All scripts run from `/data/openstax-lms/app`.
+
+| Command | Purpose |
+| --- | --- |
+| `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
+| `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
+| `npx tsx scripts/import-toc.ts <book>` | Create or update a course's chapters and lessons. |
+| `npx tsx scripts/import-content.ts <book>` | Convert and store lesson text and its search index. |
+| `npx tsx scripts/import-summaries.ts <book>` | Build lesson summaries. |
+| `python3 scripts/harvest-questions.py <book> [--dry-run]` | Generate exam and practice files from the book's review questions. |
+| `python3 scripts/fetch-bank-questions.py <book> [--dry-run]` | Generate exam and practice files from OpenStax Exercises. |
+| `npx tsx scripts/import-assessments.ts <book>` | Load a book's exam and practice files into the database. It leaves teacher-built exams alone. |
+| `npx tsx scripts/build-search-index.ts` | Rebuild the search text for every lesson. Only needed for lessons imported before search existed. |
+| `node scripts/add-*-schema.mjs` (five files) | One-time helpers used on the author's machine to extend an older schema. A fresh install does not need them. |
