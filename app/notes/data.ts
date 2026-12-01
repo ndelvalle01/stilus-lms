@@ -13,6 +13,7 @@ export type NoteLesson = {
   lessonId: number;
   title: string;
   chapter: string;
+  chapterPosition: number;
   order: number; // reading order within the course
   highlights: { id: number; page: number; quote: string; note: string | null; createdAt: Date }[];
   bookmarks: { id: number; page: number; createdAt: Date }[];
@@ -52,6 +53,7 @@ export async function notesFor(learnerId: number, onlySlug?: string): Promise<No
       lessonId: lesson.id,
       title: lesson.title,
       chapter: `Chapter ${lesson.module.position}: ${lesson.module.title}`,
+      chapterPosition: lesson.module.position,
       order: lesson.module.position * 1000 + lesson.position,
       highlights: [],
       bookmarks: [],

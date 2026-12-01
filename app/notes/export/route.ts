@@ -1,5 +1,6 @@
 import { getCurrentLearner } from "@/lib/auth";
 import { notesFor } from "../data";
+import { REVIEW_PAGE, reviewHref } from "@/lib/review";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -45,8 +46,11 @@ export async function GET(request: Request) {
   for (const course of courses) {
     out.push(`## ${course.title}`, "");
     for (const lesson of course.lessons) {
+      // A highlight made on a chapter review (page 0) links back to the review.
       const link = (page: number) =>
-        `${url.origin}/lessons/${lesson.lessonId}${page > 1 ? `?page=${page}` : ""}`;
+        page === REVIEW_PAGE
+          ? `${url.origin}${reviewHref(course.slug, lesson.chapterPosition)}#lesson-${lesson.lessonId}`
+          : `${url.origin}/lessons/${lesson.lessonId}${page > 1 ? `?page=${page}` : ""}`;
       out.push(`### ${lesson.title}`, "", `*${lesson.chapter}*`, "");
       for (const n of lesson.pageNotes) {
         out.push(`**Page ${n.page} note** · ${day(n.updatedAt)}`, "");
@@ -54,7 +58,7 @@ export async function GET(request: Request) {
         out.push(`[Open in Stilus LMS](${link(n.page)})`, "");
       }
       for (const h of lesson.highlights) {
-        out.push(`> [!quote] Page ${h.page} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
+        out.push(`> [!quote] ${h.page === REVIEW_PAGE ? "Chapter review" : `Page ${h.page}`} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
         if (h.note) out.push(...h.note.split(/\r?\n/).map((line) => line.trimEnd()), "");
         out.push(`[Open in Stilus LMS](${link(h.page)})`, "");
       }

@@ -13,6 +13,7 @@ import PageNotes from "./PageNotes";
 import QuickCheck from "./QuickCheck";
 import Reader from "./Reader";
 import { AssignmentsCard, KeyTermsCard, StatusCard } from "./StudyPanel";
+import { reviewHref } from "@/lib/review";
 import { can } from "@/lib/entitlements";
 import { ownClassrooms } from "@/lib/classrooms";
 import { momentText, workLabel, workState } from "@/lib/assignments";
@@ -216,6 +217,7 @@ async function LessonView({ params, searchParams }: Props) {
     { label: "⌂ Course home", href: `/courses/${course.slug}` },
     ...(prev ? [{ label: "← Previous lesson", href: `/lessons/${prev.id}`, title: prev.title }] : []),
     ...(next ? [{ label: "Next lesson →", href: `/lessons/${next.id}`, title: next.title }] : []),
+    { label: "Chapter review", href: reviewHref(course.slug, chapter.position) },
   ];
   const position = `Lesson ${lesson.position} of ${chapter.lessons.length}`;
 
@@ -322,6 +324,9 @@ async function LessonView({ params, searchParams }: Props) {
                 );
               })}
             </ol>
+            <a className="ui-nav-item mt-2 text-sm font-semibold" href={reviewHref(course.slug, chapter.position)}>
+              Chapter review →
+            </a>
             {chapter.assessments.map((e) => (
               <a
                 key={e.id}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteBookmark, deleteHighlight, deletePageNote, updateHighlightNote } from "./actions";
 import { toast } from "@/app/Toaster";
 
-// The note under a highlight on the My Notes page: read it, edit it, or remove the highlight.
+// The note under a highlight on the Student Notes page: read it, edit it, or remove the highlight.
 export function NoteEditor({ id, note }: { id: number; note: string | null }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);

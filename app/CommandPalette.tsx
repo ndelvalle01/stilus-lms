@@ -27,7 +27,7 @@ function setTheme(id: string) {
 const PAGES: Item[] = [
   { key: "p-library", group: "Go to", label: "Course Library", run: go("/") },
   { key: "p-metrics", group: "Go to", label: "Course Performance Metrics", run: go("/dashboard") },
-  { key: "p-notes", group: "Go to", label: "My Notes", detail: "Highlights and bookmarks", run: go("/notes") },
+  { key: "p-notes", group: "Go to", label: "Student Notes", detail: "Highlights and bookmarks", run: go("/notes") },
   ...THEMES_LIST.map((t) => ({
     key: `t-${t.id}`,
     group: "Theme",

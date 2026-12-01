@@ -4,18 +4,21 @@ import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { notesFor } from "./data";
 import { NoteEditor, RemoveBookmark, RemovePageNote } from "./NoteTools";
+import { REVIEW_PAGE, reviewHref } from "@/lib/review";
 
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
 const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
 const pageHref = (lessonId: number, page: number) =>
   page > 1 ? `/lessons/${lessonId}?page=${page}` : `/lessons/${lessonId}`;
+// A highlight made on a chapter review links back to that lesson's part of the review.
+const fromReview = (page: number) => page === REVIEW_PAGE;
 
 async function Notes() {
   const learner = await requireLearner();
   if (!learner) {
     return (
       <>
-        <Banner crumbs={CRUMBS} title="My Notes" tabs={HOME} bar="ui-accent-bar" />
+        <Banner crumbs={CRUMBS} title="Student Notes" tabs={HOME} bar="ui-accent-bar" />
         <div className="mx-auto w-full max-w-6xl px-6 py-8">
           <main className="ui-card max-w-md p-6 sm:p-8">
             <p>Sign in to see your highlights, notes and bookmarks.</p>
@@ -39,7 +42,7 @@ async function Notes() {
     <>
       <Banner
         crumbs={CRUMBS}
-        title="My Notes"
+        title="Student Notes"
         subtitle={`${highlights} ${highlights === 1 ? "highlight" : "highlights"} · ${pageNotes} ${
           pageNotes === 1 ? "page note" : "page notes"
         } · ${bookmarks} ${bookmarks === 1 ? "bookmark" : "bookmarks"} across ${courses.length} ${courses.length === 1 ? "course" : "courses"}`}
@@ -114,9 +117,15 @@ async function Notes() {
                             <li key={h.id}>
                               <blockquote className="ui-quote">{h.quote}</blockquote>
                               <p className="mt-1 text-xs text-muted">
-                                <a className="ui-link" href={pageHref(lesson.lessonId, h.page)}>
-                                  Page {h.page}
-                                </a>{" "}
+                                {fromReview(h.page) ? (
+                                  <a className="ui-link" href={`${reviewHref(course.slug, lesson.chapterPosition)}#lesson-${lesson.lessonId}`}>
+                                    Chapter review
+                                  </a>
+                                ) : (
+                                  <a className="ui-link" href={pageHref(lesson.lessonId, h.page)}>
+                                    Page {h.page}
+                                  </a>
+                                )}{" "}
                                 · {h.createdAt.toISOString().slice(0, 10)}
                               </p>
                               <NoteEditor key={`${h.id}-${h.note ?? ""}`} id={h.id} note={h.note} />

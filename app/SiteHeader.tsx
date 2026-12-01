@@ -25,7 +25,7 @@ async function AccountBar() {
         {learner.name.trim().charAt(0).toUpperCase()}
       </a>
       {/* The full name; a very long one is cut with an ellipsis so the bar stays on one row */}
-      <a className="ui-top-link hidden max-w-36 truncate xl:inline" href="/account" title={`${learner.name}: my account`}>
+      <a className="ui-top-link hidden max-w-28 truncate xl:inline" href="/account" title={`${learner.name}: my account`}>
         {learner.name.trim()}
       </a>
       <button className="ui-top-link cursor-pointer">Sign out</button>

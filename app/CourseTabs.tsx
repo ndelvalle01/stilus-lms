@@ -17,7 +17,8 @@ import { THEMES } from "./themes";
 const ROADMAP = "roadmap";
 
 // The course's sections as tabs, plus a Roadmap tab holding the critical path chart.
-export default function CourseTabs({ tabs, roadmap }: { tabs: Tab[]; roadmap?: ReactNode }) {
+// reviewBase is the address chapter reviews hang from, such as "/courses/astronomy-2e/review".
+export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[]; roadmap?: ReactNode; reviewBase?: string }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key);
 
   // "#roadmap" in the address (the header's "View roadmap" link) opens the Roadmap tab.
@@ -121,6 +122,11 @@ export default function CourseTabs({ tabs, roadmap }: { tabs: Tab[]; roadmap?: R
                   </ol>
                 </details>
 
+                {reviewBase && (
+                  <a href={`${reviewBase}/${c.position}`} className="ui-link mt-3 mr-3 inline-block text-xs font-semibold">
+                    Chapter review →
+                  </a>
+                )}
                 {c.exams.map((e) => (
                   <a
                     key={e.id}

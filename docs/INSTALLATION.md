@@ -21,7 +21,8 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Course Library | One card per course assigned to the signed-in person, with progress, a search box and subject filters. 48 OpenStax books are registered. |
 | Lessons | Book sections converted from CNXML to HTML, split into pages, with formulas (MathML), figures, tables, worked solutions and cross-links between lessons. |
 | Reading tools | Text size, focus mode, bookmarks, arrow-key paging, a reading-progress bar and an "On this page" outline. |
-| Highlights and notes | Select text to highlight and annotate; one free-standing note per page; a My Notes page; Markdown export. |
+| Highlights and notes | Select text to highlight and annotate; one free-standing note per page; a Student Notes page; Markdown export. |
+| Chapter review | One page per chapter of every course, gathering each lesson's summary, key equations and key terms. Text selected there is highlighted and saved to Student Notes. |
 | Study panel | Beside each lesson: progress, a quick-check question, notes for the page, and the book's key terms. |
 | Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
@@ -460,6 +461,17 @@ Editing a question clears its verification. Teachers work only on exams in their
 
 Each course page has a **Roadmap** tab drawing the course as an activity-on-node network. Chapters are read in book order and each exam follows its chapter, so reading forms the critical path and an exam taken late has float. Hours are estimates: reading at 200 words a minute from the length of each chapter, and an exam's time limit or 1.5 minutes per question. An exam counts as done once the learner's best score reaches the course's pass mark; a lower score shows the exam as started.
 
+### Chapter review
+
+Every chapter of every course has a review page at `/courses/<course>/review/<chapter number>`. It is reached from **Chapter review →** on each chapter card of the course page, and from the banner and the chapter list of any lesson. Nothing is imported for it: the page is cut from the lesson text already stored.
+
+- **What it shows.** One block per lesson with the book's section summary or key concepts, its key equations where the book has them, and its key terms. A lesson the book gives no summary for shows the lesson's stored summary instead, under **At a glance** and **Learning objectives**.
+- **Highlighting.** Selecting text offers **Highlight** and **Highlight + note**, as in a lesson. The highlight is kept with the lesson it came from and appears on **Student Notes** marked **Chapter review**, with a link back to that lesson's block. It is also in the Markdown export.
+- **Links onward.** Each block opens its lesson and, where one exists, its practice set; the side panel lists the chapter's exams.
+- **Access.** The same rule as the course: a person who cannot open the course gets a not-found page.
+
+Review highlights are stored in the existing highlights table under page 0, so no migration is needed. A lesson's own highlights are not shown on the review, and the reverse.
+
 ### Reports and pass marks
 
 **Reports**, under Teaching in the staff bar, is open to anyone whose role has Read on the Reports resource. The Admin reports on every course; a Teacher only on courses assigned to them. Students cannot open any report.
@@ -567,7 +579,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these eighteen checks.
+A working install passes these nineteen checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -575,8 +587,9 @@ A working install passes these eighteen checks.
 - [ ] The course's **Roadmap** tab draws a chart with one pill per chapter and a red path from Start to Course complete.
 - [ ] A lesson shows text, figures and formulas; a lesson from Calculus Volume 1 or College Physics 2e is a good formula test.
 - [ ] Ctrl+K opens search; a word from a lesson's body finds that lesson and opens the right page.
-- [ ] Selecting text offers **Highlight**; the highlight is still there after a reload and appears on **My Notes**.
-- [ ] **Export all as Markdown** on My Notes downloads a `.md` file.
+- [ ] Selecting text offers **Highlight**; the highlight is still there after a reload and appears on **Student Notes**.
+- [ ] **Export all as Markdown** on Student Notes downloads a `.md` file.
+- [ ] **Chapter review →** on a chapter card opens that chapter's review; text highlighted there is still marked after a reload and appears on Student Notes labelled **Chapter review**.
 - [ ] On a screen at least 1440 pixels wide, the study panel appears to the right of the lesson.
 - [ ] A chapter with an exam shows **Take the exam**; submitting it shows a score and a review of each question.
 - [ ] A lesson with a practice set shows it on the lesson's last page, with feedback after each answer.

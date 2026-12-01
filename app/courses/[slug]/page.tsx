@@ -220,6 +220,7 @@ async function Landing({ params }: { params: Params }) {
       <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <CourseTabs
           tabs={tabs}
+          reviewBase={`/courses/${course.slug}/review`}
           roadmap={
             roadmap.length === 0 ? null : (
               <>

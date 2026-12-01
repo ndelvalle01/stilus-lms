@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { mayOpenLesson } from "@/lib/access";
+import { REVIEW_PAGE } from "@/lib/review";
 
 const MAX_QUOTE = 2000;
 const MAX_NOTE = 4000;
@@ -24,7 +25,8 @@ export async function saveHighlight(input: {
   const { lessonId, page, start, end } = input;
   const quote = String(input.quote ?? "").slice(0, MAX_QUOTE);
   const whole = [lessonId, page, start, end].every((n) => Number.isInteger(n));
-  if (!whole || page < 1 || start < 0 || end <= start || !quote.trim()) {
+  // Page 0 is a chapter review; lesson pages start at 1.
+  if (!whole || page < REVIEW_PAGE || start < 0 || end <= start || !quote.trim()) {
     return { ok: false, reason: "invalid" };
   }
   // Notes can only be attached to lessons in courses assigned to this person.
