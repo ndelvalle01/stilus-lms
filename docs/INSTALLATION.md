@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · Nelson Del Valle
 
-> Exported from the working copy of this guide on 2026-11-30. If the two differ, the working copy is newer.
+> This copy in the repository is the current version of the guide, last updated on 2026-11-30.
 
 ## Purpose and audience
 
@@ -27,6 +27,8 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
+| Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
+| Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
 | Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
 | Search | Ctrl+K searches course titles, lesson titles and lesson text within the person's assigned courses. |
 | Accounts and roles | Three roles: Admin, Teacher and Student. The Admin and Teachers create accounts and assign courses. There is no public registration, and every course page requires signing in. |
@@ -416,9 +418,21 @@ Why: A light-year is the distance light travels in one year.
 
 After courses are loaded, the Admin creates the other accounts and assigns each one its courses; nobody but the Admin sees a course until it is assigned.
 
+### The staff menu
+
+Teachers and the Admin see a second bar under the main navigation. Its pages are grouped under three parents:
+
+| Parent | Pages beneath it | Address of the parent page |
+| --- | --- | --- |
+| **Teaching** | Exam Builder, Reports | `/teaching` |
+| **Campus** | Universities, Colleges, Departments, Classrooms | `/campus` |
+| **Administration** | Accounts, Entitlements | `/admin` |
+
+Pointing at a parent, or reaching it with the Tab key, lists its pages; clicking it opens a page with a card for each, showing a short figure such as how many classrooms are open. Each person sees only the pages their role and position allow. A parent with a single page for that person is replaced by a direct link to the page, so a Teacher with default entitlements sees Teaching, Campus (or Classrooms alone) and Accounts. Students have no staff bar.
+
 ### Roles and entitlements
 
-The Admin manages these on the **Users and entitlements** page. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
+The Admin manages these on the **Entitlements** page, under Administration. Each role has a row per resource with five switches: Create, Read, Update, Delete and Assign. The defaults are below; the Admin row is fixed.
 
 | Role | Exams and questions | Accounts and course access | Reports | Classrooms | Departments | Colleges | Universities | Entitlements table |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -448,7 +462,7 @@ Each course page has a **Roadmap** tab drawing the course as an activity-on-node
 
 ### Reports and pass marks
 
-The staff bar shows a **Reports** link to anyone whose role has Read on the Reports resource. The Admin reports on every course; a Teacher only on courses assigned to them. Students cannot open any report.
+**Reports**, under Teaching in the staff bar, is open to anyone whose role has Read on the Reports resource. The Admin reports on every course; a Teacher only on courses assigned to them. Students cannot open any report.
 
 - **Course roster.** One row per Student assigned to the course: lessons completed, chapters read, practice sets, exams passed, the recency-weighted exam score, study hours left on the roadmap and the date last active. Staff accounts are left out.
 - **Needs attention.** A Student is flagged as not started, as inactive for 14 days or more, or as having an exam waiting when a chapter is fully read and its exam is not yet passed.
@@ -461,7 +475,7 @@ Reports are worked out from records the platform already keeps; nothing new is c
 
 ### Classrooms
 
-The staff bar shows a **Classrooms** link to anyone whose role has Read on the Classrooms resource. A classroom is one run of one course: a teacher, a roster of Students, a start date and an end date. The Admin sees every classroom; a Teacher sees the ones they created.
+**Classrooms**, under Campus in the staff bar, is open to anyone whose role has Read on the Classrooms resource. A classroom is one run of one course: a teacher, a roster of Students, a start date and an end date. The Admin sees every classroom; a Teacher sees the ones they created.
 
 - **Creating one.** The teacher names the classroom, picks one of their courses and enters a start date, then either an end date or a duration in weeks, from which the end date is worked out. The duration shown is counted from the two dates.
 - **Registering students.** The teacher ticks existing Student accounts or creates a new Student on the classroom page. The Admin can register any Student; a Teacher the Students they created and the ones who already have the course. Registering also assigns the course to a Student who does not have it. Removing a Student from an open classroom withdraws course access only if the classroom is what gave it.
@@ -479,9 +493,23 @@ The staff bar shows a **Classrooms** link to anyone whose role has Read on the C
 
 The end date does not close a classroom by itself; the list marks a classroom that is past its end date so the teacher can close it. The `classrooms` migration adds two tables, `Classroom` and `ClassroomStudent`; the `gradebook` migration adds `ClassroomExamWeight`. Dates and "today" on these pages are in UTC.
 
+### Assignments
+
+An assignment is written work a teacher sets in a classroom, taken from one lesson of the course. Each classroom has an **Assignments** page; a lesson page also offers the teacher a link that opens the form with that lesson chosen.
+
+- **Setting one.** The teacher picks the lesson (listed by chapter), writes the task, sets the time it opens, the time it is due and a weight, and ticks the students it is for. Every student of the classroom is ticked to start.
+- **Doing the work.** A student finds it on **My assignments**, on the lesson page and from their course page, once it has opened. They type an answer on the site, may save a draft, and hand it in. A draft is not shown to the teacher. They can hand in again until it is graded.
+- **Due time.** Work handed in after the due time is accepted and marked late. There is no automatic penalty; the teacher decides the grade.
+- **Grading.** The teacher reads each handed-in answer and gives a grade from 0 to 100 with optional feedback. **Return to student** takes the grade back so the student can revise and hand in again.
+- **In the gradebook.** A graded assignment counts in the classroom grade by its weight, alongside the exams; both sets of weights are set on the Gradebook page. While the classroom is open, work not yet graded is left out of the grade so far. A student who was not given an assignment is not affected by it.
+- **At closing.** An assignment that was never handed in counts as zero in the final grade, as an exam not taken does. A classroom cannot be closed while handed-in work is waiting for a grade.
+- **Who may set and grade.** The classroom's teacher and the Admin, under the Classrooms entitlement. A department head, dean or president may look but not change.
+
+Times are entered and shown in the server's time zone. Only typed answers are supported; there are no file uploads and no notifications. The `assignments` migration adds two tables, `Assignment` and `AssignmentWork`.
+
 ### Departments
 
-A department groups courses, such as the Science Department. A classroom belongs to the department of its course, so nothing is assigned classroom by classroom. The staff bar shows a **Departments** link to anyone whose role has Read on the Departments resource (the Admin by default) and to the head of a department.
+A department groups courses, such as the Science Department. A classroom belongs to the department of its course, so nothing is assigned classroom by classroom. **Departments**, under Campus in the staff bar, is open to anyone whose role has Read on the Departments resource (the Admin by default) and to the head of a department.
 
 - **Setting up.** On the Departments page, **Set up from subjects** creates one department for each Course Library subject that has courses (Science Department, Nursing Department, and so on) and places every course that has none. It can be run again after new courses are imported; existing departments and courses already placed are left alone. The Admin can also create a department by hand, rename it, move courses between departments and delete it. Deleting a department keeps its courses, classrooms and results; the courses are left without a department until placed again.
 - **Roll-up.** Results roll up from students to classrooms, to courses, to departments. Every student counts equally at each level: a course's average is the mean of all its students' grades across its classrooms, not the mean of its classroom averages, and a department's average is the mean over all students in its courses' classrooms. A student in two classrooms counts once in each.
@@ -493,7 +521,7 @@ The `departments` migration adds the `Department` table and a `departmentId` col
 
 ### Colleges
 
-A college groups related departments, such as a College of Business holding the Business and Economics departments. The staff bar shows a **Colleges** link to anyone whose role has Read on the Colleges resource (the Admin by default) and to the dean of a college. Set up departments first; colleges are built from them.
+A college groups related departments, such as a College of Business holding the Business and Economics departments. **Colleges**, under Campus in the staff bar, is open to anyone whose role has Read on the Colleges resource (the Admin by default) and to the dean of a college. Set up departments first; colleges are built from them.
 
 - **Setting up.** On the Colleges page, **Set up suggested colleges** creates these colleges and places every department that has none: College of Business (Business, Economics); College of Science and Mathematics (Science, Physics, Mathematics, Computer Science); College of Health Sciences (Nursing); College of Humanities and Social Sciences (Social Sciences, History, Philosophy). A college is created only if it has a department to hold, departments are matched by the names "Set up from subjects" gives them, and it can be run again. The Admin can also create a college by hand, rename it, move departments between colleges and delete it. Deleting a college keeps its departments, courses, classrooms and results. The suggested list is `SUGGESTED_COLLEGES` in `lib/colleges.ts`.
 - **Roll-up.** Results roll up one more level: students, classrooms, courses, departments, college. Every student still counts equally, so a college's average is the mean of all the students' grades in its departments, not the mean of the department averages. Final and in-progress figures are shown separately, as for departments.
@@ -504,7 +532,7 @@ The `colleges` migration adds the `College` table and a `collegeId` column on `D
 
 ### Universities
 
-A university groups colleges and is the top of the roll-up. There can be more than one university; a college belongs to one of them. The staff bar shows a **Universities** link to anyone whose role has Read on the Universities resource (the Admin by default) and to the president of a university. Set up departments and colleges first.
+A university groups colleges and is the top of the roll-up. There can be more than one university; a college belongs to one of them. **Universities**, under Campus in the staff bar, is open to anyone whose role has Read on the Universities resource (the Admin by default) and to the president of a university. Set up departments and colleges first.
 
 - **Setting up.** On the Universities page the Admin names a new university. A tick box, on by default, places every college that has no university in it, so the first university takes all the colleges in one step. On the university's page the Admin can rename it, move colleges in or out and delete it. Deleting a university keeps its colleges and everything under them. The platform does not insist on two or more colleges; a university can hold any number.
 - **Roll-up.** Students, classrooms, courses, departments, colleges, university. Every student still counts equally, so a university's average is the mean of all the students' grades in its colleges, not the mean of the college averages. Final and in-progress figures are shown separately.
@@ -539,7 +567,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these sixteen checks.
+A working install passes these eighteen checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -553,10 +581,12 @@ A working install passes these sixteen checks.
 - [ ] A chapter with an exam shows **Take the exam**; submitting it shows a score and a review of each question.
 - [ ] A lesson with a practice set shows it on the lesson's last page, with feedback after each answer.
 - [ ] **Course Performance Metrics** shows the lesson, practice and exam activity just created.
-- [ ] On **Users and entitlements**, creating a Student with one course works; signed in as that Student, only that course appears.
+- [ ] On **Accounts**, under Administration, creating a Student with one course works; signed in as that Student, only that course appears.
 - [ ] A Teacher account with a course can create a draft in the **Exam Builder**, and a second Teacher can verify it.
 - [ ] Signed in as a Teacher, Reports lists the course with that Student; the roster shows the Student's activity and downloads as a CSV file. Signed in as the Student, the Reports address shows a not-found page.
 - [ ] A newly created Student is asked to choose a password at first sign-in and can open nothing else until it is done; six wrong passwords in a row for one email show the too-many-tries message.
+- [ ] Signed in as the Admin, the staff bar shows **Teaching**, **Campus** and **Administration**; each lists its pages when pointed at and opens a page of cards when clicked.
+- [ ] In a classroom with a student, a Teacher sets an assignment from a lesson; signed in as that Student, it appears on **My assignments** and can be handed in; the Teacher's grade then shows in the classroom's Gradebook and on the Student's **My grades**.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -677,7 +707,8 @@ The code is ready for a technical review; it is not ready for public or large-sc
 | Scale | One machine, a handful of test accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
 | Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). A password set by someone else is temporary and must be replaced at the next sign-in; people change their own on a My account page. Five wrong passwords for one email in 15 minutes lock that email for 15 minutes. | An independent security review. There is no reset by email, email verification, two-step sign-in or single sign-on. The per-address sign-in limit only works behind a reverse proxy. No security response headers are set. |
 | Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | An independent review of the access checks. The author's own pass over every route found and fixed six gaps, listed under Passwords and sign-in limits. Also an audit log of administrative actions and account deletion. |
-| Lesson images | Served without a sign-in check. They are the public OpenStax figures. | Decide whether media should follow course access. |
+| Lesson images | Served only to signed-in people, with headers that stop an image file running scripts. They are not limited to the courses a person has. | Decide whether media should follow course access. |
+| Assignments | Typed answers only, graded by hand as a percent. Times use the server's time zone. | File uploads, notifications when work is set or graded, per-person time zones, and a decision on late penalties. |
 | Accessibility | Built with labels, keyboard paging and reduced-motion support, but never audited. The roadmap chart has a table alternative. | A WCAG audit and screen-reader testing. |
 | Automated tests | None in the repository. Features were checked by hand and with throwaway browser scripts against a stand-in database. | A test suite and continuous integration. |
 | Search | Lesson text is matched with a case-insensitive scan and no dedicated index. | A full-text or trigram index for many concurrent users. |
