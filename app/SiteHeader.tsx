@@ -25,9 +25,9 @@ async function AccountBar() {
       <a className="ui-avatar" href="/account" title={`Signed in as ${learner.name}: my account`} aria-label="My account">
         {learner.name.trim().charAt(0).toUpperCase()}
       </a>
-      {/* First name only, so a long name cannot push the bar onto two rows */}
-      <a className="ui-top-link hidden max-w-20 truncate lg:inline" href="/account" title={`${learner.name}: my account`}>
-        {learner.name.trim().split(/\s+/)[0]}
+      {/* The full name; a very long one is cut with an ellipsis so the bar stays on one row */}
+      <a className="ui-top-link hidden max-w-36 truncate xl:inline" href="/account" title={`${learner.name}: my account`}>
+        {learner.name.trim()}
       </a>
       <button className="ui-top-link cursor-pointer">Sign out</button>
     </form>
