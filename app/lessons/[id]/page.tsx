@@ -12,7 +12,10 @@ import Outline from "./Outline";
 import PageNotes from "./PageNotes";
 import QuickCheck from "./QuickCheck";
 import Reader from "./Reader";
-import { KeyTermsCard, StatusCard } from "./StudyPanel";
+import { AssignmentsCard, KeyTermsCard, StatusCard } from "./StudyPanel";
+import { can } from "@/lib/entitlements";
+import { ownClassrooms } from "@/lib/classrooms";
+import { momentText, workLabel, workState } from "@/lib/assignments";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -159,6 +162,37 @@ async function LessonView({ params, searchParams }: Props) {
           select: { score: true },
         })
       : [];
+  // Written work set from this lesson: a student's own, and for a teacher the
+  // open classrooms of this course they could set a new one in.
+  const now = new Date();
+  const [assigned, teaching] = learner
+    ? await Promise.all([
+        prisma.assignmentWork.findMany({
+          where: {
+            learnerId: learner.id,
+            assignment: { lessonId: lesson.id, opensAt: { lte: now }, classroom: { students: { some: { learnerId: learner.id } } } },
+          },
+          orderBy: { assignment: { dueAt: "asc" } },
+          select: { submittedAt: true, score: true, assignment: { select: { id: true, title: true, opensAt: true, dueAt: true } } },
+        }),
+        (await can(learner, "classroom", "update"))
+          ? prisma.classroom.findMany({
+              where: { ...ownClassrooms(learner), courseId: lesson.module.courseId, status: "OPEN" },
+              orderBy: { startDate: "desc" },
+              take: 5,
+              select: { id: true, name: true },
+            })
+          : [],
+      ])
+    : [[], []];
+  const myAssignments = assigned.map(({ assignment: a, ...w }) => ({
+    id: a.id,
+    title: a.title,
+    due: momentText(a.dueAt),
+    status: workLabel(a, w, now),
+    state: workState(a, w, now),
+  }));
+
   const completed = learner
     ? await prisma.lessonProgress.findMany({
         where: { learnerId: learner.id, lessonId: { in: chapter.lessons.map((l) => l.id) } },
@@ -394,6 +428,7 @@ async function LessonView({ params, searchParams }: Props) {
               badge={theme.badge}
             />
           )}
+          {learner && <AssignmentsCard badge={theme.badge} lessonId={lesson.id} mine={myAssignments} teaching={teaching} />}
           <KeyTermsCard terms={terms} badge={theme.badge} />
         </aside>
       </div>

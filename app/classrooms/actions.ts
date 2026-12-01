@@ -197,6 +197,21 @@ export async function closeClassroom(formData: FormData) {
     select: { id: true, learnerId: true, learner: { select: { id: true, name: true, email: true } } },
   });
   if (seats.length === 0) done(path, "error", "A classroom with no students cannot be closed. Delete it instead.");
+  // Work a student has handed in must be graded first, or closing would leave it out of their final grade.
+  const ungraded = await prisma.assignmentWork.count({
+    where: {
+      assignment: { classroomId: classroom.id },
+      learnerId: { in: seats.map((s) => s.learnerId) },
+      submittedAt: { not: null },
+      score: null,
+    },
+  });
+  if (ungraded > 0)
+    done(
+      path,
+      "error",
+      `${ungraded} ${ungraded === 1 ? "piece of handed-in work is" : "pieces of handed-in work are"} still waiting for a grade. Grade them on the Assignments page before closing.`
+    );
   const book = await gradebook(classroom, seats.map((s) => s.learner));
   const finals = seats.map((s) => {
     const row = book.rows.find((r) => r.learnerId === s.learnerId);
@@ -279,17 +294,29 @@ export async function setWeights(formData: FormData) {
       done(path, "error", `Each weight must be a number from 0 to ${MAX_WEIGHT}.`);
     rows.push({ assessmentId: e.id, weight: Math.round(weight * 100) / 100 });
   }
-  if (rows.length > 0 && rows.every((r) => r.weight === 0)) done(path, "error", "At least one exam must count toward the grade.");
-  await prisma.$transaction(
-    rows.map((r) =>
+  // Assignments carry their own weight; the same form can change them.
+  const assignments = await prisma.assignment.findMany({ where: { classroomId: classroom.id }, select: { id: true, weight: true } });
+  const work: { id: number; weight: number }[] = [];
+  for (const a of assignments) {
+    const raw = formData.get(`aweight-${a.id}`);
+    const weight = raw === null ? a.weight : Number(raw);
+    if (!Number.isFinite(weight) || weight < 0 || weight > MAX_WEIGHT)
+      done(path, "error", `Each weight must be a number from 0 to ${MAX_WEIGHT}.`);
+    work.push({ id: a.id, weight: Math.round(weight * 100) / 100 });
+  }
+  if (rows.length + work.length > 0 && [...rows, ...work].every((r) => r.weight === 0))
+    done(path, "error", "At least one exam or assignment must count toward the grade.");
+  await prisma.$transaction([
+    ...rows.map((r) =>
       prisma.classroomExamWeight.upsert({
         where: { classroomId_assessmentId: { classroomId: classroom.id, assessmentId: r.assessmentId } },
         create: { classroomId: classroom.id, ...r },
         update: { weight: r.weight },
       })
-    )
-  );
-  done(path, "ok", "Exam weights saved.");
+    ),
+    ...work.map((a) => prisma.assignment.update({ where: { id: a.id }, data: { weight: a.weight } })),
+  ]);
+  done(path, "ok", "Weights saved.");
 }
 
 const MAX_IMPORT = 500; // students in one roster file

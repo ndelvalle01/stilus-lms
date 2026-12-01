@@ -87,3 +87,43 @@ export function KeyTermsCard({ terms, badge }: { terms: KeyTerm[]; badge: string
     </section>
   );
 }
+
+export type LessonAssignment = { id: number; title: string; due: string; status: string; state: string };
+export type LessonClassroom = { id: number; name: string };
+
+// "Assignments": the written work set from this lesson. A student sees the ones
+// set for them; a teacher sees a link per open classroom to set a new one.
+export function AssignmentsCard(props: { badge: string; lessonId: number; mine: LessonAssignment[]; teaching: LessonClassroom[] }) {
+  const { badge, lessonId, mine, teaching } = props;
+  if (mine.length === 0 && teaching.length === 0) return null;
+  return (
+    <section aria-label="Assignments" className={`${CARD} p-4`}>
+      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge}`}>Assignments</span>
+      {mine.length > 0 && (
+        <ul className="mt-3 space-y-3 text-sm">
+          {mine.map((a) => (
+            <li key={a.id}>
+              <a className="ui-link font-semibold" href={`/assignments/${a.id}`}>{a.title}</a>
+              <span className="mt-0.5 block text-xs text-muted">Due {a.due}</span>
+              <span className={`ui-status ui-work-${a.state} mt-1`}>{a.status}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {teaching.length > 0 && (
+        <div className="mt-3 text-sm">
+          <p className="text-xs text-muted">Set written work from this lesson:</p>
+          <ul className="mt-1 space-y-1">
+            {teaching.map((c) => (
+              <li key={c.id}>
+                <a className="ui-link" href={`/classrooms/${c.id}/assignments?lesson=${lessonId}#new`}>
+                  New assignment for {c.name} →
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}

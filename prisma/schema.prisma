@@ -63,6 +63,7 @@ model Lesson {
   bookmarks Bookmark[]
   pageNotes PageNote[]
   sourcedQuestions Question[] @relation("QuestionSource")
+  assignments Assignment[]
 
   @@unique([moduleId, position])
 }
@@ -151,6 +152,9 @@ model Learner {
   departmentsHeaded Department[] @relation("DepartmentHead")
   collegesLed College[] @relation("CollegeDean")
   universitiesLed University[] @relation("UniversityPresident")
+  assignmentsSet Assignment[] @relation("AssignmentAuthor")
+  assignedWork AssignmentWork[] @relation("AssignmentStudent")
+  gradedWork AssignmentWork[] @relation("AssignmentGrader")
 }
 
 model Enrollment {
@@ -346,6 +350,7 @@ model Classroom {
   closedBy       Learner?        @relation("ClassroomCloser", fields: [closedById], references: [id], onDelete: SetNull)
   students       ClassroomStudent[]
   examWeights    ClassroomExamWeight[]
+  assignments    Assignment[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -380,6 +385,52 @@ model ClassroomExamWeight {
 
   @@unique([classroomId, assessmentId])
   @@index([assessmentId])
+}
+
+// A piece of written work a teacher sets in a classroom, taken from one lesson
+// of the course. It opens on one date and is due on another; work handed in
+// after the due time is accepted and marked late. Its weight is how much it
+// counts toward the classroom grade, alongside the exams.
+model Assignment {
+  id           Int       @id @default(autoincrement())
+  classroomId  Int
+  lessonId     Int
+  title        String
+  instructions String
+  opensAt      DateTime
+  dueAt        DateTime
+  weight       Float     @default(1)
+  createdById  Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+  classroom    Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  lesson       Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdBy    Learner?  @relation("AssignmentAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  work         AssignmentWork[]
+
+  @@index([classroomId])
+  @@index([lessonId])
+}
+
+// One student's copy of an assignment: a row exists for each student it was
+// assigned to. It holds their answer (a draft until handed in) and, once the
+// teacher has graded it, the score as a percent and any feedback.
+model AssignmentWork {
+  id           Int        @id @default(autoincrement())
+  assignmentId Int
+  learnerId    Int
+  answer       String     @default("")
+  submittedAt  DateTime? // when it was handed in; null while it is still a draft
+  score        Float? // percent, 0 to 100; null until graded
+  feedback     String?
+  gradedAt     DateTime?
+  gradedById   Int?
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  learner      Learner    @relation("AssignmentStudent", fields: [learnerId], references: [id], onDelete: Cascade)
+  gradedBy     Learner?   @relation("AssignmentGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+
+  @@unique([assignmentId, learnerId])
+  @@index([learnerId])
 }
 
 // A department groups courses, such as the Science Department. Classrooms belong
