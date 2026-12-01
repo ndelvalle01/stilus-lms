@@ -38,12 +38,12 @@ async function Account({ params, searchParams }: Props) {
   return (
     <>
       <Banner
-        crumbs={[{ label: "Users and entitlements", href: "/admin" }]}
+        crumbs={[{ label: "Accounts", href: "/admin/users" }]}
         title={account.name}
         subtitle={`${account.email} · ${ROLE_LABEL[role]} · created ${account.createdAt.toISOString().slice(0, 10)}${
           account.createdBy ? ` by ${account.createdBy.name}` : ""
         }`}
-        tabs={[{ label: "← All accounts", href: "/admin" }]}
+        tabs={[{ label: "← All accounts", href: "/admin/users" }]}
         bar="ui-accent-bar"
       />
       <main className="ui-rise mx-auto w-full max-w-4xl space-y-6 px-6 py-8">

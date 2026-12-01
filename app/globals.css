@@ -909,7 +909,7 @@ a:hover > .rm-box, a:focus-visible > .rm-box { stroke-width: 3.2; }
 @media (max-width: 40rem) { .ch-row { grid-template-columns: minmax(0, 1fr) 4.75rem; } .ch-row > .ch-tracks, .ch-scale { grid-column: 1 / -1; grid-row: 2; } .ch-scale { display: none; } }
 
 
-/* ---------- Campus: the parent of Universities, Colleges, Departments and Classrooms ---------- */
+/* ---------- Parents in the staff bar (Teaching, Campus, Administration) and their pages ---------- */
 /* In the staff bar: the parent link, with its pages listed beneath on hover or keyboard focus. */
 .ui-group { position: relative; display: inline-flex; }
 .ui-group-caret { font-size: 0.7rem; }

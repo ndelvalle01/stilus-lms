@@ -10,7 +10,7 @@ import { STATUS_LABEL } from "./rules";
 
 type Props = { searchParams: Promise<{ course?: string; ok?: string; error?: string }> };
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
-const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
+const CRUMBS = [{ label: "Teaching", href: "/teaching" }];
 
 type Row = {
   id: number;

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getCurrentLearner } from "@/lib/auth";
-import { ROLE_LABEL, asRole, can } from "@/lib/entitlements";
+import { ROLE_LABEL, asRole } from "@/lib/entitlements";
 import { PLATFORM_OWNER, PLATFORM_YEAR } from "@/lib/site";
 import { logout } from "@/app/account/actions";
 import CommandPalette from "./CommandPalette";
@@ -8,6 +8,7 @@ import Logo from "./Logo";
 import NavLinks from "./NavLinks";
 import ThemePicker from "./ThemePicker";
 import { CAMPUS, campusLinks } from "@/lib/campus";
+import { ADMINISTRATION, TEACHING, adminLinks, teachingLinks } from "@/lib/menus";
 
 async function AccountBar() {
   const learner = await getCurrentLearner();
@@ -32,41 +33,45 @@ async function AccountBar() {
   );
 }
 
-// A second, slim bar for teachers and the Admin, with the pages only they use.
+// One parent in the staff bar. A single page is linked directly; two or more sit
+// under the parent, which opens its own page and lists them on hover or focus.
+function MenuGroup({ parent, links }: { parent: { href: string; label: string }; links: { id: string; href: string; label: string }[] }) {
+  if (links.length === 0) return null;
+  if (links.length === 1) return <a className="ui-top-link" href={links[0].href}>{links[0].label}</a>;
+  return (
+    <div className="ui-group">
+      <a className="ui-top-link" href={parent.href} aria-haspopup="true">
+        {parent.label} <span className="ui-group-caret" aria-hidden="true">▾</span>
+      </a>
+      <ul className="ui-group-menu" aria-label={`${parent.label} pages`}>
+        {links.map((link) => (
+          <li key={link.id}>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// A second, slim bar for teachers and the Admin, with the pages only they use,
+// grouped under three parents: Teaching, Campus and Administration.
 async function StaffBar() {
   const learner = await getCurrentLearner();
   if (!learner) return null;
-  const [teach, campus, reports, users, table] = await Promise.all([
-    can(learner, "exam", "read"),
+  const [teaching, campus, administration] = await Promise.all([
+    teachingLinks(learner),
     campusLinks(learner),
-    can(learner, "report", "read"),
-    can(learner, "user", "read"),
-    can(learner, "entitlement", "read"),
+    adminLinks(learner),
   ]);
-  if (!teach && campus.length === 0 && !reports && !users && !table) return null;
+  if (teaching.length + campus.length + administration.length === 0) return null;
   return (
     <nav aria-label="Teaching and administration" className="ui-staff">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
         <span className={`ui-role ui-role-${asRole(learner.role).toLowerCase()}`}>{ROLE_LABEL[asRole(learner.role)]}</span>
-        {teach && <a className="ui-top-link" href="/teach">Exam Builder</a>}
-        {/* One Campus page alone is linked directly; two or more sit under the Campus parent. */}
-        {campus.length === 1 && <a className="ui-top-link" href={campus[0].href}>{campus[0].label}</a>}
-        {campus.length > 1 && (
-          <div className="ui-group">
-            <a className="ui-top-link" href={CAMPUS.href} aria-haspopup="true">
-              {CAMPUS.label} <span className="ui-group-caret" aria-hidden="true">▾</span>
-            </a>
-            <ul className="ui-group-menu" aria-label={`${CAMPUS.label} pages`}>
-              {campus.map((link) => (
-                <li key={link.id}>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {reports && <a className="ui-top-link" href="/reports">Reports</a>}
-        {(users || table) && <a className="ui-top-link" href="/admin">{table ? "Users and entitlements" : "Accounts"}</a>}
+        <MenuGroup parent={TEACHING} links={teaching} />
+        <MenuGroup parent={CAMPUS} links={campus} />
+        <MenuGroup parent={ADMINISTRATION} links={administration} />
       </div>
     </nav>
   );

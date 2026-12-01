@@ -7,7 +7,7 @@ import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { reportViewer } from "./access";
 
-const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
+const CRUMBS = [{ label: "Teaching", href: "/teaching" }];
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
 
 async function Reports() {

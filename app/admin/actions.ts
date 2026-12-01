@@ -8,7 +8,8 @@ import { assignableCourses, manages } from "./manage";
 
 
 // Returns to a page with a message shown at the top.
-function done(kind: "ok" | "error", message: string, path = "/admin"): never {
+const TABLE = "/admin/entitlements";
+function done(kind: "ok" | "error", message: string, path = "/admin/users"): never {
   redirect(`${path}?${kind}=${encodeURIComponent(message)}`);
 }
 
@@ -109,11 +110,11 @@ export async function resetPassword(formData: FormData) {
 // Saves one row of the entitlements table: a role's five switches for a resource.
 export async function saveEntitlement(formData: FormData) {
   const me = await requireLearner();
-  if (!(await can(me, "entitlement", "update"))) done("error", "Your role does not allow changing entitlements.");
+  if (!(await can(me, "entitlement", "update"))) done("error", "Your role does not allow changing entitlements.", TABLE);
   const role = formData.get("role");
   const resource = String(formData.get("resource"));
-  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Only the Teacher and Student rows can be changed.");
-  if (!RESOURCES.some((r) => r.id === resource)) done("error", "Unknown resource.");
+  if (role !== "LEARNER" && role !== "TEACHER") done("error", "Only the Teacher and Student rows can be changed.", TABLE);
+  if (!RESOURCES.some((r) => r.id === resource)) done("error", "Unknown resource.", TABLE);
   const switches = {
     canCreate: false,
     canRead: false,
@@ -127,5 +128,5 @@ export async function saveEntitlement(formData: FormData) {
     update: switches,
     create: { role, resource, ...switches },
   });
-  done("ok", "Entitlements saved.");
+  done("ok", "Entitlements saved.", TABLE);
 }
