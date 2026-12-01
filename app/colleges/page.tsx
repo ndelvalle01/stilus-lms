@@ -33,7 +33,7 @@ async function Colleges({ searchParams }: Props) {
   return (
     <>
       <Banner
-        crumbs={[{ label: "Stilus LMS", href: "/" }]}
+        crumbs={[{ label: "Campus", href: "/campus" }]}
         title="Colleges"
         subtitle="Related departments grouped into colleges, with results rolled up from students to classrooms, courses, departments and colleges."
         tabs={[{ label: "⌂ Course Library", href: "/" }, { label: "Departments", href: "/departments" }, { label: "Classrooms", href: "/classrooms" }]}

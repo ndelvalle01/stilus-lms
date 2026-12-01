@@ -908,3 +908,31 @@ a:hover > .rm-box, a:focus-visible > .rm-box { stroke-width: 3.2; }
 .ch-scale { font-size: 0.7rem; color: var(--muted); margin-top: -0.35rem; }
 @media (max-width: 40rem) { .ch-row { grid-template-columns: minmax(0, 1fr) 4.75rem; } .ch-row > .ch-tracks, .ch-scale { grid-column: 1 / -1; grid-row: 2; } .ch-scale { display: none; } }
 
+
+/* ---------- Campus: the parent of Universities, Colleges, Departments and Classrooms ---------- */
+/* In the staff bar: the parent link, with its pages listed beneath on hover or keyboard focus. */
+.ui-group { position: relative; display: inline-flex; }
+.ui-group-caret { font-size: 0.7rem; }
+.ui-group-menu {
+  position: absolute; top: 100%; left: -0.75rem; z-index: 55; min-width: 11rem; margin: 0; padding: 0.35rem;
+  list-style: none; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+  visibility: hidden; opacity: 0; transform: translateY(-2px); transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s;
+}
+/* A strip above the list so the pointer can travel from the link to the list without it closing. */
+.ui-group-menu::before { content: ""; position: absolute; inset: -0.5rem 0 100% 0; }
+.ui-group:hover .ui-group-menu, .ui-group:focus-within .ui-group-menu { visibility: visible; opacity: 1; transform: none; }
+.ui-group-menu a { display: block; padding: 0.4rem 0.75rem; border-radius: calc(var(--radius-sm) - 2px); color: var(--ink); white-space: nowrap; }
+.ui-group-menu a:hover, .ui-group-menu a:focus-visible { background: var(--soft); color: var(--accent-text); outline: none; }
+/* On the Campus page */
+.ui-campus-card { transition: border-color 0.15s ease, transform 0.15s ease; }
+.ui-campus-card:hover { transform: translateY(-2px); }
+.ui-ladder { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ui-ladder li {
+  display: inline-flex; align-items: center; padding: 0.3rem 0.85rem; border-radius: 999px;
+  background: var(--soft); border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600;
+}
+.ui-ladder li { position: relative; }
+.ui-ladder li + li { margin-left: 1.1rem; }
+.ui-ladder li + li::before { content: "›"; position: absolute; left: -1.15rem; color: var(--muted); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .ui-group-menu, .ui-campus-card { transition: none; } }

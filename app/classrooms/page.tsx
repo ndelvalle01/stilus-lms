@@ -10,7 +10,7 @@ import { assignableCourses } from "@/app/admin/manage";
 import { createClassroom } from "./actions";
 
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
-const CRUMBS = [{ label: "Stilus LMS", href: "/" }];
+const CRUMBS = [{ label: "Campus", href: "/campus" }];
 const HOME = [{ label: "⌂ Course Library", href: "/" }];
 
 async function Classrooms({ searchParams }: Props) {

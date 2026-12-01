@@ -7,9 +7,7 @@ import CommandPalette from "./CommandPalette";
 import Logo from "./Logo";
 import NavLinks from "./NavLinks";
 import ThemePicker from "./ThemePicker";
-import { headsAny } from "@/lib/departments";
-import { deanOfAny } from "@/lib/colleges";
-import { presidentOfAny } from "@/lib/universities";
+import { CAMPUS, campusLinks } from "@/lib/campus";
 
 async function AccountBar() {
   const learner = await getCurrentLearner();
@@ -38,26 +36,35 @@ async function AccountBar() {
 async function StaffBar() {
   const learner = await getCurrentLearner();
   if (!learner) return null;
-  const [teach, classrooms, departments, colleges, universities, reports, users, table] = await Promise.all([
+  const [teach, campus, reports, users, table] = await Promise.all([
     can(learner, "exam", "read"),
-    can(learner, "classroom", "read"),
-    can(learner, "department", "read").then((all) => all || headsAny(learner)),
-    can(learner, "college", "read").then((all) => all || deanOfAny(learner)),
-    can(learner, "university", "read").then((all) => all || presidentOfAny(learner)),
+    campusLinks(learner),
     can(learner, "report", "read"),
     can(learner, "user", "read"),
     can(learner, "entitlement", "read"),
   ]);
-  if (!teach && !classrooms && !departments && !colleges && !universities && !reports && !users && !table) return null;
+  if (!teach && campus.length === 0 && !reports && !users && !table) return null;
   return (
     <nav aria-label="Teaching and administration" className="ui-staff">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
         <span className={`ui-role ui-role-${asRole(learner.role).toLowerCase()}`}>{ROLE_LABEL[asRole(learner.role)]}</span>
         {teach && <a className="ui-top-link" href="/teach">Exam Builder</a>}
-        {classrooms && <a className="ui-top-link" href="/classrooms">Classrooms</a>}
-        {departments && <a className="ui-top-link" href="/departments">Departments</a>}
-        {colleges && <a className="ui-top-link" href="/colleges">Colleges</a>}
-        {universities && <a className="ui-top-link" href="/universities">Universities</a>}
+        {/* One Campus page alone is linked directly; two or more sit under the Campus parent. */}
+        {campus.length === 1 && <a className="ui-top-link" href={campus[0].href}>{campus[0].label}</a>}
+        {campus.length > 1 && (
+          <div className="ui-group">
+            <a className="ui-top-link" href={CAMPUS.href} aria-haspopup="true">
+              {CAMPUS.label} <span className="ui-group-caret" aria-hidden="true">▾</span>
+            </a>
+            <ul className="ui-group-menu" aria-label={`${CAMPUS.label} pages`}>
+              {campus.map((link) => (
+                <li key={link.id}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {reports && <a className="ui-top-link" href="/reports">Reports</a>}
         {(users || table) && <a className="ui-top-link" href="/admin">{table ? "Users and entitlements" : "Accounts"}</a>}
       </div>
