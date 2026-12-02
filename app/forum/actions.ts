@@ -21,11 +21,12 @@ export async function startThread(formData: FormData) {
   const body = box(formData, "body", MAX_BODY);
   if (!title) go(list, "error", "Give the thread a title.", "#start");
   if (!body) go(list, "error", "Write the first message.", "#start");
-  // A chapter is kept only when it belongs to this classroom's course.
+  // Every thread is about a chapter, and it must be one of this classroom's course.
   const moduleId = Number(formData.get("moduleId")) || 0;
   const chapter = moduleId ? await prisma.module.findFirst({ where: { id: moduleId, courseId: a.classroom.course.id }, select: { id: true } }) : null;
+  if (!chapter) go(list, "error", "Choose the chapter the thread is about.", "#start");
   const thread = await prisma.forumThread.create({
-    data: { classroomId: a.classroom.id, moduleId: chapter?.id ?? null, title, authorId: a.me.id, posts: { create: { authorId: a.me.id, body } } },
+    data: { classroomId: a.classroom.id, moduleId: chapter.id, title, authorId: a.me.id, posts: { create: { authorId: a.me.id, body } } },
   });
   go(`${list}/${thread.id}`, "ok", "Thread started.");
 }

@@ -109,9 +109,9 @@ async function Forum({ params, searchParams }: Props) {
                   <input name="title" required maxLength={MAX_TITLE} className="ui-input mt-1" />
                 </label>
                 <label className="block text-sm">
-                  <span className="ui-label">Chapter <span className="font-normal normal-case text-muted">(optional)</span></span>
-                  <select name="moduleId" defaultValue={only?.id ?? ""} className="ui-input mt-1">
-                    <option value="">General</option>
+                  <span className="ui-label">Chapter</span>
+                  <select name="moduleId" required defaultValue={only?.id ?? ""} className="ui-input mt-1">
+                    <option value="" disabled>Choose a chapter</option>
                     {chapters.map((c) => (
                       <option key={c.id} value={c.id}>{c.position}. {c.title}</option>
                     ))}

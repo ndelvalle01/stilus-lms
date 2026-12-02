@@ -31,7 +31,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
 | Announcements | A classroom's teacher posts notices for everyone in it, and can pin, edit and delete them. Students read them on their own Announcements page and see a count of new ones on the course page. |
-| Forum | Each classroom has a forum where its students and teacher start threads and reply. Threads can be tagged with a chapter. The teacher moderates: delete any post, pin or lock a thread. |
+| Forum | Each classroom has a forum where its students and teacher start threads and reply. Every thread is tagged with a chapter. The teacher moderates: delete any post, pin or lock a thread. |
 | Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
 | Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
 | Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
@@ -572,7 +572,7 @@ Each classroom has a forum at `/forum/<classroom id>`: **Forum** in the classroo
 | A department head, dean or president who can view the classroom | Read only. |
 | Anyone else | Not found. |
 
-- **Threads.** A thread has a title, an opening message and, optionally, a chapter of the course. Once any thread carries a chapter, the forum shows chapter filters. Pinned threads come first, then the most recently active.
+- **Threads.** A thread has a title, an opening message and the chapter of the course it is about; the chapter must be chosen. The forum shows a filter for each chapter that has a thread. Pinned threads come first, then the most recently active.
 - **Posts.** Plain text with line breaks kept. A teacher's posts carry a **Teacher** label. An edited post shows when it was edited. The opening post is removed only by deleting its thread.
 - **New activity.** A thread is marked **New** when someone else has posted in it since the person last opened the forum, and a student's course page shows the count.
 - **Closing.** When the classroom is closed the forum stays readable and takes no more posts or changes.
