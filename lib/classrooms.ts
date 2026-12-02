@@ -130,8 +130,10 @@ export async function myClassrooms(person: Person, courseId: number) {
     orderBy: [{ classroom: { status: "asc" } }, { classroom: { startDate: "desc" } }],
     select: {
       finalAverage: true,
+      announcementsSeenAt: true,
       classroom: {
         select: {
+          announcements: { select: { createdAt: true } },
           id: true,
           code: true,
           name: true,
@@ -144,7 +146,13 @@ export async function myClassrooms(person: Person, courseId: number) {
       },
     },
   });
-  return seats.map((s) => ({ ...s.classroom, teacher: s.classroom.teacher.name, finalAverage: s.finalAverage }));
+  return seats.map(({ classroom: { announcements, ...c }, ...s }) => ({
+    ...c,
+    teacher: c.teacher.name,
+    finalAverage: s.finalAverage,
+    // Announcements posted since the student last opened the classroom's announcements page.
+    newAnnouncements: announcements.filter((a) => !s.announcementsSeenAt || a.createdAt > s.announcementsSeenAt).length,
+  }));
 }
 
 // Where an open classroom stands against its dates today, in words.

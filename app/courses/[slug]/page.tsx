@@ -194,6 +194,9 @@ async function Landing({ params }: { params: Params }) {
                   ? timingText(c.startDate, c.endDate) + paceNote(c)
                   : `closed${c.closedAt ? ` ${dayText(c.closedAt)}` : ""} · your end of course average: ${scoreText(c.finalAverage)}`}
               </span>
+              <a className="ui-crumb" href={`/announcements/${c.id}`}>
+                Announcements{c.newAnnouncements > 0 && <strong> ({c.newAnnouncements} new)</strong>} →
+              </a>
               <a className="ui-crumb" href={`/syllabus/${c.id}`}>Syllabus →</a>
               <a className="ui-crumb" href={`/grades/${c.id}`}>My grades →</a>
               <a className="ui-crumb" href="/assignments">My assignments →</a>

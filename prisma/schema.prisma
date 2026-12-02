@@ -155,6 +155,7 @@ model Choice {
 model Learner {
   addedReferences LessonReference[] @relation("ReferenceAuthor")
   editedSyllabi Syllabus[] @relation("SyllabusEditor")
+  announcements Announcement[] @relation("AnnouncementAuthor")
   id          Int          @id @default(autoincrement())
   email       String       @unique
   name        String
@@ -384,6 +385,7 @@ model Classroom {
   examWeights    ClassroomExamWeight[]
   assignments    Assignment[]
   syllabus       Syllabus?
+  announcements  Announcement[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -399,6 +401,7 @@ model ClassroomStudent {
   finalAverage     Float? // end of course average: the student's exam score for the course at closing
   finalExamsTaken  Int?
   finalExamsPassed Int?
+  announcementsSeenAt DateTime? // when the student last opened the classroom's announcements
   classroom        Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   learner          Learner   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
 
@@ -408,6 +411,22 @@ model ClassroomStudent {
 
 // How much one exam counts toward the grade in one classroom. An exam with no
 // row here counts 1, so every exam counts equally until the teacher sets weights.
+// A notice a teacher posts to everyone in a classroom. Pinned ones stay on top.
+model Announcement {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  title       String
+  body        String
+  pinned      Boolean   @default(false)
+  authorId    Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  author      Learner?  @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([classroomId, createdAt])
+}
+
 // The syllabus of one classroom. Only the parts a teacher writes are stored;
 // dates, graded work, weights and the weekly schedule are worked out from the
 // classroom each time the syllabus is shown. Students see it once it is published.
