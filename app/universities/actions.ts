@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { can, type Action } from "@/lib/entitlements";
+import { MAX_STATEMENTS } from "@/lib/syllabus";
 
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, max);
 
@@ -63,6 +64,17 @@ export async function updateUniversity(formData: FormData) {
   }
   await prisma.university.update({ where: { id: u.id }, data: { name, presidentId } });
   done(path, "ok", "University saved.");
+}
+
+// Saves the statements every syllabus in the university carries, such as
+// academic integrity and accommodations. Written once here, shown on each syllabus.
+export async function saveStatements(formData: FormData) {
+  const u = await university(formData);
+  const path = `/universities/${u.id}`;
+  await allowed("update", path);
+  const syllabusStatements = String(formData.get("syllabusStatements") ?? "").replace(/\r\n/g, "\n").trim().slice(0, MAX_STATEMENTS);
+  await prisma.university.update({ where: { id: u.id }, data: { syllabusStatements } });
+  done(path, "ok", syllabusStatements ? "Syllabus statements saved. Every syllabus in this university now shows them." : "Syllabus statements cleared.");
 }
 
 // Sets which colleges belong to the university: ticked colleges move in (from

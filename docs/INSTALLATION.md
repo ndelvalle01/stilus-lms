@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · Nelson Del Valle
 
-> This copy in the repository is the current version of the guide, last updated on 2026-12-01.
+> This copy in the repository is the current version of the guide, last updated on 2026-12-02.
 
 ## Purpose and audience
 
@@ -29,6 +29,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
 | Lesson references | A reference page for every lesson: the sources the book cites, its further-reading list, the outside links in its text, how to cite the lesson, and references added by teachers. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
+| Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
 | Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
 | Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
 | Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
@@ -520,6 +521,31 @@ Reports are worked out from records the platform already keeps; nothing new is c
 
 The end date does not close a classroom by itself; the list marks a classroom that is past its end date so the teacher can close it. The `classrooms` migration adds two tables, `Classroom` and `ClassroomStudent`; the `gradebook` migration adds `ClassroomExamWeight`. Dates and "today" on these pages are in UTC.
 
+### Syllabus
+
+Each classroom has a **Syllabus** page, beside Roster in the classroom's tabs. Its sections follow the components university syllabus policies commonly require.
+
+| Section | Where it comes from |
+| --- | --- |
+| Course information | The classroom's name and dates, and the course's estimated study hours. |
+| Instructor | The teacher's name; contact details and office hours are typed. |
+| Course description | Typed. A starting paragraph is offered. |
+| Learning outcomes | Typed, one per line. The starting list is the book's first learning objective for each chapter, up to twelve. |
+| Required materials | The course's OpenStax book, its link and license; other materials are typed. |
+| Graded work | Every published chapter exam and every assignment that counts, with its share of the final grade from the Gradebook's weights. |
+| Grading scale | Typed. A standard A to F scale and the course's pass mark are offered. |
+| Schedule | One row per week of the classroom. Each chapter sits in the week Pacing says it should be finished, with its exam; each assignment sits in the week it is due. |
+| Course policies | Typed. |
+| University statements | Written once on the university's page, under **Syllabus statements**, and shown on every syllabus of that university's courses. A course not placed in a university has none. |
+| Changes to this syllabus | A fixed notice. |
+
+- **Writing and publishing.** Only the classroom's teacher and the Admin see the form. **Save without publishing** keeps a draft; **Save and publish to students** makes it visible; a published syllabus can be withdrawn. In typed text, a blank line separates paragraphs and a short line on its own becomes a heading.
+- **Always current.** Only the typed parts are stored. Changing the classroom's dates, an exam weight or an assignment changes the syllabus the next time it is opened.
+- **Students.** A student opens it from **Syllabus →** on the course page or from My grades, at `/syllabus/<classroom id>`, and only for a classroom they sit in. Until it is published they are told it is not ready.
+- **Printing.** **Print or save as PDF** prints the document alone, without the site's menus or the form.
+
+The `syllabus` migration adds the `Syllabus` table and the `syllabusStatements` column on universities.
+
 ### Assignments
 
 An assignment is written work a teacher sets in a classroom, taken from one lesson of the course. Each classroom has an **Assignments** page; a lesson page also offers the teacher a link that opens the form with that lesson chosen.
@@ -594,7 +620,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these twenty checks.
+A working install passes these twenty-one checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -616,6 +642,7 @@ A working install passes these twenty checks.
 - [ ] Signed in as the Admin, the staff bar shows **Teaching**, **Campus** and **Administration**; each lists its pages when pointed at and opens a page of cards when clicked.
 - [ ] In a classroom with a student, a Teacher sets an assignment from a lesson; signed in as that Student, it appears on **My assignments** and can be handed in; the Teacher's grade then shows in the classroom's Gradebook and on the Student's **My grades**.
 - [ ] **References** on a lesson opens its reference page; a Teacher with the course adds a reference there, and a Student in the course sees it but has no form to add one.
+- [ ] A Teacher opens a classroom's **Syllabus**, saves and publishes it; a Student in that classroom then reads it from **Syllabus →** on the course page, with a week-by-week schedule covering the classroom's dates.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 

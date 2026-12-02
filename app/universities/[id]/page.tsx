@@ -9,7 +9,8 @@ import type { Tally } from "@/lib/departments";
 import Banner from "@/app/Banner";
 import { BarList } from "@/app/Charts";
 import { PanelsSkeleton } from "@/app/Skeletons";
-import { assignColleges, deleteUniversity, updateUniversity } from "@/app/universities/actions";
+import { assignColleges, deleteUniversity, saveStatements, updateUniversity } from "@/app/universities/actions";
+import { MAX_STATEMENTS } from "@/lib/syllabus";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> };
 
@@ -22,6 +23,7 @@ async function University({ params, searchParams }: Props) {
   const [u] = await universityRollup({ id, ...(await visibleUniversities(me)) });
   if (!u) notFound();
   const { ok, error } = await searchParams;
+  const statements = (await prisma.university.findUnique({ where: { id: u.id }, select: { syllabusStatements: true } }))?.syllabusStatements ?? "";
   const [mayUpdate, mayAssign, mayDelete] = await Promise.all([
     can(me, "university", "update"),
     can(me, "university", "assign"),
@@ -207,6 +209,25 @@ async function University({ params, searchParams }: Props) {
                 </label>
               </div>
               <button className="ui-btn-ghost mt-4">Save</button>
+            </form>
+          </section>
+        )}
+
+        {mayUpdate && (
+          <section id="statements" aria-labelledby="statements-heading" className="ui-card scroll-mt-6 p-6">
+            <h2 id="statements-heading" className="text-xl font-bold">Syllabus statements</h2>
+            <p className="mt-1 text-sm text-muted">
+              Written once here and shown at the end of every classroom syllabus in this university: academic
+              integrity, accommodations, attendance and the like. Leave a blank line between statements; a short
+              line on its own becomes a heading.
+            </p>
+            <form action={saveStatements} className="mt-4">
+              <input type="hidden" name="universityId" value={u.id} />
+              <label className="block text-sm">
+                <span className="sr-only">Syllabus statements</span>
+                <textarea name="syllabusStatements" rows={10} maxLength={MAX_STATEMENTS} defaultValue={statements} className="ui-input" />
+              </label>
+              <button className="ui-btn-ghost mt-4">Save statements</button>
             </form>
           </section>
         )}

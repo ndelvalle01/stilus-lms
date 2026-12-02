@@ -154,6 +154,7 @@ model Choice {
 
 model Learner {
   addedReferences LessonReference[] @relation("ReferenceAuthor")
+  editedSyllabi Syllabus[] @relation("SyllabusEditor")
   id          Int          @id @default(autoincrement())
   email       String       @unique
   name        String
@@ -381,6 +382,7 @@ model Classroom {
   students       ClassroomStudent[]
   examWeights    ClassroomExamWeight[]
   assignments    Assignment[]
+  syllabus       Syllabus?
 
   @@index([courseId])
   @@index([teacherId])
@@ -405,6 +407,26 @@ model ClassroomStudent {
 
 // How much one exam counts toward the grade in one classroom. An exam with no
 // row here counts 1, so every exam counts equally until the teacher sets weights.
+// The syllabus of one classroom. Only the parts a teacher writes are stored;
+// dates, graded work, weights and the weekly schedule are worked out from the
+// classroom each time the syllabus is shown. Students see it once it is published.
+model Syllabus {
+  id           Int       @id @default(autoincrement())
+  classroomId  Int       @unique
+  description  String    @default("")
+  outcomes     String    @default("") // one learning outcome per line
+  contact      String    @default("")
+  officeHours  String    @default("")
+  materials    String    @default("") // anything needed beyond the course's book
+  gradingScale String    @default("")
+  policies     String    @default("")
+  publishedAt  DateTime?
+  updatedAt    DateTime  @default(now()) @updatedAt
+  updatedById  Int?
+  classroom    Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  updatedBy    Learner?  @relation("SyllabusEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
 model ClassroomExamWeight {
   id           Int        @id @default(autoincrement())
   classroomId  Int
@@ -510,6 +532,7 @@ model University {
   createdAt   DateTime  @default(now())
   president   Learner?  @relation("UniversityPresident", fields: [presidentId], references: [id], onDelete: SetNull)
   colleges    College[]
+  syllabusStatements String @default("") // statements every syllabus in this university carries
 
   @@index([presidentId])
 }

@@ -974,3 +974,33 @@ ul.ref-list { list-style: disc; }
 .ref-further { margin-top: 0.5rem; overflow-wrap: anywhere; }
 .ref-further h3, .ref-further h4 { margin-top: 1.25rem; font-size: 1rem; font-weight: 700; }
 .ref-further p { margin-top: 0.6rem; }
+
+/* ---------- syllabus ---------- */
+.syllabus { line-height: 1.6; }
+.syllabus-home { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.syllabus-title { margin-top: 0.25rem; font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
+.syllabus-sub { margin-top: 0.25rem; color: var(--muted); }
+.syllabus section { margin-top: 2rem; }
+.syllabus-h { border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; font-size: 1.15rem; font-weight: 700; }
+.syllabus section > h3:not(.syllabus-h) { margin-top: 1rem; font-weight: 700; }
+.syllabus section > p { margin-top: 0.7rem; }
+.syllabus section > ul { margin-top: 0.5rem; list-style: disc; padding-left: 1.4rem; }
+.syllabus section > ul li + li { margin-top: 0.25rem; }
+.syllabus a { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
+.syllabus-facts { margin-top: 0.7rem; display: grid; gap: 0.35rem; }
+.syllabus-facts > div { display: grid; grid-template-columns: 11rem 1fr; gap: 0.75rem; }
+.syllabus-facts dt { color: var(--muted); }
+.syllabus-table { margin-top: 0.8rem; width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.syllabus-table th, .syllabus-table td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+.syllabus-table th { background: var(--soft); font-weight: 700; }
+@media (max-width: 640px) { .syllabus-facts > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* Printing a syllabus: the document alone, black on white. */
+@media print {
+  .no-print, .ui-top, .ui-staff, .ui-legal, .ui-hero, .ui-toast-area, nextjs-portal { display: none !important; }
+  body { background: #fff !important; }
+  .syllabus { border: 0 !important; box-shadow: none !important; padding: 0 !important; color: #000; }
+  .syllabus-h { break-after: avoid; }
+  .syllabus-table tr { break-inside: avoid; }
+  .syllabus-table th { background: #eee !important; }
+}

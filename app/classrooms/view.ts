@@ -30,6 +30,7 @@ export async function classroomView(idParam: string) {
   const tabs = [
     { label: "← All classrooms", href: "/classrooms" },
     { label: "Roster", href: base },
+    { label: "Syllabus", href: `${base}/syllabus` },
     { label: "Assignments", href: `${base}/assignments` },
     { label: "Gradebook", href: `${base}/gradebook` },
     { label: "Grades and charts", href: `${base}/grades` },
