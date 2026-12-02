@@ -30,7 +30,7 @@ async function MySyllabus({ params }: Props) {
         crumbs={[{ label: data.course.title, href: course }]}
         title="Syllabus"
         subtitle={`${withId(data.classroom)} · taught by ${data.teacher.name} · ${data.classroom.dates}${published ? ` · published ${dayText(published)}` : ""}`}
-        tabs={[{ label: "⌂ Course home", href: course }, { label: "Announcements", href: `/announcements/${seat.id}` }, { label: "My grades", href: `/grades/${seat.id}` }, { label: "My assignments", href: "/assignments" }]}
+        tabs={[{ label: "⌂ Course home", href: course }, { label: "Announcements", href: `/announcements/${seat.id}` }, { label: "Discussion", href: `/forum/${seat.id}` }, { label: "My grades", href: `/grades/${seat.id}` }, { label: "My assignments", href: "/assignments" }]}
         bar="ui-accent-bar"
       />
       <main className="ui-rise mx-auto w-full max-w-5xl space-y-6 px-6 py-8">

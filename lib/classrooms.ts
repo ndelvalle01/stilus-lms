@@ -134,6 +134,10 @@ export async function myClassrooms(person: Person, courseId: number) {
       classroom: {
         select: {
           announcements: { select: { createdAt: true } },
+          forumThreads: {
+            select: { lastPostAt: true, posts: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1, select: { authorId: true } } },
+          },
+          forumVisits: { where: { learnerId: person.id }, select: { seenAt: true } },
           id: true,
           code: true,
           name: true,
@@ -146,7 +150,11 @@ export async function myClassrooms(person: Person, courseId: number) {
       },
     },
   });
-  return seats.map(({ classroom: { announcements, ...c }, ...s }) => ({
+  return seats.map(({ classroom: { announcements, forumThreads, forumVisits, ...c }, ...s }) => ({
+    // Forum threads with someone else's post since the student last opened the forum.
+    newThreads: forumThreads.filter(
+      (t) => t.posts[0]?.authorId !== person.id && (!forumVisits[0] || t.lastPostAt > forumVisits[0].seenAt)
+    ).length,
     ...c,
     teacher: c.teacher.name,
     finalAverage: s.finalAverage,

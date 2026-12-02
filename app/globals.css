@@ -1004,3 +1004,8 @@ ul.ref-list { list-style: disc; }
   .syllabus-table tr { break-inside: avoid; }
   .syllabus-table th { background: #eee !important; }
 }
+
+/* ---------- classroom forum ---------- */
+.forum-list > li { padding: 0.85rem 0; }
+.forum-list > li + li { border-top: 1px solid var(--line); }
+.forum-staff { border-left: 4px solid var(--accent); }

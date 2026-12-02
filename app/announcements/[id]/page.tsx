@@ -54,6 +54,7 @@ async function MyAnnouncements({ params }: Props) {
         subtitle={`${withId(classroom)} · taught by ${classroom.teacher.name} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)}${fresh > 0 ? ` · ${fresh} new` : ""}`}
         tabs={[
           { label: "⌂ Course home", href: course },
+          { label: "Discussion", href: `/forum/${classroom.id}` },
           { label: "Syllabus", href: `/syllabus/${classroom.id}` },
           { label: "My grades", href: `/grades/${classroom.id}` },
           { label: "My assignments", href: "/assignments" },

@@ -35,6 +35,7 @@ model Course {
 }
 
 model Module {
+  forumThreads ForumThread[]
   id          Int          @id @default(autoincrement())
   courseId    Int
   position    Int
@@ -156,6 +157,9 @@ model Learner {
   addedReferences LessonReference[] @relation("ReferenceAuthor")
   editedSyllabi Syllabus[] @relation("SyllabusEditor")
   announcements Announcement[] @relation("AnnouncementAuthor")
+  forumThreads ForumThread[] @relation("ForumThreadAuthor")
+  forumPosts ForumPost[] @relation("ForumPostAuthor")
+  forumVisits ForumVisit[]
   id          Int          @id @default(autoincrement())
   email       String       @unique
   name        String
@@ -386,6 +390,8 @@ model Classroom {
   assignments    Assignment[]
   syllabus       Syllabus?
   announcements  Announcement[]
+  forumThreads   ForumThread[]
+  forumVisits    ForumVisit[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -411,6 +417,51 @@ model ClassroomStudent {
 
 // How much one exam counts toward the grade in one classroom. An exam with no
 // row here counts 1, so every exam counts equally until the teacher sets weights.
+// The discussion forum of a classroom. A thread is a question or topic anyone
+// in the classroom starts; its posts are the opening message and the replies.
+model ForumThread {
+  id          Int         @id @default(autoincrement())
+  classroomId Int
+  moduleId    Int? // the chapter the thread is about, when one was chosen
+  title       String
+  pinned      Boolean     @default(false)
+  locked      Boolean     @default(false)
+  authorId    Int?
+  createdAt   DateTime    @default(now())
+  lastPostAt  DateTime    @default(now())
+  classroom   Classroom   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  module      Module?     @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  author      Learner?    @relation("ForumThreadAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  posts       ForumPost[]
+
+  @@index([classroomId, lastPostAt])
+}
+
+model ForumPost {
+  id        Int         @id @default(autoincrement())
+  threadId  Int
+  authorId  Int?
+  body      String
+  createdAt DateTime    @default(now())
+  editedAt  DateTime?
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author    Learner?    @relation("ForumPostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt])
+}
+
+// When a person last opened a classroom's forum, for the count of new activity.
+model ForumVisit {
+  id          Int       @id @default(autoincrement())
+  classroomId Int
+  learnerId   Int
+  seenAt      DateTime  @default(now())
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  learner     Learner   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, learnerId])
+}
+
 // A notice a teacher posts to everyone in a classroom. Pinned ones stay on top.
 model Announcement {
   id          Int       @id @default(autoincrement())
