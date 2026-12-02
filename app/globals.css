@@ -1009,3 +1009,23 @@ ul.ref-list { list-style: disc; }
 .forum-list > li { padding: 0.85rem 0; }
 .forum-list > li + li { border-top: 1px solid var(--line); }
 .forum-staff { border-left: 4px solid var(--accent); }
+
+/* ---------- formatting toolbar and formatted text ---------- */
+.format-bar { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.format-bar button {
+  min-width: 2rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--surface);
+  padding: 0.15rem 0.5rem; font-size: 0.8rem; line-height: 1.5;
+}
+.format-bar button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--soft); }
+.format-bar button:disabled { opacity: 0.4; cursor: default; }
+.format-bar .format-preview { margin-left: 0.5rem; font-weight: 600; }
+.format-bar .format-preview[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.format-shown { min-height: 6rem; }
+.formatted { overflow-wrap: anywhere; line-height: 1.6; }
+.formatted > * + * { margin-top: 0.6rem; }
+.formatted ul { list-style: disc; padding-left: 1.4rem; }
+.formatted ol { list-style: decimal; padding-left: 1.4rem; }
+.formatted li + li { margin-top: 0.15rem; }
+.formatted a { color: var(--accent); text-decoration: underline; }
+.formatted blockquote { border-left: 3px solid var(--line); padding-left: 0.8rem; color: var(--muted); }
+.formatted code { border-radius: 0.3rem; background: var(--soft); padding: 0.05rem 0.3rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; }

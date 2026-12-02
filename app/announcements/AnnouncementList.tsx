@@ -1,3 +1,4 @@
+import Formatted from "@/app/Formatted";
 import type { ReactNode } from "react";
 import { momentText } from "@/lib/assignments";
 import { isEdited } from "@/lib/announcements";
@@ -22,7 +23,7 @@ export default function AnnouncementList(props: { items: Shown[]; isNew?: (a: Sh
             {momentText(a.createdAt)}
             {isEdited(a) && ` · edited ${momentText(a.updatedAt)}`}
           </p>
-          <div className="announcement-body mt-3 whitespace-pre-line">{a.body}</div>
+          <Formatted text={a.body} className="mt-3" />
           {tools?.(a)}
         </li>
       ))}

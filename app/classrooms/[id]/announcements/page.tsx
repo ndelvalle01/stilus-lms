@@ -1,3 +1,4 @@
+import FormatBox from "@/app/FormatBox";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { withId } from "@/lib/classroom-ids";
@@ -17,10 +18,9 @@ function Fields({ a }: { a?: Shown }) {
         <span className="ui-label">Title</span>
         <input name="title" required maxLength={MAX_TITLE} defaultValue={a?.title} className="ui-input mt-1" />
       </label>
-      <label className="mt-3 block text-sm">
-        <span className="ui-label">Announcement</span>
-        <textarea name="body" required rows={5} maxLength={MAX_BODY} defaultValue={a?.body} className="ui-input mt-1" />
-      </label>
+      <div className="mt-3 text-sm">
+        <FormatBox name="body" label="Announcement" required rows={5} maxLength={MAX_BODY} defaultValue={a?.body} />
+      </div>
       <label className="mt-3 flex items-center gap-2 text-sm">
         <input type="checkbox" name="pinned" defaultChecked={a?.pinned} /> Pin to the top
       </label>

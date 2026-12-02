@@ -554,7 +554,7 @@ The `syllabus` migration adds the `Syllabus` table and the `syllabusStatements` 
 
 Each classroom has an **Announcements** page, beside Syllabus in the classroom's tabs.
 
-- **Posting.** The classroom's teacher and the Admin post an announcement with a title and a text, and may pin it to the top. They can edit, pin, unpin and delete announcements while the classroom is open; once it is closed the announcements stay readable and cannot be changed. A department head, dean or president who can view the classroom reads them but cannot post.
+- **Posting.** The classroom's teacher and the Admin post an announcement with a title and a text, formatted with the toolbar if wanted, and may pin it to the top. They can edit, pin, unpin and delete announcements while the classroom is open; once it is closed the announcements stay readable and cannot be changed. A department head, dean or president who can view the classroom reads them but cannot post.
 - **Students.** A student opens **Announcements →** on the course page, or the Announcements tab of My grades or the syllabus, at `/announcements/<classroom id>`, and only for a classroom they sit in. Pinned announcements come first, then the newest.
 - **New and seen.** The course page shows how many announcements are new since the student last opened the page, and those are marked **New** on that visit. The teacher sees, under each announcement, how many students have opened the page since it was posted.
 - **No email.** Announcements are shown on the site only.
@@ -573,11 +573,22 @@ Each classroom has a forum at `/forum/<classroom id>`: **Forum** in the classroo
 | Anyone else | Not found. |
 
 - **Threads.** A thread has a title, an opening message and the chapter of the course it is about; the chapter must be chosen. The forum shows a filter for each chapter that has a thread. Pinned threads come first, then the most recently active.
-- **Posts.** Plain text with line breaks kept. A teacher's posts carry a **Teacher** label. An edited post shows when it was edited. The opening post is removed only by deleting its thread.
+- **Posts.** Text with light formatting from the toolbar described under Formatting toolbar below. A teacher's posts carry a **Teacher** label. An edited post shows when it was edited. The opening post is removed only by deleting its thread.
 - **New activity.** A thread is marked **New** when someone else has posted in it since the person last opened the forum, and a student's course page shows the count.
 - **Closing.** When the classroom is closed the forum stays readable and takes no more posts or changes.
 
 The `forum` migration adds the `ForumThread`, `ForumPost` and `ForumVisit` tables.
+
+### Formatting toolbar
+
+The message boxes of the forum (new thread, reply, edit) and of announcements carry a toolbar: **Bold**, **Italic**, **Bulleted list**, **Numbered list**, **Quote**, **Link**, **Code**, and **Preview**.
+
+- **How it works.** A button puts simple marks around the selected text, or around sample words when nothing is selected: `**bold**`, `*italic*`, `` `code` ``, `[words](https://address)`, and `- `, `1. ` or `> ` at the start of a line. The marks can also be typed by hand. **Preview** shows the message as others will see it; **Edit** returns to the box.
+- **What is stored.** The text as typed, marks included. It is formatted each time it is shown.
+- **Safety.** Everything typed is shown as text; only these marks become formatting, and a link is made only from an address starting with `http://` or `https://`. HTML typed into a message appears as written and is never run.
+- **Older messages.** Posts and announcements written before the toolbar read as they did, with their line breaks.
+
+The syllabus keeps its own rule for typed sections (a blank line between paragraphs, a short line as a heading) and has no toolbar.
 
 ### Assignments
 

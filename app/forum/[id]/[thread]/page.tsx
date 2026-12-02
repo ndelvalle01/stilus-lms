@@ -1,3 +1,5 @@
+import FormatBox from "@/app/FormatBox";
+import Formatted from "@/app/Formatted";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -96,17 +98,16 @@ async function Thread({ params, searchParams }: Props) {
                   <form action={editPost} className="mt-3">
                     {hidden}
                     <input type="hidden" name="postId" value={p.id} />
-                    <label className="block text-sm">
-                      <span className="sr-only">Your post</span>
-                      <textarea name="body" required rows={5} maxLength={MAX_BODY} defaultValue={p.body} className="ui-input" />
-                    </label>
+                    <div className="text-sm">
+                      <FormatBox name="body" label="Your post" hideLabel required rows={5} maxLength={MAX_BODY} defaultValue={p.body} />
+                    </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button className="ui-btn">Save post</button>
                       <a className="ui-btn-ghost" href={`${here}#post-${p.id}`}>Cancel</a>
                     </div>
                   </form>
                 ) : (
-                  <div className="mt-2 whitespace-pre-line break-words">{p.body}</div>
+                  <Formatted text={p.body} className="mt-2" />
                 )}
                 {mayChange && p.id !== editing && (mine || a.moderator) && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 text-xs">
@@ -130,10 +131,9 @@ async function Thread({ params, searchParams }: Props) {
             <h2 id="reply-heading" className="text-lg font-bold">Reply</h2>
             <form action={reply} className="mt-3">
               {hidden}
-              <label className="block text-sm">
-                <span className="sr-only">Your reply</span>
-                <textarea name="body" required rows={4} maxLength={MAX_BODY} className="ui-input" />
-              </label>
+              <div className="text-sm">
+                <FormatBox name="body" label="Your reply" hideLabel required rows={4} maxLength={MAX_BODY} />
+              </div>
               <button className="ui-btn mt-3">Post reply</button>
               {thread.locked && <span className="ml-3 text-xs text-muted">The thread is locked; only you can still reply.</span>}
             </form>

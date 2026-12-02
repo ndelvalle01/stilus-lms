@@ -1,3 +1,4 @@
+import FormatBox from "@/app/FormatBox";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { withId } from "@/lib/classroom-ids";
@@ -118,10 +119,9 @@ async function Forum({ params, searchParams }: Props) {
                   </select>
                 </label>
               </div>
-              <label className="mt-3 block text-sm">
-                <span className="ui-label">Message</span>
-                <textarea name="body" required rows={5} maxLength={MAX_BODY} className="ui-input mt-1" />
-              </label>
+              <div className="mt-3 text-sm">
+                <FormatBox name="body" label="Message" required rows={5} maxLength={MAX_BODY} />
+              </div>
               <button className="ui-btn mt-4">Start thread</button>
               <p className="mt-2 text-xs text-muted">
                 Everyone in this classroom can read and reply. {classroom.teacher.name} moderates this forum.
