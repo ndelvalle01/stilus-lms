@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
@@ -31,7 +32,7 @@ async function MyAssignments() {
           opensAt: true,
           dueAt: true,
           lesson: { select: { title: true, module: { select: { position: true } } } },
-          classroom: { select: { name: true, status: true, course: { select: { title: true } } } },
+          classroom: { select: { code: true, name: true, status: true, course: { select: { title: true } } } },
         },
       },
     },
@@ -64,7 +65,7 @@ async function MyAssignments() {
                   </span>
                 </th>
                 <td>
-                  {a.classroom.name}
+                  {withId(a.classroom)}
                   <span className="block text-xs text-muted">{a.classroom.course.title}</span>
                 </td>
                 <td className="whitespace-nowrap">

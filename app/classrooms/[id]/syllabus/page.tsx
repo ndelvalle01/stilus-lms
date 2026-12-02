@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { dayText } from "@/lib/classrooms";
@@ -26,7 +27,7 @@ async function Syllabus({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]}
         title="Syllabus"
-        subtitle={`${classroom.name} · ${classroom.course.title} · ${published ? `published ${dayText(published)}` : data.saved ? "saved, not published" : "not written yet"}`}
+        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${published ? `published ${dayText(published)}` : data.saved ? "saved, not published" : "not written yet"}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />

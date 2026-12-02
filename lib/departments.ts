@@ -54,6 +54,7 @@ function tally(classrooms: number, students: number, marks: Mark[]): Tally {
 
 export type ClassroomLine = {
   id: number;
+  code: string | null;
   name: string;
   status: "OPEN" | "CLOSED";
   teacher: string;
@@ -105,6 +106,7 @@ export async function departmentRollup(where: object = {}): Promise<DepartmentLi
             orderBy: [{ startDate: "desc" }, { id: "desc" }],
             select: {
               id: true,
+              code: true,
               name: true,
               status: true,
               startDate: true,
@@ -147,6 +149,7 @@ export async function departmentRollup(where: object = {}): Promise<DepartmentLi
               }
               return {
                 id: r.id,
+                code: r.code,
                 name: r.name,
                 status: r.status,
                 teacher: r.teacher.name,

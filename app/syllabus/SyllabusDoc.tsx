@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { dayText } from "@/lib/classrooms";
 import { momentText } from "@/lib/assignments";
 import { CHANGE_NOTICE, blocks, lines, type SyllabusData, type SyllabusText } from "@/lib/syllabus";
@@ -25,13 +26,14 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
       <header>
         {data.home && <p className="syllabus-home">{data.home}</p>}
         <h2 className="syllabus-title">{course.title}</h2>
-        <p className="syllabus-sub">Course syllabus · {classroom.name}</p>
+        <p className="syllabus-sub">Course syllabus · {withId(classroom)}</p>
       </header>
 
       <section aria-labelledby="sy-info">
         <h3 id="sy-info" className="syllabus-h">Course information</h3>
         <dl className="syllabus-facts">
           <div><dt>Classroom</dt><dd>{classroom.name}</dd></div>
+          {classroom.code && <div><dt>Classroom ID</dt><dd>{classroom.code}</dd></div>}
           <div><dt>Dates</dt><dd>{classroom.dates} ({classroom.length})</dd></div>
           <div><dt>Format</dt><dd>Online, on this site</dd></div>
           <div><dt>Estimated study time</dt><dd>{data.hours.toFixed(0)} hours of reading and exams</dd></div>

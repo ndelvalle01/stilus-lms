@@ -133,6 +133,7 @@ export async function myClassrooms(person: Person, courseId: number) {
       classroom: {
         select: {
           id: true,
+          code: true,
           name: true,
           status: true,
           startDate: true,

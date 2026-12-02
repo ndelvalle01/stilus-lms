@@ -1,5 +1,6 @@
 "use server";
 
+import { MAX_CODE, cleanCode, nextCode } from "@/lib/classroom-ids";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { MIN_PASSWORD, hashPassword, requireLearner } from "@/lib/auth";
@@ -20,6 +21,7 @@ import { randomInt } from "node:crypto";
 import { refresh } from "next/cache";
 
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
+const CODE_RULE = `A classroom ID may use letters, digits, hyphens and full stops, up to ${MAX_CODE} characters.`;
 
 // Returns to a page with a message shown at the top.
 function done(path: string, kind: "ok" | "error", message: string): never {
@@ -51,14 +53,20 @@ export async function createClassroom(formData: FormData) {
   if (!(await can(me, "classroom", "create"))) done("/classrooms", "error", "Your role does not allow creating classrooms.");
   const courseId = Number(formData.get("courseId"));
   const course = Number.isInteger(courseId)
-    ? await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } })
+    ? await prisma.course.findUnique({ where: { id: courseId }, select: { id: true, slug: true } })
     : null;
   if (!course) done("/classrooms", "error", "Choose a course.");
   if (!(await mayOpenCourse(me, course.id))) done("/classrooms", "error", "That course is not assigned to you.");
   const d = details(formData);
   if (typeof d === "string") done("/classrooms", "error", d);
-  const classroom = await prisma.classroom.create({ data: { ...d, courseId: course.id, teacherId: me.id } });
-  done(`/classrooms/${classroom.id}`, "ok", "Classroom created. Register its students below.");
+  // A typed ID is used as it is; a blank box gets the next free one for the course and start month.
+  const typed = text(formData.get("code"), 40);
+  const code = typed ? cleanCode(typed) : await nextCode(course, d.startDate);
+  if (!code) done("/classrooms", "error", CODE_RULE);
+  if (await prisma.classroom.findUnique({ where: { code }, select: { id: true } }))
+    done("/classrooms", "error", `Another classroom already has the ID ${code}. Choose a different one, or leave the box blank.`);
+  const classroom = await prisma.classroom.create({ data: { ...d, code, courseId: course.id, teacherId: me.id } });
+  done(`/classrooms/${classroom.id}`, "ok", `Classroom ${code} created. Register its students below.`);
 }
 
 // The signed-in person and one of their classrooms, checked against what their
@@ -85,7 +93,20 @@ export async function updateClassroom(formData: FormData) {
   const { classroom, path } = await gate(formData, "update");
   const d = details(formData);
   if (typeof d === "string") done(path, "error", d);
-  await prisma.classroom.update({ where: { id: classroom.id }, data: d });
+  // The ID stays as it is unless a different one is typed. A classroom from before IDs existed is given one.
+  const typed = text(formData.get("code"), 40);
+  let code = classroom.code;
+  if (typed && typed.toUpperCase() !== code) {
+    code = cleanCode(typed);
+    if (!code) done(path, "error", CODE_RULE);
+    const clash = await prisma.classroom.findUnique({ where: { code }, select: { id: true } });
+    if (clash && clash.id !== classroom.id) done(path, "error", `Another classroom already has the ID ${code}.`);
+  }
+  if (!code) {
+    const course = await prisma.course.findUniqueOrThrow({ where: { id: classroom.courseId }, select: { slug: true } });
+    code = await nextCode(course, d.startDate);
+  }
+  await prisma.classroom.update({ where: { id: classroom.id }, data: { ...d, code } });
   done(path, "ok", "Classroom details saved.");
 }
 

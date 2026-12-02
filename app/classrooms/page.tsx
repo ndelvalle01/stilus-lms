@@ -1,3 +1,4 @@
+import { MAX_CODE } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -24,6 +25,7 @@ async function Classrooms({ searchParams }: Props) {
       orderBy: [{ startDate: "desc" }, { id: "desc" }],
       select: {
         id: true,
+        code: true,
         name: true,
         status: true,
         startDate: true,
@@ -73,6 +75,10 @@ async function Classrooms({ searchParams }: Props) {
                     <input name="name" required maxLength={120} className="ui-input mt-1" placeholder="Astronomy, spring group" />
                   </label>
                   <label className="block text-sm">
+                    <span className="ui-label">Classroom ID <span className="font-normal normal-case text-muted">(optional)</span></span>
+                    <input name="code" maxLength={MAX_CODE} className="ui-input mt-1 uppercase" placeholder="Leave blank for one such as ASTR-2701-01" />
+                  </label>
+                  <label className="block text-sm">
                     <span className="ui-label">Course</span>
                     <select name="courseId" required defaultValue="" className="ui-input mt-1">
                       <option value="" disabled>Choose a course…</option>
@@ -111,6 +117,7 @@ async function Classrooms({ searchParams }: Props) {
               <table className="ui-table ui-matrix w-full text-sm">
                 <thead>
                   <tr>
+                    <th scope="col">ID</th>
                     <th scope="col">Classroom</th>
                     <th scope="col">Course</th>
                     {showTeacher && <th scope="col">Teacher</th>}
@@ -123,6 +130,7 @@ async function Classrooms({ searchParams }: Props) {
                 <tbody>
                   {open.map((c) => (
                     <tr key={c.id}>
+                      <td className="whitespace-nowrap font-mono text-xs">{c.code ?? "—"}</td>
                       <th scope="row">
                         <a className="ui-link" href={`/classrooms/${c.id}`}>{c.name}</a>
                       </th>
@@ -151,6 +159,7 @@ async function Classrooms({ searchParams }: Props) {
               <table className="ui-table ui-matrix w-full text-sm">
                 <thead>
                   <tr>
+                    <th scope="col">ID</th>
                     <th scope="col">Classroom</th>
                     <th scope="col">Course</th>
                     {showTeacher && <th scope="col">Teacher</th>}
@@ -164,6 +173,7 @@ async function Classrooms({ searchParams }: Props) {
                 <tbody>
                   {closed.map((c) => (
                     <tr key={c.id}>
+                      <td className="whitespace-nowrap font-mono text-xs">{c.code ?? "—"}</td>
                       <th scope="row">
                         <a className="ui-link" href={`/classrooms/${c.id}`}>{c.name}</a>
                       </th>

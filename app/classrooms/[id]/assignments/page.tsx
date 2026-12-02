@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/entitlements";
@@ -53,7 +54,7 @@ async function Assignments({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]}
         title="Assignments"
-        subtitle={`${classroom.name} · ${classroom.course.title} · ${isOpen ? "open" : "closed"}`}
+        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${isOpen ? "open" : "closed"}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />

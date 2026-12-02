@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -49,7 +50,7 @@ async function MyGrades({ params }: Props) {
       <Banner
         crumbs={[{ label: classroom.course.title, href: course }]}
         title="My grades"
-        subtitle={`${classroom.name} · taught by ${classroom.teacher.name} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)} · ${closed ? "closed" : "open"}`}
+        subtitle={`${withId(classroom)} · taught by ${classroom.teacher.name} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)} · ${closed ? "closed" : "open"}`}
         tabs={[{ label: "⌂ Course home", href: course }, { label: "Syllabus", href: `/syllabus/${classroom.id}` }, { label: "My assignments", href: "/assignments" }]}
         bar="ui-accent-bar"
       />

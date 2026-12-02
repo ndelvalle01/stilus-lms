@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { dayText } from "@/lib/classrooms";
 import { INACTIVE_DAYS } from "@/lib/reports";
@@ -25,7 +26,7 @@ async function Pacing({ params }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]}
         title="Pacing"
-        subtitle={`${classroom.name} · ${classroom.course.title} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)}`}
+        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />

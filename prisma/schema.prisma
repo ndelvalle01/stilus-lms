@@ -365,6 +365,7 @@ enum ClassroomStatus {
 // final class size and averages, which never change afterwards.
 model Classroom {
   id             Int             @id @default(autoincrement())
+  code           String?         @unique // the classroom ID shown to people, such as ASTR-2701-02
   name           String
   courseId       Int
   teacherId      Int

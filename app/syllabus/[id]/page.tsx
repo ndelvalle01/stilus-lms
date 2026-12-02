@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -28,7 +29,7 @@ async function MySyllabus({ params }: Props) {
       <Banner
         crumbs={[{ label: data.course.title, href: course }]}
         title="Syllabus"
-        subtitle={`${data.classroom.name} · taught by ${data.teacher.name} · ${data.classroom.dates}${published ? ` · published ${dayText(published)}` : ""}`}
+        subtitle={`${withId(data.classroom)} · taught by ${data.teacher.name} · ${data.classroom.dates}${published ? ` · published ${dayText(published)}` : ""}`}
         tabs={[{ label: "⌂ Course home", href: course }, { label: "My grades", href: `/grades/${seat.id}` }, { label: "My assignments", href: "/assignments" }]}
         bar="ui-accent-bar"
       />

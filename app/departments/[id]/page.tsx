@@ -158,7 +158,7 @@ async function Department({ params, searchParams }: Props) {
                 <tbody>
                   {classrooms.map((r) => (
                     <tr key={r.id}>
-                      <th scope="row"><a className="ui-link" href={`/classrooms/${r.id}`}>{r.name}</a></th>
+                      <th scope="row"><a className="ui-link" href={`/classrooms/${r.id}`}>{r.name}</a>{r.code && <span className="block font-mono text-xs font-normal text-muted">{r.code}</span>}</th>
                       <td>{r.courseTitle}</td>
                       <td>{r.teacher}</td>
                       <td className="tabular-nums">{dayText(r.startDate)}</td>

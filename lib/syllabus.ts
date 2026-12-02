@@ -48,6 +48,7 @@ export async function syllabusData(classroomId: number) {
     where: { id: classroomId },
     select: {
       id: true,
+      code: true,
       name: true,
       status: true,
       startDate: true,
@@ -121,6 +122,7 @@ export async function syllabusData(classroomId: number) {
   return {
     classroom: {
       id: classroom.id,
+      code: classroom.code,
       name: classroom.name,
       status: classroom.status,
       teacherId: classroom.teacherId,

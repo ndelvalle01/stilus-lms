@@ -1,3 +1,4 @@
+import { MAX_CODE } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { can } from "@/lib/entitlements";
 import { MAX_WEEKS, classAverage, dayText, durationLabel, registrable, scoreText } from "@/lib/classrooms";
@@ -55,7 +56,7 @@ async function Classroom({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }]}
         title={classroom.name}
-        subtitle={`${classroom.course.title}${classroom.course.department ? ` · ${classroom.course.department.name}` : ""} · taught by ${classroom.teacher.name} · ${isOpen ? "open" : "closed"}`}
+        subtitle={`${classroom.code ? `ID ${classroom.code} · ` : ""}${classroom.course.title}${classroom.course.department ? ` · ${classroom.course.department.name}` : ""} · taught by ${classroom.teacher.name} · ${isOpen ? "open" : "closed"}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />
@@ -226,13 +227,17 @@ async function Classroom({ params, searchParams }: Props) {
 
         {isOpen && mayEdit && (
           <section aria-labelledby="details-heading" className="ui-card p-6">
-            <h2 id="details-heading" className="text-xl font-bold">Name and dates</h2>
+            <h2 id="details-heading" className="text-xl font-bold">Name, ID and dates</h2>
             <form action={updateClassroom} className="mt-4">
               <input type="hidden" name="classroomId" value={classroom.id} />
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <label className="block text-sm">
                   <span className="ui-label">Classroom name</span>
                   <input name="name" required maxLength={120} defaultValue={classroom.name} className="ui-input mt-1" />
+                </label>
+                <label className="block text-sm">
+                  <span className="ui-label">Classroom ID</span>
+                  <input name="code" maxLength={MAX_CODE} defaultValue={classroom.code ?? ""} className="ui-input mt-1 uppercase" placeholder="Given on saving" />
                 </label>
                 <label className="block text-sm">
                   <span className="ui-label">Start date</span>

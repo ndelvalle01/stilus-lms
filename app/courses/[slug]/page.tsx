@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { CourseSkeleton } from "@/app/Skeletons";
 import { notFound } from "next/navigation";
@@ -188,7 +189,7 @@ async function Landing({ params }: { params: Params }) {
             <p key={c.id} className="ui-path mt-6">
               <span className={`ui-path-tag ${c.status === "OPEN" ? "is-open" : "is-closed"}`}>Classroom</span>
               <span>
-                {c.name} · taught by {c.teacher} · {dayText(c.startDate)} to {dayText(c.endDate)} ·{" "}
+                {withId(c)} · taught by {c.teacher} · {dayText(c.startDate)} to {dayText(c.endDate)} ·{" "}
                 {c.status === "OPEN"
                   ? timingText(c.startDate, c.endDate) + paceNote(c)
                   : `closed${c.closedAt ? ` ${dayText(c.closedAt)}` : ""} · your end of course average: ${scoreText(c.finalAverage)}`}

@@ -1,3 +1,4 @@
+import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { scoreText } from "@/lib/classrooms";
 import { examAverages } from "@/lib/gradebook";
@@ -25,7 +26,7 @@ async function Grades({ params }: Props) {
       <Banner
         crumbs={[{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: base }]}
         title="Grades and charts"
-        subtitle={`${classroom.name} · ${classroom.course.title} · ${isOpen ? "open" : "closed"}`}
+        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${isOpen ? "open" : "closed"}`}
         tabs={tabs}
         bar="ui-accent-bar"
       />

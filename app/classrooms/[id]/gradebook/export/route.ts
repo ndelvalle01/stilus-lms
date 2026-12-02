@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       "Exams taken", "Exams passed", "Assignments graded", "Assignments given",
       closed ? "Final grade (%)" : "Grade so far (%)",
       ...(closed ? [] : ["Grade if closed today (%)"]),
-      "Result", "Classroom", "Course", "Teacher", "Start date", "End date", "Status",
+      "Result", "Classroom ID", "Classroom", "Course", "Teacher", "Start date", "End date", "Status",
     ],
     ["Weight", null, ...exams.map((e) => e.weight), ...assignments.map((a) => a.weight), null, null, null, null, null, ...(closed ? [] : [null]), `Pass mark ${passMark}%`],
     ...rows.map((r) => [
@@ -49,7 +49,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       round(r.shown),
       ...(closed ? [] : [round(r.finalGrade)]),
       r.shown === null ? null : r.shown >= passMark ? "Pass" : "Below pass mark",
-      classroom.name, classroom.course.title, classroom.teacher.name,
+      classroom.code, classroom.name, classroom.course.title, classroom.teacher.name,
       dayText(classroom.startDate), dayText(classroom.endDate), closed ? "Closed" : "Open",
     ]),
     ["Class average", null, ...exams.map((e) => round(e.average)), ...assignments.map((a) => round(a.average)), null, null, null, null, round(average)],

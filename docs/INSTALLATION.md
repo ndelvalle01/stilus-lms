@@ -521,6 +521,8 @@ Reports are worked out from records the platform already keeps; nothing new is c
 
 The end date does not close a classroom by itself; the list marks a classroom that is past its end date so the teacher can close it. The `classrooms` migration adds two tables, `Classroom` and `ClassroomStudent`; the `gradebook` migration adds `ClassroomExamWeight`. Dates and "today" on these pages are in UTC.
 
+**Classroom IDs.** Every classroom has a short ID that tells it apart from other classrooms of the same course, such as `ASTR-2701-02`: four letters from the course, the year and month it starts, and a section number. Leave the ID box blank when creating a classroom and the next free one is given; a teacher may type their own instead (letters, digits, hyphens and full stops, up to 20 characters). No two classrooms can share an ID, and it can be changed under **Name, ID and dates** while the classroom is open. The ID appears in the classrooms list, on every classroom page, on the syllabus, in the gradebook CSV, on the department page, and for students on the course page, My grades and My assignments. The `classroom_ids` migration adds the column; `npx tsx scripts/assign-classroom-ids.ts` gives an ID to any classroom that has none and is safe to run again.
+
 ### Syllabus
 
 Each classroom has a **Syllabus** page, beside Roster in the classroom's tabs. Its sections follow the components university syllabus policies commonly require.
@@ -620,7 +622,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these twenty-one checks.
+A working install passes these twenty-two checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -643,6 +645,7 @@ A working install passes these twenty-one checks.
 - [ ] In a classroom with a student, a Teacher sets an assignment from a lesson; signed in as that Student, it appears on **My assignments** and can be handed in; the Teacher's grade then shows in the classroom's Gradebook and on the Student's **My grades**.
 - [ ] **References** on a lesson opens its reference page; a Teacher with the course adds a reference there, and a Student in the course sees it but has no form to add one.
 - [ ] A Teacher opens a classroom's **Syllabus**, saves and publishes it; a Student in that classroom then reads it from **Syllabus →** on the course page, with a week-by-week schedule covering the classroom's dates.
+- [ ] Two classrooms created for the same course and start month, with the ID box left blank, get IDs ending in `-01` and `-02`; typing an ID already in use is refused.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -807,6 +810,7 @@ All scripts run from `/data/openstax-lms/app`.
 | --- | --- |
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
+| `npx tsx scripts/assign-classroom-ids.ts` | Give an ID to every classroom that has none. |
 | `npx tsx scripts/import-toc.ts <book>` | Create or update a course's chapters and lessons. |
 | `npx tsx scripts/import-content.ts <book>` | Convert and store lesson text and its search index. |
 | `npx tsx scripts/import-summaries.ts <book>` | Build lesson summaries. |
