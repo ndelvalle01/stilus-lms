@@ -54,6 +54,11 @@ export const RESOURCES = [
     label: "Universities",
     note: "Read shows every university's colleges and averages. Create adds a university. Update renames it and names its president. Delete removes it. Assign moves colleges between universities. A university's president always sees their own university.",
   },
+  {
+    id: "reference",
+    label: "Lesson references",
+    note: "Everyone in a course reads a lesson's reference page. Create adds a reference to a lesson in the person's courses. Update edits one. Delete removes one.",
+  },
   { id: "entitlement", label: "Entitlements table", note: "See this table. Update changes it." },
 ] as const;
 export type Resource = (typeof RESOURCES)[number]["id"];
@@ -70,6 +75,7 @@ const DEFAULTS: Record<Role, Partial<Record<Resource, Switches>>> = {
     user: { create: true, read: true, update: true, delete: false, assign: true },
     report: { create: false, read: true, update: true, delete: false, assign: false },
     classroom: FULL,
+    reference: { create: true, read: true, update: true, delete: true, assign: false },
   },
   LEARNER: {},
 };

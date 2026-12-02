@@ -14,6 +14,7 @@ import QuickCheck from "./QuickCheck";
 import Reader from "./Reader";
 import { AssignmentsCard, KeyTermsCard, StatusCard } from "./StudyPanel";
 import { reviewHref } from "@/lib/review";
+import { referencesHref } from "@/lib/references";
 import { can } from "@/lib/entitlements";
 import { ownClassrooms } from "@/lib/classrooms";
 import { momentText, workLabel, workState } from "@/lib/assignments";
@@ -218,6 +219,7 @@ async function LessonView({ params, searchParams }: Props) {
     ...(prev ? [{ label: "← Previous lesson", href: `/lessons/${prev.id}`, title: prev.title }] : []),
     ...(next ? [{ label: "Next lesson →", href: `/lessons/${next.id}`, title: next.title }] : []),
     { label: "Chapter review", href: reviewHref(course.slug, chapter.position) },
+    { label: "References", href: referencesHref(lesson.id) },
   ];
   const position = `Lesson ${lesson.position} of ${chapter.lessons.length}`;
 

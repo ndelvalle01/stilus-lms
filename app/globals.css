@@ -963,3 +963,14 @@ textarea.ui-input { resize: vertical; line-height: 1.5; }
 .review-text .review-terms { margin-top: 0.5rem; display: grid; gap: 0.6rem; }
 .review-text .review-terms dt { font-weight: 700; }
 .review-text .review-terms dd { margin: 0.1rem 0 0; }
+
+/* ---------- lesson references ---------- */
+.ref-list { display: grid; gap: 0.7rem; padding-left: 1.4rem; line-height: 1.55; }
+ol.ref-list { list-style: decimal; }
+ul.ref-list { list-style: disc; }
+.ref-list a { color: var(--accent); text-decoration: underline; overflow-wrap: anywhere; }
+.ref-url { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+.ref-item + .ref-item { border-top: 1px solid var(--line); padding-top: 1rem; }
+.ref-further { margin-top: 0.5rem; overflow-wrap: anywhere; }
+.ref-further h3, .ref-further h4 { margin-top: 1.25rem; font-size: 1rem; font-weight: 700; }
+.ref-further p { margin-top: 0.6rem; }

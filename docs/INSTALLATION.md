@@ -2,7 +2,7 @@
 
 Nov 29, 2026 · Nelson Del Valle
 
-> This copy in the repository is the current version of the guide, last updated on 2026-11-30.
+> This copy in the repository is the current version of the guide, last updated on 2026-12-01.
 
 ## Purpose and audience
 
@@ -27,6 +27,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
+| Lesson references | A reference page for every lesson: the sources the book cites, its further-reading list, the outside links in its text, how to cite the lesson, and references added by teachers. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
 | Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
@@ -472,6 +473,20 @@ Every chapter of every course has a review page at `/courses/<course>/review/<ch
 
 Review highlights are stored in the existing highlights table under page 0, so no migration is needed. A lesson's own highlights are not shown on the review, and the reverse.
 
+### Lesson references
+
+Every lesson has a reference page at `/lessons/<lesson id>/references`, reached from **References** in the lesson's banner and from **References →** on each block of the chapter review. Anyone who can open the course can read it.
+
+- **Added by your teachers.** One shared list per lesson. Each entry has a kind (Book, Article, Website, Video or Other), a title, and optionally an author, publication details, a link and a note on why it is worth reading. A link is kept only when it starts with `http://` or `https://`.
+- **Sources cited in this lesson.** The citations the book attaches to its text, numbered, with bare web addresses turned into links. American Government 4e is a good test.
+- **Further exploration, from the book.** The book's own reading list for the lesson, where it has one. Astronomy 2e has them on the last lesson of most chapters.
+- **Web links in this lesson.** Every outside link in the lesson's text, once each.
+- **Cite this lesson.** A ready-made citation naming OpenStax, the lesson, the chapter and the book, with the book's license.
+
+The three book sections are cut from the lesson text already stored, so nothing is imported again; a lesson the book gives none of them says so. Who may add, edit and remove references is set by the **Lesson references** row of the entitlements table: Teachers may by default, in courses assigned to them, and Students may not. The chapter list beside the page shows how many references each lesson has had added.
+
+Added references are stored in the `LessonReference` table, created by the `references` migration.
+
 ### Reports and pass marks
 
 **Reports**, under Teaching in the staff bar, is open to anyone whose role has Read on the Reports resource. The Admin reports on every course; a Teacher only on courses assigned to them. Students cannot open any report.
@@ -579,7 +594,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these nineteen checks.
+A working install passes these twenty checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -600,6 +615,7 @@ A working install passes these nineteen checks.
 - [ ] A newly created Student is asked to choose a password at first sign-in and can open nothing else until it is done; six wrong passwords in a row for one email show the too-many-tries message.
 - [ ] Signed in as the Admin, the staff bar shows **Teaching**, **Campus** and **Administration**; each lists its pages when pointed at and opens a page of cards when clicked.
 - [ ] In a classroom with a student, a Teacher sets an assignment from a lesson; signed in as that Student, it appears on **My assignments** and can be handed in; the Teacher's grade then shows in the classroom's Gradebook and on the Student's **My grades**.
+- [ ] **References** on a lesson opens its reference page; a Teacher with the course adds a reference there, and a Student in the course sees it but has no form to add one.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 

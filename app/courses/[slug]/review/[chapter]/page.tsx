@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { requireCourse } from "@/lib/access";
 import { keyTerms } from "@/lib/keyterms";
 import { REVIEW_PAGE, reviewHref, reviewParts } from "@/lib/review";
+import { referencesHref } from "@/lib/references";
 import Banner, { chapterFrame } from "@/app/Banner";
 import { LessonSkeleton } from "@/app/Skeletons";
 import ReviewText from "./ReviewText";
@@ -144,6 +145,7 @@ async function Review({ params }: Props) {
                 </h2>
                 <span className="flex flex-wrap gap-x-4 text-sm">
                   <a className="ui-link" href={`/lessons/${b.id}`}>Open the lesson →</a>
+                  <a className="ui-link" href={referencesHref(b.id)}>References →</a>
                   {b.practice && <a className="ui-link" href={`/lessons/${b.id}?page=999#practice`}>Practice →</a>}
                 </span>
               </div>

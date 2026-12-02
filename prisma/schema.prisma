@@ -64,8 +64,37 @@ model Lesson {
   pageNotes PageNote[]
   sourcedQuestions Question[] @relation("QuestionSource")
   assignments Assignment[]
+  references LessonReference[]
 
   @@unique([moduleId, position])
+}
+
+// A reference a teacher adds to a lesson's reference page, beside the ones the
+// book itself provides. One shared list per lesson, seen by everyone in the course.
+enum ReferenceKind {
+  BOOK
+  ARTICLE
+  WEBSITE
+  VIDEO
+  OTHER
+}
+
+model LessonReference {
+  id          Int           @id @default(autoincrement())
+  lessonId    Int
+  kind        ReferenceKind @default(OTHER)
+  title       String
+  author      String        @default("")
+  details     String        @default("") // publisher, journal, year, pages
+  url         String        @default("")
+  note        String        @default("") // why it is worth reading
+  createdById Int?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
+  lesson      Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdBy   Learner?      @relation("ReferenceAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([lessonId])
 }
 
 model Assessment {
@@ -124,6 +153,7 @@ model Choice {
 }
 
 model Learner {
+  addedReferences LessonReference[] @relation("ReferenceAuthor")
   id          Int          @id @default(autoincrement())
   email       String       @unique
   name        String

@@ -19,7 +19,7 @@ export type ReviewPart = { label: string; html: string };
 // higher level, or the glossary that ends a lesson. Some books follow the key
 // equations with an untitled block of exercises, which the importer leaves as
 // an empty <div> marker and the exercises themselves; the part stops there too.
-function under(content: string, from: number, level: number) {
+export function under(content: string, from: number, level: number) {
   const rest = content.slice(from);
   const stop = rest.search(
     new RegExp(`<h[1-${level}][\\s>]|<section class="glossary">|<div[^>]*>\\s*</div>|<div[^>]*\\bclass="[^"]*\\bexercise\\b`),
