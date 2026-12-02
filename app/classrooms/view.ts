@@ -32,7 +32,7 @@ export async function classroomView(idParam: string) {
     { label: "Roster", href: base },
     { label: "Syllabus", href: `${base}/syllabus` },
     { label: "Announcements", href: `${base}/announcements` },
-    { label: "Discussion", href: `/forum/${classroom.id}` },
+    { label: "Forum", href: `/forum/${classroom.id}` },
     { label: "Assignments", href: `${base}/assignments` },
     { label: "Gradebook", href: `${base}/gradebook` },
     { label: "Grades and charts", href: `${base}/grades` },

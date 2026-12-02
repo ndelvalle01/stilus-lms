@@ -198,7 +198,7 @@ async function Landing({ params }: { params: Params }) {
                 Announcements{c.newAnnouncements > 0 && <strong> ({c.newAnnouncements} new)</strong>} →
               </a>
               <a className="ui-crumb" href={`/forum/${c.id}`}>
-                Discussion{c.newThreads > 0 && <strong> ({c.newThreads} new)</strong>} →
+                Forum{c.newThreads > 0 && <strong> ({c.newThreads} new)</strong>} →
               </a>
               <a className="ui-crumb" href={`/syllabus/${c.id}`}>Syllabus →</a>
               <a className="ui-crumb" href={`/grades/${c.id}`}>My grades →</a>

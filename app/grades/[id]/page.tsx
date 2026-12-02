@@ -51,7 +51,7 @@ async function MyGrades({ params }: Props) {
         crumbs={[{ label: classroom.course.title, href: course }]}
         title="My grades"
         subtitle={`${withId(classroom)} · taught by ${classroom.teacher.name} · ${dayText(classroom.startDate)} to ${dayText(classroom.endDate)} · ${closed ? "closed" : "open"}`}
-        tabs={[{ label: "⌂ Course home", href: course }, { label: "Announcements", href: `/announcements/${classroom.id}` }, { label: "Discussion", href: `/forum/${classroom.id}` }, { label: "Syllabus", href: `/syllabus/${classroom.id}` }, { label: "My assignments", href: "/assignments" }]}
+        tabs={[{ label: "⌂ Course home", href: course }, { label: "Announcements", href: `/announcements/${classroom.id}` }, { label: "Forum", href: `/forum/${classroom.id}` }, { label: "Syllabus", href: `/syllabus/${classroom.id}` }, { label: "My assignments", href: "/assignments" }]}
         bar="ui-accent-bar"
       />
       <main className="ui-rise mx-auto w-full max-w-5xl space-y-6 px-6 py-8">

@@ -31,7 +31,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
 | Announcements | A classroom's teacher posts notices for everyone in it, and can pin, edit and delete them. Students read them on their own Announcements page and see a count of new ones on the course page. |
-| Discussion forum | Each classroom has a forum where its students and teacher start threads and reply. Threads can be tagged with a chapter. The teacher moderates: delete any post, pin or lock a thread. |
+| Forum | Each classroom has a forum where its students and teacher start threads and reply. Threads can be tagged with a chapter. The teacher moderates: delete any post, pin or lock a thread. |
 | Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
 | Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
 | Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
@@ -561,9 +561,9 @@ Each classroom has an **Announcements** page, beside Syllabus in the classroom's
 
 The `announcements` migration adds the `Announcement` table and a column on the roster recording when each student last looked.
 
-### Discussion forum
+### Forum
 
-Each classroom has a forum at `/forum/<classroom id>`: **Discussion** in the classroom's tabs for staff, and **Discussion →** on the course page for its students.
+Each classroom has a forum at `/forum/<classroom id>`: **Forum** in the classroom's tabs for staff, and **Forum →** on the course page for its students.
 
 | Who | What they may do |
 | --- | --- |
@@ -678,7 +678,7 @@ A working install passes these twenty-four checks.
 - [ ] A Teacher opens a classroom's **Syllabus**, saves and publishes it; a Student in that classroom then reads it from **Syllabus →** on the course page, with a week-by-week schedule covering the classroom's dates.
 - [ ] Two classrooms created for the same course and start month, with the ID box left blank, get IDs ending in `-01` and `-02`; typing an ID already in use is refused.
 - [ ] A Teacher posts an announcement in a classroom; a Student in it sees **Announcements (1 new)** on the course page, reads it, and the count is gone on the next visit.
-- [ ] A Student starts a thread in a classroom's **Discussion**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
+- [ ] A Student starts a thread in a classroom's **Forum**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 

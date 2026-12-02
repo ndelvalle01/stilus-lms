@@ -50,7 +50,7 @@ async function Forum({ params, searchParams }: Props) {
     <>
       <Banner
         crumbs={a.role === "student" ? [{ label: classroom.course.title, href: `/courses/${classroom.course.slug}` }] : [{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]}
-        title="Discussion"
+        title="Forum"
         subtitle={`${withId(classroom)} · ${classroom.course.title} · ${threads.length} ${threads.length === 1 ? "thread" : "threads"}${only ? ` on chapter ${only.position}` : ""}${a.open ? "" : " · closed, read only"}`}
         tabs={forumTabs(a)}
         bar="ui-accent-bar"

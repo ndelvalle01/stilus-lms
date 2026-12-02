@@ -51,7 +51,7 @@ async function Thread({ params, searchParams }: Props) {
       <Banner
         crumbs={[
           ...(a.role === "student" ? [{ label: classroom.course.title, href: `/courses/${classroom.course.slug}` }] : [{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]),
-          { label: "Discussion", href: list },
+          { label: "Forum", href: list },
         ]}
         title={thread.title}
         subtitle={`${withId(classroom)}${thread.module ? ` · Chapter ${thread.module.position}: ${thread.module.title}` : ""} · ${thread.posts.length - 1} ${thread.posts.length - 1 === 1 ? "reply" : "replies"}${thread.locked ? " · locked" : ""}`}
