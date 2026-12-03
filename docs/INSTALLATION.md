@@ -35,7 +35,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Forum | Each classroom has a forum where its students and teacher start threads and reply. Every thread is tagged with a chapter. The teacher moderates: delete any post, pin or lock a thread. |
 | Assignments | In a classroom, a teacher sets written work from a lesson for all or some students, with an opens and a due time. Students type their answer on the site; the teacher grades it as a percent with feedback, and the grade counts in the classroom gradebook. |
 | Staff menu | Teachers and the Admin get a second bar with three parents: Teaching, Campus and Administration. Each lists its pages and has a page of its own. |
-| Course Performance Metrics | Per-course progress, practice results and a recency-weighted exam score. |
+| Course Metrics | Per-course progress, practice results and a recency-weighted exam score. |
 | Search | Ctrl+K searches course titles, lesson titles and lesson text within the person's assigned courses. |
 | Accounts and roles | Three roles: Admin, Teacher and Student. The Admin and Teachers create accounts and assign courses. There is no public registration, and every course page requires signing in. |
 | Entitlements | A table of what each role may Create, Read, Update, Delete and Assign, editable by the Admin. |
@@ -757,7 +757,7 @@ A working install passes these twenty-six checks.
 - [ ] On a screen at least 1440 pixels wide, the study panel appears to the right of the lesson.
 - [ ] A chapter with an exam shows **Take the exam**; submitting it shows a score and a review of each question.
 - [ ] A lesson with a practice set shows it on the lesson's last page, with feedback after each answer.
-- [ ] **Course Performance Metrics** shows the lesson, practice and exam activity just created.
+- [ ] **Course Metrics** shows the lesson, practice and exam activity just created.
 - [ ] On **Accounts**, under Administration, creating a Student with one course works; signed in as that Student, only that course appears.
 - [ ] A Teacher account with a course can create a draft in the **Exam Builder**, and a second Teacher can verify it.
 - [ ] Signed in as a Teacher, Reports lists the course with that Student; the roster shows the Student's activity and downloads as a CSV file. Signed in as the Student, the Reports address shows a not-found page.

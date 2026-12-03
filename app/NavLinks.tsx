@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Course Library", under: ["/courses", "/lessons", "/exams"] },
-  { href: "/dashboard", label: "Course Performance Metrics", under: ["/dashboard"] },
+  { href: "/dashboard", label: "Course Metrics", under: ["/dashboard"] },
   { href: "/notes", label: "Student Notes", under: ["/notes"] },
   { href: "/license", label: "License", under: ["/license"] },
 ];

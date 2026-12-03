@@ -26,7 +26,7 @@ function setTheme(id: string) {
 // Things you can jump to without searching.
 const PAGES: Item[] = [
   { key: "p-library", group: "Go to", label: "Course Library", run: go("/") },
-  { key: "p-metrics", group: "Go to", label: "Course Performance Metrics", run: go("/dashboard") },
+  { key: "p-metrics", group: "Go to", label: "Course Metrics", run: go("/dashboard") },
   { key: "p-notes", group: "Go to", label: "Student Notes", detail: "Highlights and bookmarks", run: go("/notes") },
   ...THEMES_LIST.map((t) => ({
     key: `t-${t.id}`,
