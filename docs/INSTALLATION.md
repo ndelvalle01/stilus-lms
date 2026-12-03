@@ -667,6 +667,16 @@ A university groups colleges and is the top of the roll-up. There can be more th
 - **President.** The Admin can name a President account as president of a university; only accounts with that role are offered. The president sees that university's page, its colleges and departments, and every classroom under them, but cannot change a classroom they do not teach.
 - **A college without a university** works as before; its results simply do not appear in any university.
 
+**Attaching one level to the next.** Each link can be made from either end, by anyone with Assign on the level above:
+
+| To attach | From the parent | From the child |
+| --- | --- | --- |
+| A college to a university | University page, **Colleges in this university**: tick the colleges | College page, **University** box |
+| A department to a college | College page, **Departments in this college**: tick the departments | Department page, **College** box |
+| A course to a department | Department page, **Courses in this department**: tick the courses | Any of the course's classroom pages, **Department** box |
+
+A classroom is never attached by itself. It belongs to its course, so placing the course places every classroom of it, and the classroom page says so. A college or department cannot hold a classroom directly.
+
 The whole structure, from the top: University, College, Department, Course, Classroom, Student. Each level has one view-only role named by the Admin (president, dean, chair), and the classroom's own teacher is the only Teacher who can change it.
 
 The `universities` migration adds the `University` table and a `universityId` column on `College`.

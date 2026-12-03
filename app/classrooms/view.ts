@@ -16,7 +16,7 @@ export async function classroomView(idParam: string) {
   const classroom = await prisma.classroom.findFirst({
     where: { id, ...visibleClassrooms(me) },
     include: {
-      course: { select: { id: true, slug: true, title: true, passMark: true, department: { select: { name: true } } } },
+      course: { select: { id: true, slug: true, title: true, passMark: true, department: { select: { id: true, name: true, college: { select: { name: true, university: { select: { name: true } } } } } } } },
       teacher: { select: { name: true } },
       closedBy: { select: { name: true } },
       students: {

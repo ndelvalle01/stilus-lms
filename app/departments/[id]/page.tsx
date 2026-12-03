@@ -8,7 +8,7 @@ import { departmentRollup, visibleDepartments, type Tally } from "@/lib/departme
 import Banner from "@/app/Banner";
 import { BarList } from "@/app/Charts";
 import { PanelsSkeleton } from "@/app/Skeletons";
-import { assignCourses, deleteDepartment, updateDepartment } from "@/app/departments/actions";
+import { assignCourses, deleteDepartment, placeDepartment, updateDepartment } from "@/app/departments/actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> };
 
@@ -32,6 +32,8 @@ async function Department({ params, searchParams }: Props) {
       ? prisma.course.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, departmentId: true, department: { select: { name: true } } } })
       : [],
   ]);
+  // Whoever may move departments between colleges can also do it from here.
+  const colleges = (await can(me, "college", "assign")) ? await prisma.college.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }) : null;
   const classrooms = d.courses.flatMap((c) => c.classrooms);
   const charted = d.courses.filter((c) => c.final.average !== null || c.progress.average !== null);
 
@@ -173,6 +175,34 @@ async function Department({ params, searchParams }: Props) {
             </div>
           )}
         </section>
+
+        {colleges && (
+          <section id="place" aria-labelledby="place-heading" className="ui-card scroll-mt-6 p-6">
+            <h2 id="place-heading" className="text-xl font-bold">College</h2>
+            <p className="mt-1 text-sm text-muted">
+              The college this department belongs to. Its courses and classrooms come with it.
+            </p>
+            {colleges.length === 0 ? (
+              <p className="mt-3 text-sm">
+                There are no colleges yet. <a className="ui-link" href="/colleges">Create one on the Colleges page</a>, then choose it here.
+              </p>
+            ) : (
+              <form action={placeDepartment} className="mt-4 flex flex-wrap items-end gap-3">
+                <input type="hidden" name="departmentId" value={d.id} />
+                <label className="block text-sm">
+                  <span className="ui-label">College</span>
+                  <select name="collegeId" defaultValue={d.college?.id ?? ""} className="ui-input mt-1">
+                    <option value="">No college</option>
+                    {colleges.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="ui-btn-ghost">Save college</button>
+              </form>
+            )}
+          </section>
+        )}
 
         {mayUpdate && (
           <section aria-labelledby="details-heading" className="ui-card p-6">

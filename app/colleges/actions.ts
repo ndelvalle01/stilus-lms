@@ -93,3 +93,16 @@ export async function deleteCollege(formData: FormData) {
   await prisma.college.delete({ where: { id: c.id } });
   done("/colleges", "ok", `Deleted "${c.name}". Its departments now have no college.`);
 }
+
+// Places a college in a university, or takes it out of one, from the college's own page.
+export async function placeCollege(formData: FormData) {
+  const c = await college(formData);
+  const path = `/colleges/${c.id}`;
+  const me = await requireLearner();
+  if (!(await can(me, "university", "assign"))) done(path, "error", "Your role does not allow moving colleges between universities.");
+  const raw = String(formData.get("universityId") ?? "");
+  const university = raw === "" ? null : await prisma.university.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, name: true } });
+  if (raw !== "" && !university) done(path, "error", "Choose a university from the list.");
+  await prisma.college.update({ where: { id: c.id }, data: { universityId: university?.id ?? null } });
+  done(path, "ok", university ? `${c.name} is now in ${university.name}.` : `${c.name} is no longer in a university.`);
+}

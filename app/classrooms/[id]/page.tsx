@@ -4,6 +4,8 @@ import { can } from "@/lib/entitlements";
 import { MAX_WEEKS, classAverage, dayText, durationLabel, registrable, scoreText } from "@/lib/classrooms";
 import { gradebook } from "@/lib/gradebook";
 import { classroomView } from "@/app/classrooms/view";
+import { prisma } from "@/lib/db";
+import { placeCourse } from "@/app/departments/actions";
 import ImportRoster from "./ImportRoster";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
@@ -23,6 +25,10 @@ async function Classroom({ params, searchParams }: Props) {
   const { me, classroom, tabs, isOpen, mine } = await classroomView((await params).id);
 
   const { ok, error } = await searchParams;
+  // Whoever may move courses between departments can also do it from a classroom.
+  const departments = (await can(me, "department", "assign")) ? await prisma.department.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }) : null;
+  const dept = classroom.course.department;
+  const placement = dept ? [dept.college?.university?.name, dept.college?.name, dept.name].filter(Boolean).join(" › ") : "";
   const [mayEdit, mayAssign, mayDelete, mayAddAccounts, seeReports] = await Promise.all([
     mine && can(me, "classroom", "update"),
     mine && can(me, "classroom", "assign"),
@@ -224,6 +230,36 @@ async function Classroom({ params, searchParams }: Props) {
         )}
 
         {isOpen && mayAssign && <ImportRoster classroomId={classroom.id} mayCreate={mayAddAccounts} />}
+
+        {departments && (
+          <section id="place" aria-labelledby="place-heading" className="ui-card scroll-mt-6 p-6">
+            <h2 id="place-heading" className="text-xl font-bold">Department</h2>
+            <p className="mt-1 text-sm text-muted">
+              A classroom has no department of its own: it follows its course. Choosing a department here places{" "}
+              <strong>{classroom.course.title}</strong> in it, and every classroom of that course moves with it.
+              {placement && <> At present: {placement}.</>}
+            </p>
+            {departments.length === 0 ? (
+              <p className="mt-3 text-sm">
+                There are no departments yet. <a className="ui-link" href="/departments">Create one on the Departments page</a>, then choose it here.
+              </p>
+            ) : (
+              <form action={placeCourse} className="mt-4 flex flex-wrap items-end gap-3">
+                <input type="hidden" name="classroomId" value={classroom.id} />
+                <label className="block text-sm">
+                  <span className="ui-label">Department of {classroom.course.title}</span>
+                  <select name="departmentId" defaultValue={classroom.course.department?.id ?? ""} className="ui-input mt-1">
+                    <option value="">No department</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="ui-btn-ghost">Save department</button>
+              </form>
+            )}
+          </section>
+        )}
 
         {isOpen && mayEdit && (
           <section aria-labelledby="details-heading" className="ui-card p-6">

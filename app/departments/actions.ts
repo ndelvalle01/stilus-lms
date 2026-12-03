@@ -93,3 +93,34 @@ export async function deleteDepartment(formData: FormData) {
   await prisma.department.delete({ where: { id: d.id } });
   done("/departments", "ok", `Deleted "${d.name}". Its courses now have no department.`);
 }
+
+// Places a department in a college, or takes it out of one, from the department's own page.
+export async function placeDepartment(formData: FormData) {
+  const d = await department(formData);
+  const path = `/departments/${d.id}`;
+  const me = await requireLearner();
+  if (!(await can(me, "college", "assign"))) done(path, "error", "Your role does not allow moving departments between colleges.");
+  const raw = String(formData.get("collegeId") ?? "");
+  const college = raw === "" ? null : await prisma.college.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, name: true } });
+  if (raw !== "" && !college) done(path, "error", "Choose a college from the list.");
+  await prisma.department.update({ where: { id: d.id }, data: { collegeId: college?.id ?? null } });
+  done(path, "ok", college ? `${d.name} is now in ${college.name}.` : `${d.name} is no longer in a college.`);
+}
+
+// Places a classroom's course in a department, from the classroom's own page.
+// A classroom has no department of its own: it follows its course, so every
+// classroom of the course moves together.
+export async function placeCourse(formData: FormData) {
+  const id = Number(formData.get("classroomId"));
+  const classroom = Number.isInteger(id)
+    ? await prisma.classroom.findUnique({ where: { id }, select: { id: true, course: { select: { id: true, title: true } } } })
+    : null;
+  if (!classroom) redirect("/classrooms");
+  const path = `/classrooms/${classroom.id}`;
+  await allowed("assign", path);
+  const raw = String(formData.get("departmentId") ?? "");
+  const dept = raw === "" ? null : await prisma.department.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, name: true } });
+  if (raw !== "" && !dept) done(path, "error", "Choose a department from the list.");
+  await prisma.course.update({ where: { id: classroom.course.id }, data: { departmentId: dept?.id ?? null } });
+  done(path, "ok", dept ? `${classroom.course.title} and all its classrooms are now in ${dept.name}.` : `${classroom.course.title} is no longer in a department.`);
+}
