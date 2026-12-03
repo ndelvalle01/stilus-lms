@@ -20,6 +20,6 @@ export async function assignableCourses(me: Person) {
   return prisma.course.findMany({
     where: onlyCourses(await courseIdsFor(me)),
     orderBy: { title: "asc" },
-    select: { id: true, title: true },
+    select: { id: true, title: true, slug: true },
   });
 }

@@ -1,21 +1,29 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { prisma } from "../lib/db";
 import { htmlToText } from "../lib/text";
+import { PAGE_BREAK } from "../lib/paging";
+import { Prisma } from "../generated/prisma/client";
 import { KJV_BOOKS, KJV_LICENSE, KJV_PUBLISHER, KJV_SOURCE, kjvSlug } from "../lib/kjv";
 
 // Brings books of the King James Bible in as courses.
 //
 //   npx tsx scripts/import-kjv.ts ruth philippians
-//   npx tsx scripts/import-kjv.ts all          every book that has study material
+//   npx tsx scripts/import-kjv.ts all          all sixty-six books
 //
-// A book needs two files: its text, kjv/text/<Book>.json, and the study
-// material written for it, kjv/study/<book>.json. Safe to run again: courses,
-// chapters, passages and plans are matched by their place in the book, so
-// lessons keep their ids and students keep their highlights, notes and progress.
+// Every book has its text in kjv/text/<Book>.json. A book that also has study
+// material written for it, in kjv/study/<book>.json, is read passage by passage
+// with a summary, questions, key terms and session plans. A book without it
+// comes in as plain text: one lesson to a chapter, the chapter named by its
+// opening words. Safe to run again: courses, chapters and lessons are matched
+// by their place in the book, so students keep their highlights, notes and
+// progress. The one exception is the day a book first gains study material:
+// its chapters are then divided into passages, and marks made on the undivided
+// chapter stay with its first passage.
 
 const ROOT = path.join(__dirname, "..", "kjv");
 const WORDS_PER_MINUTE = 200;
+const VERSES_PER_PAGE = 30; // a long chapter read as plain text is turned in pages of about this many verses
 
 type Verse = { verse: string; text: string };
 type Text = { book: string; chapters: { chapter: string; verses: Verse[] }[] };
@@ -44,7 +52,7 @@ function fail(message: string): never {
 function passageHtml(verses: Verse[], chapter: number, p: Passage) {
   const lines = verses
     .filter((v) => Number(v.verse) >= p.from && Number(v.verse) <= p.to)
-    .map((v) => `<p class="verse"><sup class="vn">${v.verse}</sup> ${esc(v.text)}</p>`);
+    .map(verseHtml);
   if (lines.length !== p.to - p.from + 1) fail(`Chapter ${chapter}: verses ${p.from}${en}${p.to} are not all in the text.`);
   const terms = p.terms ?? [];
   return [
@@ -57,14 +65,59 @@ function passageHtml(verses: Verse[], chapter: number, p: Passage) {
   ].join("\n");
 }
 
+const verseHtml = (v: Verse) => `<p class="verse"><sup class="vn">${v.verse}</sup> ${esc(v.text)}</p>`;
+
+// A chapter's opening words, as a name for it: "In the beginning God created the heaven…"
+function openingWords(verse: string) {
+  const clean = verse.replace(/[()]/g, "").trim();
+  // The first clause, when it is a sensible length; otherwise the first eight words.
+  const clause = clean.split(/[,;:.!?]/)[0].trim();
+  const n = clause.split(/\s+/).length;
+  if (n >= 3 && n <= 12) return clause;
+  const words = clean.split(/\s+/);
+  return `${words.slice(0, 8).join(" ").replace(/[,;:.!?]+$/, "")}…`;
+}
+
+// A whole chapter as one lesson of plain text, in pages when it is long.
+function chapterHtml(verses: Verse[]) {
+  const pages: Verse[][] = [];
+  for (let i = 0; i < verses.length; i += VERSES_PER_PAGE) pages.push(verses.slice(i, i + VERSES_PER_PAGE));
+  // A few verses left over join the page before them.
+  if (pages.length > 1 && pages[pages.length - 1].length < 10) pages[pages.length - 2].push(...pages.pop()!);
+  return pages.map((p) => `<div class="scripture">${p.map(verseHtml).join("")}</div>`).join(PAGE_BREAK);
+}
+
+// A book that has no study material yet: its text, a chapter to a lesson.
+async function importText(book: { name: string }, key: string, text: Text) {
+  const slug = kjvSlug(book.name);
+  const data = { title: `${book.name} (KJV)`, sourceBook: KJV_SOURCE, license: KJV_LICENSE, attributionUrl: "", publisher: KJV_PUBLISHER };
+  const course = await prisma.course.upsert({ where: { slug }, update: data, create: { slug, ...data } });
+  for (const [i, chapter] of text.chapters.entries()) {
+    const title = openingWords(chapter.verses[0].text);
+    const mod = await prisma.module.upsert({
+      where: { courseId_position: { courseId: course.id, position: i + 1 } },
+      update: { title },
+      create: { courseId: course.id, position: i + 1, title },
+    });
+    const content = chapterHtml(chapter.verses);
+    const lesson = { title: `${book.name} ${i + 1}`, sourceUrl: `kjv/${key}/${i + 1}`, content, searchText: htmlToText(content), summary: Prisma.DbNull };
+    await prisma.lesson.upsert({
+      where: { moduleId_position: { moduleId: mod.id, position: 1 } },
+      update: lesson,
+      create: { moduleId: mod.id, position: 1, ...lesson },
+    });
+  }
+  console.log(`${data.title}: ${text.chapters.length} ${text.chapters.length === 1 ? "chapter" : "chapters"}, text only.`);
+}
+
 async function importBook(key: string) {
   const book = KJV_BOOKS.find((b) => kjvSlug(b.name) === `kjv-${key}`);
   if (!book) fail(`"${key}" is not a book of the Bible. Use names such as ruth, 1-samuel, song-of-solomon.`);
   const textFile = path.join(ROOT, "text", `${book.name.replace(/ /g, "")}.json`);
   const studyFile = path.join(ROOT, "study", `${key}.json`);
   if (!existsSync(textFile)) fail(`Missing ${textFile}`);
-  if (!existsSync(studyFile)) fail(`Missing ${studyFile}: no study material has been written for ${book.name} yet.`);
   const text: Text = JSON.parse(readFileSync(textFile, "utf8"));
+  if (!existsSync(studyFile)) return importText(book, key, text);
   const study: Study = JSON.parse(readFileSync(studyFile, "utf8"));
   if (study.chapters.length !== text.chapters.length) fail(`${book.name} has ${text.chapters.length} chapters but its study file covers ${study.chapters.length}.`);
 
@@ -135,7 +188,7 @@ async function importBook(key: string) {
 async function main() {
   const asked = process.argv.slice(2).map((a) => a.toLowerCase());
   if (asked.length === 0) fail("Name the books to import, such as: ruth philippians. Or: all");
-  const keys = asked.includes("all") ? readdirSync(path.join(ROOT, "study")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)) : asked;
+  const keys = asked.includes("all") ? KJV_BOOKS.map((b) => kjvSlug(b.name).slice(4)) : asked;
   for (const key of keys) await importBook(key);
   console.log("Assign the courses to accounts under Administration, Accounts, as with any other course.");
 }

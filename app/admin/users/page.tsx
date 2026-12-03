@@ -1,3 +1,5 @@
+import TickCourses from "@/app/admin/TickCourses";
+import { isKjv } from "@/lib/kjv";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -84,14 +86,17 @@ async function Accounts({ searchParams }: Props) {
                     No courses are assigned to you, so the account will start with none.
                   </p>
                 ) : (
+                  <>
+                  <TickCourses bible={courses.some((c) => isKjv(c.slug))} />
                   <div className="ui-checks mt-2">
                     {courses.map((c) => (
                       <label key={c.id}>
-                        <input type="checkbox" name="course" value={c.id} />
+                        <input type="checkbox" name="course" value={c.id} data-bible={isKjv(c.slug) || undefined} />
                         <span>{c.title}</span>
                       </label>
                     ))}
                   </div>
+                  </>
                 )}
               </fieldset>
               <button className="ui-btn mt-4">Create account</button>

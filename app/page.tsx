@@ -1,3 +1,4 @@
+import { KJV_BOOKS, isKjv, kjvSlug } from "@/lib/kjv";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
@@ -102,6 +103,9 @@ async function Library() {
     };
   });
 
+  // The books of the Bible come after the textbooks, in the order they stand in the Bible.
+  const place = (slug: string) => KJV_BOOKS.findIndex((b) => kjvSlug(b.name) === slug);
+  items.sort((x, y) => Number(isKjv(x.slug)) - Number(isKjv(y.slug)) || (isKjv(x.slug) && isKjv(y.slug) ? place(x.slug) - place(y.slug) : 0));
   return <CourseLibrary courses={items} subjects={[...SUBJECTS]} recent={recent} />;
 }
 
