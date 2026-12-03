@@ -18,7 +18,9 @@ import { KJV_LICENSE, KJV_PUBLISHER, KJV_SOURCE } from "../lib/kjv";
 // A unit holds one lesson for each chapter of the Bible in it. Where the book
 // has study material the chapter is read passage by passage instead, each
 // passage a lesson with a summary, questions and key terms, and the book's
-// session plans are attached to the units they cover.
+// session plans are attached to the units they cover. A study file may give a
+// chapter a single passage covering all of it; the chapter is then one lesson
+// with one summary and set of questions, which is how the long books are done.
 //
 // Safe to run again, and after the outline or a study file is edited. A lesson
 // is known by the chapter or passage it holds, so when units are redrawn the
@@ -116,12 +118,14 @@ function chapterHtml(verses: Verse[]) {
 }
 
 // One passage as a lesson: its verses, then the study material written for it.
+// A long passage, such as a whole chapter, is turned in pages like plain text,
+// and the study material follows the last of them.
 function passageHtml(verses: Verse[], where: string, p: Passage) {
-  const lines = verses.filter((v) => Number(v.verse) >= p.from && Number(v.verse) <= p.to).map(verseHtml);
-  if (lines.length !== p.to - p.from + 1) fail(`${where}: verses ${p.from}${en}${p.to} are not all in the text.`);
+  const mine = verses.filter((v) => Number(v.verse) >= p.from && Number(v.verse) <= p.to);
+  if (mine.length !== p.to - p.from + 1) fail(`${where}: verses ${p.from}${en}${p.to} are not all in the text.`);
   const terms = p.terms ?? [];
   return [
-    `<div class="scripture">${lines.join("")}</div>`,
+    chapterHtml(mine),
     `<h2 class="summary">Summary</h2><p>${esc(p.summary)}</p>`,
     `<h2 class="reflect">For reflection</h2><ol class="reflect">${p.reflect.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>`,
     terms.length
@@ -146,14 +150,16 @@ function lessonsFor(book: string, chapter: number, unit: number): Wanted[] {
     next = p.to + 1;
   }
   if (next - 1 !== verses.length) fail(`${book} ${chapter} has ${verses.length} verses but its passages end at ${next - 1}.`);
+  // A chapter studied whole, with one summary and set of questions, stays a single lesson.
+  const whole = passages.length === 1;
   return passages.map((p, i) => {
     const content = passageHtml(verses, `${book} ${chapter}`, p);
     const minutes = Math.max(1, Math.round(htmlToText(content).split(/\s+/).length / WORDS_PER_MINUTE));
     return {
-      key: `${key}/${p.from}-${p.to}`,
-      inherits: i === 0 ? key : undefined, // the undivided chapter, if that is what is there now
+      key: whole ? key : `${key}/${p.from}-${p.to}`,
+      inherits: i === 0 && !whole ? key : undefined, // the undivided chapter, if that is what is there now
       unit,
-      title: `${book} ${chapter}:${p.from}${p.to > p.from ? `${en}${p.to}` : ""} · ${p.title}`,
+      title: whole ? `${chapterName(book, chapter)} · ${p.title}` : `${book} ${chapter}:${p.from}${p.to > p.from ? `${en}${p.to}` : ""} · ${p.title}`,
       content,
       summary: { source: "objectives", lead: p.lead, points: p.points, minutes },
     };

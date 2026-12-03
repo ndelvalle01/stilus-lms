@@ -27,7 +27,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
-| Bible courses and lesson plans | The King James Bible as 53 courses in 313 study units, each chapter a lesson. Ruth and Philippians also have passage-by-passage study material and a leader's plan for every unit. |
+| Bible courses and lesson plans | The King James Bible as 53 courses in 313 study units, each chapter a lesson. Ruth, Philippians and James also have study material and a leader's plan for every unit; the rest are being written in groups. |
 | Lesson references | A reference page for every lesson: the sources the book cites, its further-reading list, the outside links in its text, how to cite the lesson, and references added by teachers. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
@@ -481,7 +481,7 @@ Review highlights are stored in the existing highlights table under page 0, so n
 
 ### Bible courses and lesson plans
 
-Besides OpenStax textbooks, Stilus holds the King James Bible as courses, for churches that want to carry their Bible study online. All sixty-six books are there as text. **Ruth** and **Philippians** also have study material and lesson plans; each other book gains them when its study file is written.
+Besides OpenStax textbooks, Stilus holds the King James Bible as courses, for churches that want to carry their Bible study online. All sixty-six books are there as text. **Ruth**, **Philippians** and **James** also have study material and lesson plans; each other book gains them when its study file is written.
 
 **How it is laid out.** The Bible is 53 courses divided into 313 study units, set out in `kjv/outline.json`.
 
@@ -504,7 +504,7 @@ Besides OpenStax textbooks, Stilus holds the King James Bible as courses, for ch
 - two questions **For reflection**;
 - **Key Terms**, mostly King James words whose meaning has shifted, such as *conversation* or *corn*.
 
-A book without a study file has none of these, and its unit review says there is nothing to review yet.
+The letters are studied this way, passage by passage. The longer books of narrative, history, poetry and prophecy are studied a chapter at a time: the whole chapter is one lesson with one summary, one pair of questions and one list of key terms. A study file says which by how it divides each chapter. A book without a study file has none of these, and its unit review says there is nothing to review yet.
 
 Everything else works as for any course: highlighting into Student Notes, the unit review, classrooms, the syllabus, announcements, the forum, assignments, and exams written in the Exam Builder. No exam questions are supplied.
 
