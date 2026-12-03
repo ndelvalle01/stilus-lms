@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { Suspense } from "react";
 import { requireLearner } from "@/lib/auth";
 import Banner from "@/app/Banner";
@@ -119,7 +120,7 @@ async function Notes() {
                               <p className="mt-1 text-xs text-muted">
                                 {fromReview(h.page) ? (
                                   <a className="ui-link" href={`${reviewHref(course.slug, lesson.chapterPosition)}#lesson-${lesson.lessonId}`}>
-                                    Chapter review
+                                    {partWords(course.slug).One} review
                                   </a>
                                 ) : (
                                   <a className="ui-link" href={pageHref(lesson.lessonId, h.page)}>

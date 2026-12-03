@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { materialsLine } from "@/lib/source";
 import { withId } from "@/lib/classroom-ids";
 import { dayText } from "@/lib/classrooms";
@@ -21,6 +22,7 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
   const { classroom, course, teacher, graded, weeks } = data;
   const outcomes = lines(text.outcomes);
   const materials = materialsLine(course);
+  const part = partWords(course.slug);
   const counted = graded.filter((g) => g.weight > 0);
   const share = (kind: string) => counted.filter((g) => g.kind === kind).reduce((n, g) => n + g.share, 0);
   return (
@@ -94,7 +96,7 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
             <div className="overflow-x-auto">
               <table className="syllabus-table">
                 <thead>
-                  <tr><th scope="col">Work</th><th scope="col">Chapter</th><th scope="col">Due</th><th scope="col" className="text-right">Share of grade</th></tr>
+                  <tr><th scope="col">Work</th><th scope="col">{part.One}</th><th scope="col">Due</th><th scope="col" className="text-right">Share of grade</th></tr>
                 </thead>
                 <tbody>
                   {counted.map((g, i) => (
@@ -121,7 +123,7 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
 
       <section aria-labelledby="sy-schedule">
         <h3 id="sy-schedule" className="syllabus-h">Schedule</h3>
-        <p>Each chapter is listed in the week it should be finished, with its exam. Reading may begin earlier.</p>
+        <p>Each {part.one} is listed in the week it should be finished, with its exam. Reading may begin earlier.</p>
         <div className="overflow-x-auto">
           <table className="syllabus-table">
             <thead>
@@ -133,7 +135,7 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
                   <td className="tabular-nums">{w.number}</td>
                   <td className="whitespace-nowrap tabular-nums">{dayText(w.from)} to {dayText(w.to)}</td>
                   <td>
-                    {w.chapters.length === 0 ? <span className="text-muted">Continue reading</span> : w.chapters.map((c) => <div key={c.position}>Chapter {c.position}: {c.title}</div>)}
+                    {w.chapters.length === 0 ? <span className="text-muted">Continue reading</span> : w.chapters.map((c) => <div key={c.position}>{part.One} {c.position}: {c.title}</div>)}
                   </td>
                   <td>
                     {w.exams.map((e, i) => <div key={`e${i}`}>{e}</div>)}

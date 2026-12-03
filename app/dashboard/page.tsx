@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { Suspense } from "react";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { prisma } from "@/lib/db";
@@ -174,7 +175,7 @@ async function Dashboard() {
                         <tr key={e.id}>
                           <td>
                             <a className="ui-link" href={`/exams/${e.id}`}>{e.title}</a>
-                            <span className="block text-xs text-muted">Chapter {e.chapter}</span>
+                            <span className="block text-xs text-muted">{partWords(course.slug).One} {e.chapter}</span>
                           </td>
                           <td>{e.tries}</td>
                           <td className="font-semibold">{e.weighted === null ? "—" : `${e.weighted.toFixed(1)}%`}</td>

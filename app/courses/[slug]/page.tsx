@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { plansHref } from "@/lib/plans";
 import SourceCredit from "@/app/SourceCredit";
 import { fromOpenStax } from "@/lib/source";
@@ -38,6 +39,7 @@ async function Landing({ params }: { params: Params }) {
   const me = await requireCourse(course.id);
   const classrooms = await myClassrooms(me, course.id);
 
+  const w = partWords(course.slug);
   // For the roadmap: how long each chapter's text is, and what this person has finished.
   const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
   const examIds = course.modules.flatMap((m) => m.assessments.map((e) => e.id));
@@ -119,7 +121,7 @@ async function Landing({ params }: { params: Params }) {
   const criticalCount = roadmap.filter((n) => n.critical).length;
   const pathLine = !here
     ? "Course complete. Every activity on the critical path is done."
-    : `${chaptersDone} of ${course.modules.length} chapters read · about ${Math.max(0, workHours - doneHours).toFixed(1)} study hours remain · next: Chapter ${here.chapter}`;
+    : `${chaptersDone} of ${course.modules.length} ${w.many} read · about ${Math.max(0, workHours - doneHours).toFixed(1)} study hours remain · next: ${w.One} ${here.chapter}`;
 
   // Where a student's classroom says they should be today, from the same study hours.
   const chapterHours = course.modules.map((m) => ({
@@ -132,7 +134,7 @@ async function Landing({ params }: { params: Params }) {
     if (today < c.startDate || workHours <= 0) return "";
     const target = targetChapter(chapterSchedule(chapterHours, c.startDate, c.endDate), today);
     const behind = doneHours / workHours < expectedFraction(c.startDate, c.endDate, today) - PACE_TOLERANCE;
-    return ` · today's target: Chapter ${target?.position ?? "—"} · you are ${behind ? "behind schedule" : "on schedule"}`;
+    return ` · today's target: ${w.One} ${target?.position ?? "—"} · you are ${behind ? "behind schedule" : "on schedule"}`;
   };
 
   const chapters = course.modules.map((m) => ({
@@ -145,7 +147,7 @@ async function Landing({ params }: { params: Params }) {
 
   // A book with no groupings defined gets a single tab holding every chapter.
   const units: Unit[] = UNITS[course.slug] ?? [
-    { key: "all", label: "All chapters", blurb: "", from: 1, to: 9999, theme: "violet" },
+    { key: "all", label: `All ${w.many}`, blurb: "", from: 1, to: 9999, theme: "violet" },
   ];
   const tabs: Tab[] = units
     .map((u) => ({
@@ -161,7 +163,7 @@ async function Landing({ params }: { params: Params }) {
   const examCount = chapters.reduce((n, c) => n + c.exams.length, 0);
   const firstLesson = chapters[0]?.lessons[0];
   const stats = [
-    { value: chapters.length, label: "chapters" },
+    { value: chapters.length, label: w.many },
     { value: lessonCount, label: "lessons" },
     { value: examCount, label: examCount === 1 ? "exam" : "exams" },
   ];
@@ -233,7 +235,7 @@ async function Landing({ params }: { params: Params }) {
               href={here ? here.href : `/lessons/${firstLesson.id}`}
               className="ui-btn ui-btn-light mt-6 px-6 py-3"
             >
-              {!here ? "Review Chapter 1 →" : doneHours > 0 ? `Continue with Chapter ${here.chapter} →` : "Start with Chapter 1 →"}
+              {!here ? `Review ${w.One} 1 →` : doneHours > 0 ? `Continue with ${w.One} ${here.chapter} →` : `Start with ${w.One} 1 →`}
             </a>
           )}
         </div>
@@ -243,6 +245,7 @@ async function Landing({ params }: { params: Params }) {
         <CourseTabs
           tabs={tabs}
           reviewBase={`/courses/${course.slug}/review`}
+          word={w.One}
           roadmap={
             roadmap.length === 0 ? null : (
               <>
@@ -258,7 +261,7 @@ async function Landing({ params }: { params: Params }) {
                   from the length of each chapter and the size of each exam. Select a box to open it.
                 </p>
                 <RoadmapLegend />
-                <Roadmap nodes={roadmap} total={plan.total} hereId={here?.id ?? null} />
+                <Roadmap nodes={roadmap} total={plan.total} hereId={here?.id ?? null} word={w.One} />
                 <details className="mt-6 text-sm">
                   <summary className="ui-link cursor-pointer">Show the roadmap as a table</summary>
                   <div className="mt-3 overflow-x-auto">
@@ -281,7 +284,7 @@ async function Landing({ params }: { params: Params }) {
                           <tr key={n.id}>
                             <th scope="row">
                               <a className="ui-link" href={n.href}>
-                                Chapter {n.chapter} {n.kind === "read" ? "reading" : "exam"}
+                                {w.One} {n.chapter} {n.kind === "read" ? "reading" : "exam"}
                               </a>
                               <span className="block text-xs font-normal text-muted">{n.title}</span>
                             </th>

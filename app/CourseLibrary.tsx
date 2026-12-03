@@ -81,7 +81,7 @@ export default function CourseLibrary(props: {
 
   const totals = [
     { value: courses.length, label: courses.length === 1 ? "course" : "courses" },
-    { value: courses.reduce((n, c) => n + c.chapters, 0), label: "chapters" },
+    { value: courses.reduce((n, c) => n + c.chapters, 0), label: "chapters and units" },
     { value: courses.reduce((n, c) => n + c.lessons.length, 0), label: "lessons" },
   ];
 
@@ -208,7 +208,7 @@ export default function CourseLibrary(props: {
                   </h2>
                   <p className="mt-2 text-sm text-muted">{c.blurb}</p>
                   <p className="mt-3 text-xs text-muted">
-                    {c.chapters} chapters · {total} lessons · {c.exams} {c.exams === 1 ? "exam" : "exams"}
+                    {c.chapters} {c.slug.startsWith("kjv-") ? "units" : "chapters"} · {total} lessons · {c.exams} {c.exams === 1 ? "exam" : "exams"}
                   </p>
 
                   {hits.length > 0 && (

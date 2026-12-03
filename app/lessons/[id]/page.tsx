@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -93,6 +94,7 @@ async function LessonView({ params, searchParams }: Props) {
   if (!lesson) notFound();
   const chapter = lesson.module;
   const course = chapter.course;
+  const w = partWords(course.slug);
 
   // Which page of this lesson? Anything out of range falls back to the nearest real page.
   const pages = splitPages(lesson.content);
@@ -219,7 +221,7 @@ async function LessonView({ params, searchParams }: Props) {
     { label: "⌂ Course home", href: `/courses/${course.slug}` },
     ...(prev ? [{ label: "← Previous lesson", href: `/lessons/${prev.id}`, title: prev.title }] : []),
     ...(next ? [{ label: "Next lesson →", href: `/lessons/${next.id}`, title: next.title }] : []),
-    { label: "Chapter review", href: reviewHref(course.slug, chapter.position) },
+    { label: `${w.One} review`, href: reviewHref(course.slug, chapter.position) },
     { label: "References", href: referencesHref(lesson.id) },
   ];
   const position = `Lesson ${lesson.position} of ${chapter.lessons.length}`;
@@ -242,7 +244,7 @@ async function LessonView({ params, searchParams }: Props) {
       percent: done.has(lesson.id) ? 100 : Math.round(((page - 1) / pages.length) * 100),
     },
     {
-      label: `Chapter ${chapter.position}`,
+      label: `${w.One} ${chapter.position}`,
       value: `${chapterDone} of ${chapter.lessons.length} lessons`,
       percent: Math.round((chapterDone / chapter.lessons.length) * 100),
     },
@@ -258,12 +260,12 @@ async function LessonView({ params, searchParams }: Props) {
       : []),
     exam
       ? {
-          label: "Chapter exam",
+          label: `${w.One} exam`,
           value: examScores.length === 0 ? "Not taken yet" : `Best ${Math.round(Math.max(...examScores))}%`,
           href: `/exams/${exam.id}`,
           link: examScores.length === 0 ? "Take the exam" : "Retake the exam",
         }
-      : { label: "Chapter exam", value: "Not available yet" },
+      : { label: `${w.One} exam`, value: "Not available yet" },
   ];
   const nextUp =
     page < pages.length
@@ -300,9 +302,9 @@ async function LessonView({ params, searchParams }: Props) {
 
       <div className="lesson-layout ui-rise mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
         <aside className="lesson-aside order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
-          <nav aria-label="Lessons in this chapter" className={`${CARD} p-4`}>
+          <nav aria-label={`Lessons in this ${w.one}`} className={`${CARD} p-4`}>
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>
-              Chapter {chapter.position}
+              {w.One} {chapter.position}
             </span>
             <p className="mt-2 font-semibold leading-snug">{chapter.title}</p>
             <ol className="mt-3 space-y-1 text-sm">
@@ -328,7 +330,7 @@ async function LessonView({ params, searchParams }: Props) {
               })}
             </ol>
             <a className="ui-nav-item mt-2 text-sm font-semibold" href={reviewHref(course.slug, chapter.position)}>
-              Chapter review →
+              {w.One} review →
             </a>
             {chapter.assessments.map((e) => (
               <a

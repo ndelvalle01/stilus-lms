@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { prisma } from "@/lib/db";
 
 const LESSON = {
@@ -52,7 +53,7 @@ export async function notesFor(learnerId: number, onlySlug?: string): Promise<No
     const made: NoteLesson = {
       lessonId: lesson.id,
       title: lesson.title,
-      chapter: `Chapter ${lesson.module.position}: ${lesson.module.title}`,
+      chapter: `${partWords(course.slug).One} ${lesson.module.position}: ${lesson.module.title}`,
       chapterPosition: lesson.module.position,
       order: lesson.module.position * 1000 + lesson.position,
       highlights: [],

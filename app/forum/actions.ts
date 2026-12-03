@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { partWords } from "@/lib/parts";
 import { MAX_BODY, MAX_TITLE, forumAccess } from "@/lib/forum";
 
 const box = (formData: FormData, name: string, max: number) => String(formData.get(name) ?? "").replace(/\r\n/g, "\n").trim().slice(0, max);
@@ -24,7 +25,7 @@ export async function startThread(formData: FormData) {
   // Every thread is about a chapter, and it must be one of this classroom's course.
   const moduleId = Number(formData.get("moduleId")) || 0;
   const chapter = moduleId ? await prisma.module.findFirst({ where: { id: moduleId, courseId: a.classroom.course.id }, select: { id: true } }) : null;
-  if (!chapter) go(list, "error", "Choose the chapter the thread is about.", "#start");
+  if (!chapter) go(list, "error", `Choose the ${partWords(a.classroom.course.slug).one} the thread is about.`, "#start");
   const thread = await prisma.forumThread.create({
     data: { classroomId: a.classroom.id, moduleId: chapter.id, title, authorId: a.me.id, posts: { create: { authorId: a.me.id, body } } },
   });

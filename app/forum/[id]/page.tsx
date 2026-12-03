@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import FormatBox from "@/app/FormatBox";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
@@ -16,6 +17,7 @@ async function Forum({ params, searchParams }: Props) {
   const a = await forumAccess((await params).id);
   const { classroom } = a;
   const { ok, error, chapter } = await searchParams;
+  const w = partWords(classroom.course.slug);
   const [chapters, visit] = await Promise.all([
     prisma.module.findMany({ where: { courseId: classroom.course.id }, orderBy: { position: "asc" }, select: { id: true, position: true, title: true } }),
     prisma.forumVisit.findUnique({ where: { classroomId_learnerId: { classroomId: classroom.id, learnerId: a.me.id } }, select: { seenAt: true } }),
@@ -52,7 +54,7 @@ async function Forum({ params, searchParams }: Props) {
       <Banner
         crumbs={a.role === "student" ? [{ label: classroom.course.title, href: `/courses/${classroom.course.slug}` }] : [{ label: "Classrooms", href: "/classrooms" }, { label: classroom.name, href: `/classrooms/${classroom.id}` }]}
         title="Forum"
-        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${threads.length} ${threads.length === 1 ? "thread" : "threads"}${only ? ` on chapter ${only.position}` : ""}${a.open ? "" : " · closed, read only"}`}
+        subtitle={`${withId(classroom)} · ${classroom.course.title} · ${threads.length} ${threads.length === 1 ? "thread" : "threads"}${only ? ` on ${w.one} ${only.position}` : ""}${a.open ? "" : " · closed, read only"}`}
         tabs={forumTabs(a)}
         bar="ui-accent-bar"
       />
@@ -62,11 +64,11 @@ async function Forum({ params, searchParams }: Props) {
         {fresh > 0 && !only && <Seen classroomId={classroom.id} />}
 
         {tagged.size > 0 && (
-          <nav aria-label="Filter by chapter" className="flex flex-wrap items-center gap-2 text-sm">
+          <nav aria-label={`Filter by ${w.one}`} className="flex flex-wrap items-center gap-2 text-sm">
             <a className={`ui-chip ${only ? "" : "font-bold"}`} href={base}>All threads</a>
             {chapters.filter((c) => tagged.has(c.id)).map((c) => (
               <a key={c.id} className={`ui-chip ${only?.id === c.id ? "font-bold" : ""}`} href={`${base}?chapter=${c.position}`} title={c.title}>
-                Chapter {c.position}
+                {w.One} {c.position}
               </a>
             ))}
           </nav>
@@ -76,7 +78,7 @@ async function Forum({ params, searchParams }: Props) {
           <h2 id="threads-heading" className="text-xl font-bold">Threads</h2>
           {threads.length === 0 ? (
             <p className="mt-3 text-sm text-muted">
-              {only ? "No thread is tagged with this chapter." : a.mayPost ? "Nobody has started a thread yet. Ask the first question below." : "Nobody has started a thread yet."}
+              {only ? `No thread is tagged with this ${w.one}.` : a.mayPost ? "Nobody has started a thread yet. Ask the first question below." : "Nobody has started a thread yet."}
             </p>
           ) : (
             <ul className="forum-list mt-3">
@@ -89,7 +91,7 @@ async function Forum({ params, searchParams }: Props) {
                     <a className="ui-link text-base font-semibold" href={`${base}/${t.id}`}>{t.title}</a>
                   </div>
                   <p className="mt-1 text-xs text-muted">
-                    {t.module && <>Chapter {t.module.position} · </>}
+                    {t.module && <>{w.One} {t.module.position} · </>}
                     started by {t.author?.name ?? "a former member"}
                     {t.authorId === classroom.teacherId && " (teacher)"} · {t._count.posts - 1} {t._count.posts - 1 === 1 ? "reply" : "replies"} · last post {momentText(t.lastPostAt)}
                   </p>
@@ -110,9 +112,9 @@ async function Forum({ params, searchParams }: Props) {
                   <input name="title" required maxLength={MAX_TITLE} className="ui-input mt-1" />
                 </label>
                 <label className="block text-sm">
-                  <span className="ui-label">Chapter</span>
+                  <span className="ui-label">{w.One}</span>
                   <select name="moduleId" required defaultValue={only?.id ?? ""} className="ui-input mt-1">
-                    <option value="" disabled>Choose a chapter</option>
+                    <option value="" disabled>Choose a {w.one}</option>
                     {chapters.map((c) => (
                       <option key={c.id} value={c.id}>{c.position}. {c.title}</option>
                     ))}

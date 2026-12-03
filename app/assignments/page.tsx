@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
@@ -32,7 +33,7 @@ async function MyAssignments() {
           opensAt: true,
           dueAt: true,
           lesson: { select: { title: true, module: { select: { position: true } } } },
-          classroom: { select: { code: true, name: true, status: true, course: { select: { title: true } } } },
+          classroom: { select: { code: true, name: true, status: true, course: { select: { title: true, slug: true } } } },
         },
       },
     },
@@ -61,7 +62,7 @@ async function MyAssignments() {
                 <th scope="row">
                   {open ? <a className="ui-link" href={`/assignments/${a.id}`}>{a.title}</a> : a.title}
                   <span className="block text-xs font-normal text-muted">
-                    Chapter {a.lesson.module.position} · {a.lesson.title}
+                    {partWords(a.classroom.course.slug).One} {a.lesson.module.position} · {a.lesson.title}
                   </span>
                 </th>
                 <td>

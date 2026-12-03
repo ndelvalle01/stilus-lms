@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import FormatBox from "@/app/FormatBox";
 import Formatted from "@/app/Formatted";
 import { Suspense } from "react";
@@ -56,7 +57,7 @@ async function Thread({ params, searchParams }: Props) {
           { label: "Forum", href: list },
         ]}
         title={thread.title}
-        subtitle={`${withId(classroom)}${thread.module ? ` · Chapter ${thread.module.position}: ${thread.module.title}` : ""} · ${thread.posts.length - 1} ${thread.posts.length - 1 === 1 ? "reply" : "replies"}${thread.locked ? " · locked" : ""}`}
+        subtitle={`${withId(classroom)}${thread.module ? ` · ${partWords(classroom.course.slug).One} ${thread.module.position}: ${thread.module.title}` : ""} · ${thread.posts.length - 1} ${thread.posts.length - 1 === 1 ? "reply" : "replies"}${thread.locked ? " · locked" : ""}`}
         tabs={forumTabs(a, true)}
         bar="ui-accent-bar"
       />

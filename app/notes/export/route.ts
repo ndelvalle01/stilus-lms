@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { getCurrentLearner } from "@/lib/auth";
 import { notesFor } from "../data";
 import { REVIEW_PAGE, reviewHref } from "@/lib/review";
@@ -58,7 +59,7 @@ export async function GET(request: Request) {
         out.push(`[Open in Stilus LMS](${link(n.page)})`, "");
       }
       for (const h of lesson.highlights) {
-        out.push(`> [!quote] ${h.page === REVIEW_PAGE ? "Chapter review" : `Page ${h.page}`} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
+        out.push(`> [!quote] ${h.page === REVIEW_PAGE ? `${partWords(course.slug).One} review` : `Page ${h.page}`} · ${day(h.createdAt)}`, `> ${oneLine(h.quote)}`, "");
         if (h.note) out.push(...h.note.split(/\r?\n/).map((line) => line.trimEnd()), "");
         out.push(`[Open in Stilus LMS](${link(h.page)})`, "");
       }

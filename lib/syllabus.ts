@@ -173,7 +173,7 @@ export async function syllabusText(data: SyllabusData): Promise<SyllabusText> {
   return {
     description: fromOpenStax(data.course)
       ? `This course follows ${data.course.title}, a free textbook by OpenStax. Students read each chapter on this site, practise with the questions at the end of its lessons, and take an exam on each chapter.`
-      : `This course is a study of ${data.course.title.replace(/\s*\(KJV\)$/, "")} in ${data.course.sourceBook}. Students read each chapter on this site, reflect on the questions at the end of each passage, and meet to discuss it.`,
+      : `This course is a study of ${data.course.title.replace(/\s*\(KJV\)$/, "")} in ${data.course.sourceBook}. Students read each unit on this site, reflect on the questions at the end of each passage, and meet to discuss it.`,
     outcomes: await starterOutcomes(data.course.id),
     contact: data.teacher.email,
     officeHours: "",

@@ -1,3 +1,4 @@
+import { partWords } from "./parts";
 import { notFound } from "next/navigation";
 import { prisma } from "./db";
 import { requireCourse } from "./access";
@@ -36,7 +37,10 @@ export function timings(minutes: number) {
 }
 
 export const plansHref = (slug: string, n?: number) => `/courses/${slug}/plans${n ? `/${n}` : ""}`;
-export const chaptersLabel = (from: number, to: number) => (to > from ? `Chapters ${from}–${to}` : `Chapter ${from}`);
+export const chaptersLabel = (from: number, to: number, slug = "") => {
+  const w = partWords(slug);
+  return to > from ? `${w.Many} ${from}–${to}` : `${w.One} ${from}`;
+};
 
 // The course, for a member of staff who has it. Students and strangers get "not found".
 export async function planCourse(slug: string) {

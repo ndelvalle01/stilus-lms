@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { prisma } from "@/lib/db";
 import { getCurrentLearner } from "@/lib/auth";
 import { courseIdsFor, onlyCourses } from "@/lib/access";
@@ -65,6 +66,6 @@ function shape(l: {
     id: l.id,
     title: l.title,
     course: l.module.course.title,
-    chapter: `Chapter ${l.module.position}: ${l.module.title}`,
+    chapter: `${partWords(l.module.course.slug).One} ${l.module.position}: ${l.module.title}`,
   };
 }

@@ -31,7 +31,7 @@ async function Plans({ params }: Props) {
               return (
                 <li key={p.id} className="ui-card p-6">
                   <p className="ui-label">
-                    Session {p.position} · {chaptersLabel(p.fromChapter, p.toChapter)} · {doc.minutes} minutes
+                    Session {p.position} · {chaptersLabel(p.fromChapter, p.toChapter, course.slug)} · {doc.minutes} minutes
                   </p>
                   <h2 className="mt-1 text-xl font-bold">
                     <a className="ui-link" href={plansHref(course.slug, p.position)}>{p.title}</a>

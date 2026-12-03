@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -112,7 +113,7 @@ async function References({ params, searchParams }: Props) {
   const { theme, crumbs } = chapterFrame(course, chapter);
   const tabs = [
     { label: "← Back to the lesson", href: `/lessons/${lesson.id}` },
-    { label: "Chapter review", href: reviewHref(course.slug, chapter.position) },
+    { label: `${partWords(course.slug).One} review`, href: reviewHref(course.slug, chapter.position) },
     { label: "⌂ Course home", href: `/courses/${course.slug}` },
   ];
   const bookCount = book.cited.length + book.links.length + (book.further ? 1 : 0);
@@ -129,7 +130,7 @@ async function References({ params, searchParams }: Props) {
       <div className="ui-rise mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
         <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
           <nav aria-label="References for other lessons in this chapter" className="ui-card p-4">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>Chapter {chapter.position}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>{partWords(course.slug).One} {chapter.position}</span>
             <p className="mt-2 font-semibold leading-snug">{chapter.title}</p>
             <p className="mt-1 text-xs text-muted">References, lesson by lesson</p>
             <ol className="mt-3 space-y-1 text-sm">

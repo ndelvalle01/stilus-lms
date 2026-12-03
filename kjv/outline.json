@@ -1,0 +1,2198 @@
+[
+ {
+  "slug": "kjv-genesis",
+  "title": "Genesis",
+  "units": [
+   {
+    "book": "Genesis",
+    "from": 1,
+    "to": 2,
+    "title": "Creation"
+   },
+   {
+    "book": "Genesis",
+    "from": 3,
+    "to": 5,
+    "title": "The fall, Cain and Abel, and the line of Adam"
+   },
+   {
+    "book": "Genesis",
+    "from": 6,
+    "to": 9,
+    "title": "Noah and the flood"
+   },
+   {
+    "book": "Genesis",
+    "from": 10,
+    "to": 11,
+    "title": "The nations and the tower of Babel"
+   },
+   {
+    "book": "Genesis",
+    "from": 12,
+    "to": 14,
+    "title": "The call of Abram"
+   },
+   {
+    "book": "Genesis",
+    "from": 15,
+    "to": 17,
+    "title": "God's covenant with Abraham"
+   },
+   {
+    "book": "Genesis",
+    "from": 18,
+    "to": 20,
+    "title": "Sodom and Gomorrah"
+   },
+   {
+    "book": "Genesis",
+    "from": 21,
+    "to": 23,
+    "title": "Isaac born and offered; the death of Sarah"
+   },
+   {
+    "book": "Genesis",
+    "from": 24,
+    "to": 26,
+    "title": "A wife for Isaac; Jacob and Esau"
+   },
+   {
+    "book": "Genesis",
+    "from": 27,
+    "to": 31,
+    "title": "Jacob: the blessing, Bethel and Laban"
+   },
+   {
+    "book": "Genesis",
+    "from": 32,
+    "to": 36,
+    "title": "Jacob returns: Peniel, Esau and Bethel"
+   },
+   {
+    "book": "Genesis",
+    "from": 37,
+    "to": 41,
+    "title": "Joseph sold and raised up in Egypt"
+   },
+   {
+    "book": "Genesis",
+    "from": 42,
+    "to": 45,
+    "title": "Joseph and his brothers"
+   },
+   {
+    "book": "Genesis",
+    "from": 46,
+    "to": 50,
+    "title": "Israel in Egypt; Jacob's blessing and death"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-exodus",
+  "title": "Exodus",
+  "units": [
+   {
+    "book": "Exodus",
+    "from": 1,
+    "to": 4,
+    "title": "Bondage in Egypt and the call of Moses"
+   },
+   {
+    "book": "Exodus",
+    "from": 5,
+    "to": 10,
+    "title": "Let my people go: the plagues"
+   },
+   {
+    "book": "Exodus",
+    "from": 11,
+    "to": 15,
+    "title": "The passover and the Red sea"
+   },
+   {
+    "book": "Exodus",
+    "from": 16,
+    "to": 18,
+    "title": "In the wilderness: manna, water and Jethro"
+   },
+   {
+    "book": "Exodus",
+    "from": 19,
+    "to": 24,
+    "title": "Sinai: the ten commandments and the covenant"
+   },
+   {
+    "book": "Exodus",
+    "from": 25,
+    "to": 31,
+    "title": "The pattern of the tabernacle"
+   },
+   {
+    "book": "Exodus",
+    "from": 32,
+    "to": 34,
+    "title": "The golden calf and the covenant renewed"
+   },
+   {
+    "book": "Exodus",
+    "from": 35,
+    "to": 40,
+    "title": "The tabernacle built and filled with glory"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-leviticus",
+  "title": "Leviticus",
+  "units": [
+   {
+    "book": "Leviticus",
+    "from": 1,
+    "to": 7,
+    "title": "The offerings"
+   },
+   {
+    "book": "Leviticus",
+    "from": 8,
+    "to": 10,
+    "title": "The priests consecrated; Nadab and Abihu"
+   },
+   {
+    "book": "Leviticus",
+    "from": 11,
+    "to": 15,
+    "title": "Clean and unclean"
+   },
+   {
+    "book": "Leviticus",
+    "from": 16,
+    "to": 17,
+    "title": "The day of atonement"
+   },
+   {
+    "book": "Leviticus",
+    "from": 18,
+    "to": 22,
+    "title": "Holiness for the people and the priests"
+   },
+   {
+    "book": "Leviticus",
+    "from": 23,
+    "to": 25,
+    "title": "The feasts, the sabbath year and the jubile"
+   },
+   {
+    "book": "Leviticus",
+    "from": 26,
+    "to": 27,
+    "title": "Blessings, warnings and vows"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-numbers",
+  "title": "Numbers",
+  "units": [
+   {
+    "book": "Numbers",
+    "from": 1,
+    "to": 4,
+    "title": "The people numbered and the camp ordered"
+   },
+   {
+    "book": "Numbers",
+    "from": 5,
+    "to": 10,
+    "title": "Preparing to march from Sinai"
+   },
+   {
+    "book": "Numbers",
+    "from": 11,
+    "to": 14,
+    "title": "Murmuring, and the report of the spies"
+   },
+   {
+    "book": "Numbers",
+    "from": 15,
+    "to": 19,
+    "title": "Korah's rebellion and Aaron's rod"
+   },
+   {
+    "book": "Numbers",
+    "from": 20,
+    "to": 21,
+    "title": "Meribah, the death of Aaron and the brasen serpent"
+   },
+   {
+    "book": "Numbers",
+    "from": 22,
+    "to": 25,
+    "title": "Balaam and Baalpeor"
+   },
+   {
+    "book": "Numbers",
+    "from": 26,
+    "to": 30,
+    "title": "A new generation numbered; Joshua appointed"
+   },
+   {
+    "book": "Numbers",
+    "from": 31,
+    "to": 36,
+    "title": "Midian, the journeys reviewed and the borders of the land"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-deuteronomy",
+  "title": "Deuteronomy",
+  "units": [
+   {
+    "book": "Deuteronomy",
+    "from": 1,
+    "to": 4,
+    "title": "Moses reviews the journey"
+   },
+   {
+    "book": "Deuteronomy",
+    "from": 5,
+    "to": 11,
+    "title": "The commandments and the call to love the LORD"
+   },
+   {
+    "book": "Deuteronomy",
+    "from": 12,
+    "to": 18,
+    "title": "Worship, feasts, judges, kings and prophets"
+   },
+   {
+    "book": "Deuteronomy",
+    "from": 19,
+    "to": 26,
+    "title": "Laws for life in the land"
+   },
+   {
+    "book": "Deuteronomy",
+    "from": 27,
+    "to": 30,
+    "title": "Blessings and curses: choose life"
+   },
+   {
+    "book": "Deuteronomy",
+    "from": 31,
+    "to": 34,
+    "title": "The song and blessing of Moses, and his death"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-joshua",
+  "title": "Joshua",
+  "units": [
+   {
+    "book": "Joshua",
+    "from": 1,
+    "to": 5,
+    "title": "Crossing the Jordan"
+   },
+   {
+    "book": "Joshua",
+    "from": 6,
+    "to": 8,
+    "title": "Jericho and Ai"
+   },
+   {
+    "book": "Joshua",
+    "from": 9,
+    "to": 12,
+    "title": "The Gibeonites and the conquest of the land"
+   },
+   {
+    "book": "Joshua",
+    "from": 13,
+    "to": 19,
+    "title": "The land divided among the tribes"
+   },
+   {
+    "book": "Joshua",
+    "from": 20,
+    "to": 22,
+    "title": "Cities of refuge and the altar of witness"
+   },
+   {
+    "book": "Joshua",
+    "from": 23,
+    "to": 24,
+    "title": "Joshua's farewell"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-judges",
+  "title": "Judges",
+  "units": [
+   {
+    "book": "Judges",
+    "from": 1,
+    "to": 3,
+    "title": "An unfinished conquest and the first judges"
+   },
+   {
+    "book": "Judges",
+    "from": 4,
+    "to": 5,
+    "title": "Deborah and Barak"
+   },
+   {
+    "book": "Judges",
+    "from": 6,
+    "to": 8,
+    "title": "Gideon"
+   },
+   {
+    "book": "Judges",
+    "from": 9,
+    "to": 12,
+    "title": "Abimelech and Jephthah"
+   },
+   {
+    "book": "Judges",
+    "from": 13,
+    "to": 16,
+    "title": "Samson"
+   },
+   {
+    "book": "Judges",
+    "from": 17,
+    "to": 21,
+    "title": "No king in Israel"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-ruth",
+  "title": "Ruth",
+  "units": [
+   {
+    "book": "Ruth",
+    "from": 1,
+    "to": 1,
+    "title": "Loss in Moab and a pledge of loyalty"
+   },
+   {
+    "book": "Ruth",
+    "from": 2,
+    "to": 2,
+    "title": "Gleaning in the field of Boaz"
+   },
+   {
+    "book": "Ruth",
+    "from": 3,
+    "to": 3,
+    "title": "A request at the threshing floor"
+   },
+   {
+    "book": "Ruth",
+    "from": 4,
+    "to": 4,
+    "title": "Redemption at the gate and a son for Naomi"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-samuel",
+  "title": "1 Samuel",
+  "units": [
+   {
+    "book": "1 Samuel",
+    "from": 1,
+    "to": 3,
+    "title": "Hannah and the call of Samuel"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 4,
+    "to": 7,
+    "title": "The ark lost and returned"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 8,
+    "to": 12,
+    "title": "Israel asks for a king: Saul"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 13,
+    "to": 15,
+    "title": "Saul's disobedience"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 16,
+    "to": 17,
+    "title": "David anointed; David and Goliath"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 18,
+    "to": 20,
+    "title": "David, Jonathan and the jealousy of Saul"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 21,
+    "to": 26,
+    "title": "David the fugitive"
+   },
+   {
+    "book": "1 Samuel",
+    "from": 27,
+    "to": 31,
+    "title": "David among the Philistines; the death of Saul"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-samuel",
+  "title": "2 Samuel",
+  "units": [
+   {
+    "book": "2 Samuel",
+    "from": 1,
+    "to": 4,
+    "title": "David king of Judah"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 5,
+    "to": 7,
+    "title": "King of all Israel; the ark and the covenant"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 8,
+    "to": 10,
+    "title": "David's victories and his kindness to Mephibosheth"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 11,
+    "to": 12,
+    "title": "David, Bathsheba and Nathan"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 13,
+    "to": 14,
+    "title": "Amnon, Tamar and Absalom"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 15,
+    "to": 18,
+    "title": "Absalom's revolt"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 19,
+    "to": 20,
+    "title": "The king restored; Sheba's rebellion"
+   },
+   {
+    "book": "2 Samuel",
+    "from": 21,
+    "to": 24,
+    "title": "David's last years: his song, his mighty men and the numbering"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-kings",
+  "title": "1 Kings",
+  "units": [
+   {
+    "book": "1 Kings",
+    "from": 1,
+    "to": 2,
+    "title": "Solomon comes to the throne"
+   },
+   {
+    "book": "1 Kings",
+    "from": 3,
+    "to": 4,
+    "title": "Solomon's wisdom"
+   },
+   {
+    "book": "1 Kings",
+    "from": 5,
+    "to": 8,
+    "title": "The temple built and dedicated"
+   },
+   {
+    "book": "1 Kings",
+    "from": 9,
+    "to": 11,
+    "title": "Solomon's glory and his turning away"
+   },
+   {
+    "book": "1 Kings",
+    "from": 12,
+    "to": 14,
+    "title": "The kingdom divided: Rehoboam and Jeroboam"
+   },
+   {
+    "book": "1 Kings",
+    "from": 15,
+    "to": 16,
+    "title": "Kings of Judah and Israel to Ahab"
+   },
+   {
+    "book": "1 Kings",
+    "from": 17,
+    "to": 19,
+    "title": "Elijah: the drought, Carmel and Horeb"
+   },
+   {
+    "book": "1 Kings",
+    "from": 20,
+    "to": 22,
+    "title": "Ahab: Syria, Naboth's vineyard and his death"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-kings",
+  "title": "2 Kings",
+  "units": [
+   {
+    "book": "2 Kings",
+    "from": 1,
+    "to": 2,
+    "title": "Elijah taken up; Elisha begins"
+   },
+   {
+    "book": "2 Kings",
+    "from": 3,
+    "to": 5,
+    "title": "Elisha: the widow's oil, the Shunammite and Naaman"
+   },
+   {
+    "book": "2 Kings",
+    "from": 6,
+    "to": 8,
+    "title": "Elisha and the Syrians"
+   },
+   {
+    "book": "2 Kings",
+    "from": 9,
+    "to": 10,
+    "title": "Jehu"
+   },
+   {
+    "book": "2 Kings",
+    "from": 11,
+    "to": 14,
+    "title": "Joash and the kings who followed"
+   },
+   {
+    "book": "2 Kings",
+    "from": 15,
+    "to": 17,
+    "title": "The fall of Israel to Assyria"
+   },
+   {
+    "book": "2 Kings",
+    "from": 18,
+    "to": 20,
+    "title": "Hezekiah"
+   },
+   {
+    "book": "2 Kings",
+    "from": 21,
+    "to": 23,
+    "title": "Manasseh, and the reforms of Josiah"
+   },
+   {
+    "book": "2 Kings",
+    "from": 24,
+    "to": 25,
+    "title": "The fall of Jerusalem"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-chronicles",
+  "title": "1 Chronicles",
+  "units": [
+   {
+    "book": "1 Chronicles",
+    "from": 1,
+    "to": 9,
+    "title": "The generations from Adam to the return"
+   },
+   {
+    "book": "1 Chronicles",
+    "from": 10,
+    "to": 12,
+    "title": "The death of Saul; David made king"
+   },
+   {
+    "book": "1 Chronicles",
+    "from": 13,
+    "to": 16,
+    "title": "The ark brought to Jerusalem"
+   },
+   {
+    "book": "1 Chronicles",
+    "from": 17,
+    "to": 21,
+    "title": "God's promise to David, his wars and the numbering"
+   },
+   {
+    "book": "1 Chronicles",
+    "from": 22,
+    "to": 27,
+    "title": "Preparing for the temple and ordering its service"
+   },
+   {
+    "book": "1 Chronicles",
+    "from": 28,
+    "to": 29,
+    "title": "David's charge and prayer"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-chronicles",
+  "title": "2 Chronicles",
+  "units": [
+   {
+    "book": "2 Chronicles",
+    "from": 1,
+    "to": 5,
+    "title": "Solomon builds the temple"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 6,
+    "to": 9,
+    "title": "The temple dedicated; Solomon's glory"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 10,
+    "to": 12,
+    "title": "Rehoboam and the divided kingdom"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 13,
+    "to": 16,
+    "title": "Abijah and Asa"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 17,
+    "to": 20,
+    "title": "Jehoshaphat"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 21,
+    "to": 24,
+    "title": "Jehoram to Joash"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 25,
+    "to": 28,
+    "title": "Amaziah, Uzziah, Jotham and Ahaz"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 29,
+    "to": 32,
+    "title": "Hezekiah"
+   },
+   {
+    "book": "2 Chronicles",
+    "from": 33,
+    "to": 36,
+    "title": "Manasseh, Josiah, the captivity and the decree of Cyrus"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-ezra",
+  "title": "Ezra",
+  "units": [
+   {
+    "book": "Ezra",
+    "from": 1,
+    "to": 3,
+    "title": "The return and the altar rebuilt"
+   },
+   {
+    "book": "Ezra",
+    "from": 4,
+    "to": 6,
+    "title": "Opposition, and the temple finished"
+   },
+   {
+    "book": "Ezra",
+    "from": 7,
+    "to": 10,
+    "title": "Ezra's journey and reform"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-nehemiah",
+  "title": "Nehemiah",
+  "units": [
+   {
+    "book": "Nehemiah",
+    "from": 1,
+    "to": 2,
+    "title": "Nehemiah's prayer and journey"
+   },
+   {
+    "book": "Nehemiah",
+    "from": 3,
+    "to": 7,
+    "title": "The wall built in spite of opposition"
+   },
+   {
+    "book": "Nehemiah",
+    "from": 8,
+    "to": 10,
+    "title": "The law read, sin confessed and the covenant sealed"
+   },
+   {
+    "book": "Nehemiah",
+    "from": 11,
+    "to": 13,
+    "title": "The wall dedicated and Nehemiah's reforms"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-esther",
+  "title": "Esther",
+  "units": [
+   {
+    "book": "Esther",
+    "from": 1,
+    "to": 2,
+    "title": "Esther becomes queen"
+   },
+   {
+    "book": "Esther",
+    "from": 3,
+    "to": 5,
+    "title": "Haman's plot and Esther's courage"
+   },
+   {
+    "book": "Esther",
+    "from": 6,
+    "to": 10,
+    "title": "The great reversal and the feast of Purim"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-job",
+  "title": "Job",
+  "units": [
+   {
+    "book": "Job",
+    "from": 1,
+    "to": 3,
+    "title": "Job's trial and his lament"
+   },
+   {
+    "book": "Job",
+    "from": 4,
+    "to": 14,
+    "title": "The first round of speeches"
+   },
+   {
+    "book": "Job",
+    "from": 15,
+    "to": 21,
+    "title": "The second round of speeches"
+   },
+   {
+    "book": "Job",
+    "from": 22,
+    "to": 28,
+    "title": "The third round, and where wisdom is found"
+   },
+   {
+    "book": "Job",
+    "from": 29,
+    "to": 31,
+    "title": "Job's last defence"
+   },
+   {
+    "book": "Job",
+    "from": 32,
+    "to": 37,
+    "title": "Elihu speaks"
+   },
+   {
+    "book": "Job",
+    "from": 38,
+    "to": 42,
+    "title": "The LORD answers; Job restored"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-psalms",
+  "title": "Psalms",
+  "units": [
+   {
+    "book": "Psalms",
+    "from": 1,
+    "to": 10,
+    "title": "Book I: Psalms 1 to 10"
+   },
+   {
+    "book": "Psalms",
+    "from": 11,
+    "to": 20,
+    "title": "Book I: Psalms 11 to 20"
+   },
+   {
+    "book": "Psalms",
+    "from": 21,
+    "to": 30,
+    "title": "Book I: Psalms 21 to 30"
+   },
+   {
+    "book": "Psalms",
+    "from": 31,
+    "to": 41,
+    "title": "Book I: Psalms 31 to 41"
+   },
+   {
+    "book": "Psalms",
+    "from": 42,
+    "to": 51,
+    "title": "Book II: Psalms 42 to 51"
+   },
+   {
+    "book": "Psalms",
+    "from": 52,
+    "to": 62,
+    "title": "Book II: Psalms 52 to 62"
+   },
+   {
+    "book": "Psalms",
+    "from": 63,
+    "to": 72,
+    "title": "Book II: Psalms 63 to 72"
+   },
+   {
+    "book": "Psalms",
+    "from": 73,
+    "to": 80,
+    "title": "Book III: Psalms 73 to 80"
+   },
+   {
+    "book": "Psalms",
+    "from": 81,
+    "to": 89,
+    "title": "Book III: Psalms 81 to 89"
+   },
+   {
+    "book": "Psalms",
+    "from": 90,
+    "to": 98,
+    "title": "Book IV: Psalms 90 to 98"
+   },
+   {
+    "book": "Psalms",
+    "from": 99,
+    "to": 106,
+    "title": "Book IV: Psalms 99 to 106"
+   },
+   {
+    "book": "Psalms",
+    "from": 107,
+    "to": 118,
+    "title": "Book V: Psalms 107 to 118"
+   },
+   {
+    "book": "Psalms",
+    "from": 119,
+    "to": 119,
+    "title": "Book V: Psalm 119, the word of the LORD"
+   },
+   {
+    "book": "Psalms",
+    "from": 120,
+    "to": 134,
+    "title": "Book V: the songs of degrees, Psalms 120 to 134"
+   },
+   {
+    "book": "Psalms",
+    "from": 135,
+    "to": 145,
+    "title": "Book V: Psalms 135 to 145"
+   },
+   {
+    "book": "Psalms",
+    "from": 146,
+    "to": 150,
+    "title": "Book V: Praise ye the LORD, Psalms 146 to 150"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-proverbs",
+  "title": "Proverbs",
+  "units": [
+   {
+    "book": "Proverbs",
+    "from": 1,
+    "to": 4,
+    "title": "Wisdom's call: a father's instruction"
+   },
+   {
+    "book": "Proverbs",
+    "from": 5,
+    "to": 9,
+    "title": "Warnings, and the two houses of wisdom and folly"
+   },
+   {
+    "book": "Proverbs",
+    "from": 10,
+    "to": 15,
+    "title": "The proverbs of Solomon, part one"
+   },
+   {
+    "book": "Proverbs",
+    "from": 16,
+    "to": 22,
+    "title": "The proverbs of Solomon, part two"
+   },
+   {
+    "book": "Proverbs",
+    "from": 23,
+    "to": 24,
+    "title": "The words of the wise"
+   },
+   {
+    "book": "Proverbs",
+    "from": 25,
+    "to": 29,
+    "title": "Proverbs copied by the men of Hezekiah"
+   },
+   {
+    "book": "Proverbs",
+    "from": 30,
+    "to": 31,
+    "title": "The words of Agur and of king Lemuel; the virtuous woman"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-ecclesiastes",
+  "title": "Ecclesiastes",
+  "units": [
+   {
+    "book": "Ecclesiastes",
+    "from": 1,
+    "to": 2,
+    "title": "Vanity of vanities"
+   },
+   {
+    "book": "Ecclesiastes",
+    "from": 3,
+    "to": 6,
+    "title": "A time to every purpose"
+   },
+   {
+    "book": "Ecclesiastes",
+    "from": 7,
+    "to": 10,
+    "title": "Wisdom and folly"
+   },
+   {
+    "book": "Ecclesiastes",
+    "from": 11,
+    "to": 12,
+    "title": "Remember now thy Creator"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-song-of-solomon",
+  "title": "Song of Solomon",
+  "units": [
+   {
+    "book": "Song of Solomon",
+    "from": 1,
+    "to": 4,
+    "title": "The bride and her beloved"
+   },
+   {
+    "book": "Song of Solomon",
+    "from": 5,
+    "to": 8,
+    "title": "Seeking, finding and the seal of love"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-isaiah",
+  "title": "Isaiah",
+  "units": [
+   {
+    "book": "Isaiah",
+    "from": 1,
+    "to": 5,
+    "title": "Judah accused; the song of the vineyard"
+   },
+   {
+    "book": "Isaiah",
+    "from": 6,
+    "to": 12,
+    "title": "Isaiah's call; Immanuel and the rod of Jesse"
+   },
+   {
+    "book": "Isaiah",
+    "from": 13,
+    "to": 18,
+    "title": "Burdens on the nations, part one"
+   },
+   {
+    "book": "Isaiah",
+    "from": 19,
+    "to": 23,
+    "title": "Burdens on the nations, part two"
+   },
+   {
+    "book": "Isaiah",
+    "from": 24,
+    "to": 27,
+    "title": "Judgment on the earth and the song of the redeemed"
+   },
+   {
+    "book": "Isaiah",
+    "from": 28,
+    "to": 35,
+    "title": "Woes on Jerusalem and the promise of Zion"
+   },
+   {
+    "book": "Isaiah",
+    "from": 36,
+    "to": 39,
+    "title": "Hezekiah and Sennacherib"
+   },
+   {
+    "book": "Isaiah",
+    "from": 40,
+    "to": 48,
+    "title": "Comfort ye my people"
+   },
+   {
+    "book": "Isaiah",
+    "from": 49,
+    "to": 55,
+    "title": "The servant of the LORD"
+   },
+   {
+    "book": "Isaiah",
+    "from": 56,
+    "to": 59,
+    "title": "True and false worship"
+   },
+   {
+    "book": "Isaiah",
+    "from": 60,
+    "to": 66,
+    "title": "Zion's glory; new heavens and a new earth"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-jeremiah",
+  "title": "Jeremiah",
+  "units": [
+   {
+    "book": "Jeremiah",
+    "from": 1,
+    "to": 6,
+    "title": "Jeremiah's call and first warnings"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 7,
+    "to": 10,
+    "title": "The sermon in the temple gate"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 11,
+    "to": 15,
+    "title": "The broken covenant; the prophet's complaints"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 16,
+    "to": 20,
+    "title": "The potter and the clay; Jeremiah persecuted"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 21,
+    "to": 25,
+    "title": "Kings, false prophets and seventy years"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 26,
+    "to": 29,
+    "title": "Jeremiah against the false prophets; the letter to the captives"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 30,
+    "to": 33,
+    "title": "Restoration and the new covenant"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 34,
+    "to": 39,
+    "title": "The last days of Jerusalem"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 40,
+    "to": 45,
+    "title": "After the fall; the flight to Egypt"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 46,
+    "to": 49,
+    "title": "Words against the nations"
+   },
+   {
+    "book": "Jeremiah",
+    "from": 50,
+    "to": 52,
+    "title": "The fall of Babylon foretold; the fall of Jerusalem retold"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-lamentations",
+  "title": "Lamentations",
+  "units": [
+   {
+    "book": "Lamentations",
+    "from": 1,
+    "to": 2,
+    "title": "The desolate city"
+   },
+   {
+    "book": "Lamentations",
+    "from": 3,
+    "to": 5,
+    "title": "Hope in the midst of grief"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-ezekiel",
+  "title": "Ezekiel",
+  "units": [
+   {
+    "book": "Ezekiel",
+    "from": 1,
+    "to": 3,
+    "title": "The vision of glory and Ezekiel's call"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 4,
+    "to": 7,
+    "title": "Signs of the siege"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 8,
+    "to": 11,
+    "title": "The glory departs from the temple"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 12,
+    "to": 15,
+    "title": "Signs and parables of judgment"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 16,
+    "to": 19,
+    "title": "The unfaithful wife; the soul that sinneth"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 20,
+    "to": 24,
+    "title": "Last warnings before the fall"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 25,
+    "to": 28,
+    "title": "Words against the nations and Tyrus"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 29,
+    "to": 32,
+    "title": "Words against Egypt"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 33,
+    "to": 36,
+    "title": "The watchman, the shepherds and a new heart"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 37,
+    "to": 39,
+    "title": "The valley of dry bones; Gog"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 40,
+    "to": 43,
+    "title": "The new temple and the return of the glory"
+   },
+   {
+    "book": "Ezekiel",
+    "from": 44,
+    "to": 48,
+    "title": "Worship, the river and the land"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-daniel",
+  "title": "Daniel",
+  "units": [
+   {
+    "book": "Daniel",
+    "from": 1,
+    "to": 3,
+    "title": "Faithful in Babylon"
+   },
+   {
+    "book": "Daniel",
+    "from": 4,
+    "to": 6,
+    "title": "Kings humbled; the den of lions"
+   },
+   {
+    "book": "Daniel",
+    "from": 7,
+    "to": 9,
+    "title": "Visions of the beasts and the seventy weeks"
+   },
+   {
+    "book": "Daniel",
+    "from": 10,
+    "to": 12,
+    "title": "The last vision"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-the-minor-prophets",
+  "title": "The Minor Prophets",
+  "units": [
+   {
+    "book": "Hosea",
+    "from": 1,
+    "to": 3,
+    "title": "Hosea and Gomer"
+   },
+   {
+    "book": "Hosea",
+    "from": 4,
+    "to": 10,
+    "title": "The LORD's controversy with Israel"
+   },
+   {
+    "book": "Hosea",
+    "from": 11,
+    "to": 14,
+    "title": "The love that will not let go"
+   },
+   {
+    "book": "Joel",
+    "from": 1,
+    "to": 3,
+    "title": "The day of the LORD and the promise of the Spirit"
+   },
+   {
+    "book": "Amos",
+    "from": 1,
+    "to": 6,
+    "title": "Judgment on the nations and on Israel"
+   },
+   {
+    "book": "Amos",
+    "from": 7,
+    "to": 9,
+    "title": "Five visions and a promise"
+   },
+   {
+    "book": "Obadiah",
+    "from": 1,
+    "to": 1,
+    "title": "Judgment on Edom"
+   },
+   {
+    "book": "Jonah",
+    "from": 1,
+    "to": 4,
+    "title": "The reluctant prophet"
+   },
+   {
+    "book": "Micah",
+    "from": 1,
+    "to": 3,
+    "title": "Judgment on Samaria and Jerusalem"
+   },
+   {
+    "book": "Micah",
+    "from": 4,
+    "to": 7,
+    "title": "The ruler from Bethlehem; what the LORD requires"
+   },
+   {
+    "book": "Nahum",
+    "from": 1,
+    "to": 3,
+    "title": "The burden of Nineveh"
+   },
+   {
+    "book": "Habakkuk",
+    "from": 1,
+    "to": 3,
+    "title": "The just shall live by his faith"
+   },
+   {
+    "book": "Zephaniah",
+    "from": 1,
+    "to": 3,
+    "title": "The day of the LORD and a rejoicing remnant"
+   },
+   {
+    "book": "Haggai",
+    "from": 1,
+    "to": 2,
+    "title": "Consider your ways: build the house"
+   },
+   {
+    "book": "Zechariah",
+    "from": 1,
+    "to": 8,
+    "title": "Visions in the night"
+   },
+   {
+    "book": "Zechariah",
+    "from": 9,
+    "to": 14,
+    "title": "The coming king"
+   },
+   {
+    "book": "Malachi",
+    "from": 1,
+    "to": 4,
+    "title": "The LORD's last word before the silence"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-matthew",
+  "title": "Matthew",
+  "units": [
+   {
+    "book": "Matthew",
+    "from": 1,
+    "to": 2,
+    "title": "The birth of Jesus"
+   },
+   {
+    "book": "Matthew",
+    "from": 3,
+    "to": 4,
+    "title": "John the Baptist, the temptation and the first disciples"
+   },
+   {
+    "book": "Matthew",
+    "from": 5,
+    "to": 7,
+    "title": "The sermon on the mount"
+   },
+   {
+    "book": "Matthew",
+    "from": 8,
+    "to": 10,
+    "title": "Miracles, and the twelve sent out"
+   },
+   {
+    "book": "Matthew",
+    "from": 11,
+    "to": 13,
+    "title": "Opposition, and the parables of the kingdom"
+   },
+   {
+    "book": "Matthew",
+    "from": 14,
+    "to": 17,
+    "title": "The five thousand, Peter's confession and the transfiguration"
+   },
+   {
+    "book": "Matthew",
+    "from": 18,
+    "to": 20,
+    "title": "Life in the kingdom; the road to Jerusalem"
+   },
+   {
+    "book": "Matthew",
+    "from": 21,
+    "to": 23,
+    "title": "The entry into Jerusalem and the disputes in the temple"
+   },
+   {
+    "book": "Matthew",
+    "from": 24,
+    "to": 25,
+    "title": "The discourse on the mount of Olives"
+   },
+   {
+    "book": "Matthew",
+    "from": 26,
+    "to": 28,
+    "title": "The cross and the resurrection"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-mark",
+  "title": "Mark",
+  "units": [
+   {
+    "book": "Mark",
+    "from": 1,
+    "to": 3,
+    "title": "The ministry begins in Galilee"
+   },
+   {
+    "book": "Mark",
+    "from": 4,
+    "to": 5,
+    "title": "Parables and mighty works"
+   },
+   {
+    "book": "Mark",
+    "from": 6,
+    "to": 8,
+    "title": "The loaves, and Peter's confession"
+   },
+   {
+    "book": "Mark",
+    "from": 9,
+    "to": 10,
+    "title": "The transfiguration and the way to Jerusalem"
+   },
+   {
+    "book": "Mark",
+    "from": 11,
+    "to": 13,
+    "title": "Jerusalem, the temple and things to come"
+   },
+   {
+    "book": "Mark",
+    "from": 14,
+    "to": 16,
+    "title": "The cross and the empty sepulchre"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-luke",
+  "title": "Luke",
+  "units": [
+   {
+    "book": "Luke",
+    "from": 1,
+    "to": 2,
+    "title": "The births of John and of Jesus"
+   },
+   {
+    "book": "Luke",
+    "from": 3,
+    "to": 4,
+    "title": "John the Baptist, the temptation and Nazareth"
+   },
+   {
+    "book": "Luke",
+    "from": 5,
+    "to": 6,
+    "title": "Disciples called; the sermon on the plain"
+   },
+   {
+    "book": "Luke",
+    "from": 7,
+    "to": 9,
+    "title": "Mighty works, Peter's confession and the transfiguration"
+   },
+   {
+    "book": "Luke",
+    "from": 10,
+    "to": 12,
+    "title": "The seventy, the good Samaritan and teaching on prayer"
+   },
+   {
+    "book": "Luke",
+    "from": 13,
+    "to": 15,
+    "title": "Parables of the kingdom and of the lost"
+   },
+   {
+    "book": "Luke",
+    "from": 16,
+    "to": 18,
+    "title": "Riches, faith and prayer"
+   },
+   {
+    "book": "Luke",
+    "from": 19,
+    "to": 21,
+    "title": "Zacchaeus, the entry into Jerusalem and things to come"
+   },
+   {
+    "book": "Luke",
+    "from": 22,
+    "to": 24,
+    "title": "The cross, the resurrection and the road to Emmaus"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-john",
+  "title": "John",
+  "units": [
+   {
+    "book": "John",
+    "from": 1,
+    "to": 2,
+    "title": "The Word made flesh; the first sign at Cana"
+   },
+   {
+    "book": "John",
+    "from": 3,
+    "to": 4,
+    "title": "Nicodemus and the woman of Samaria"
+   },
+   {
+    "book": "John",
+    "from": 5,
+    "to": 6,
+    "title": "The pool of Bethesda and the bread of life"
+   },
+   {
+    "book": "John",
+    "from": 7,
+    "to": 8,
+    "title": "The feast of tabernacles; the light of the world"
+   },
+   {
+    "book": "John",
+    "from": 9,
+    "to": 10,
+    "title": "The man born blind and the good shepherd"
+   },
+   {
+    "book": "John",
+    "from": 11,
+    "to": 12,
+    "title": "Lazarus raised; the hour is come"
+   },
+   {
+    "book": "John",
+    "from": 13,
+    "to": 14,
+    "title": "The washing of feet; the way, the truth and the life"
+   },
+   {
+    "book": "John",
+    "from": 15,
+    "to": 17,
+    "title": "The true vine, the Comforter and the prayer of Jesus"
+   },
+   {
+    "book": "John",
+    "from": 18,
+    "to": 19,
+    "title": "The trial and the cross"
+   },
+   {
+    "book": "John",
+    "from": 20,
+    "to": 21,
+    "title": "The resurrection"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-acts",
+  "title": "Acts",
+  "units": [
+   {
+    "book": "Acts",
+    "from": 1,
+    "to": 2,
+    "title": "The ascension and the day of Pentecost"
+   },
+   {
+    "book": "Acts",
+    "from": 3,
+    "to": 5,
+    "title": "The church in Jerusalem"
+   },
+   {
+    "book": "Acts",
+    "from": 6,
+    "to": 8,
+    "title": "Stephen and Philip"
+   },
+   {
+    "book": "Acts",
+    "from": 9,
+    "to": 12,
+    "title": "Saul converted; Cornelius; Peter delivered"
+   },
+   {
+    "book": "Acts",
+    "from": 13,
+    "to": 15,
+    "title": "The first journey and the council at Jerusalem"
+   },
+   {
+    "book": "Acts",
+    "from": 16,
+    "to": 18,
+    "title": "The second journey: Philippi to Corinth"
+   },
+   {
+    "book": "Acts",
+    "from": 19,
+    "to": 21,
+    "title": "Ephesus, and the road to Jerusalem"
+   },
+   {
+    "book": "Acts",
+    "from": 22,
+    "to": 26,
+    "title": "Paul's defences"
+   },
+   {
+    "book": "Acts",
+    "from": 27,
+    "to": 28,
+    "title": "The voyage to Rome"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-romans",
+  "title": "Romans",
+  "units": [
+   {
+    "book": "Romans",
+    "from": 1,
+    "to": 3,
+    "title": "The gospel, and the need of all"
+   },
+   {
+    "book": "Romans",
+    "from": 4,
+    "to": 5,
+    "title": "Justified by faith"
+   },
+   {
+    "book": "Romans",
+    "from": 6,
+    "to": 8,
+    "title": "Dead to sin and alive in the Spirit"
+   },
+   {
+    "book": "Romans",
+    "from": 9,
+    "to": 11,
+    "title": "Israel and the mercy of God"
+   },
+   {
+    "book": "Romans",
+    "from": 12,
+    "to": 13,
+    "title": "A living sacrifice"
+   },
+   {
+    "book": "Romans",
+    "from": 14,
+    "to": 16,
+    "title": "The weak and the strong; greetings"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-corinthians",
+  "title": "1 Corinthians",
+  "units": [
+   {
+    "book": "1 Corinthians",
+    "from": 1,
+    "to": 4,
+    "title": "Divisions, and the wisdom of God"
+   },
+   {
+    "book": "1 Corinthians",
+    "from": 5,
+    "to": 7,
+    "title": "Discipline, lawsuits and marriage"
+   },
+   {
+    "book": "1 Corinthians",
+    "from": 8,
+    "to": 10,
+    "title": "Liberty and things offered to idols"
+   },
+   {
+    "book": "1 Corinthians",
+    "from": 11,
+    "to": 14,
+    "title": "Worship, the Lord's supper, gifts and charity"
+   },
+   {
+    "book": "1 Corinthians",
+    "from": 15,
+    "to": 16,
+    "title": "The resurrection; the collection"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-corinthians",
+  "title": "2 Corinthians",
+  "units": [
+   {
+    "book": "2 Corinthians",
+    "from": 1,
+    "to": 4,
+    "title": "Comfort in trouble; the ministry of the new testament"
+   },
+   {
+    "book": "2 Corinthians",
+    "from": 5,
+    "to": 7,
+    "title": "The ministry of reconciliation"
+   },
+   {
+    "book": "2 Corinthians",
+    "from": 8,
+    "to": 9,
+    "title": "The grace of giving"
+   },
+   {
+    "book": "2 Corinthians",
+    "from": 10,
+    "to": 13,
+    "title": "Paul's defence: strength made perfect in weakness"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-galatians",
+  "title": "Galatians",
+  "units": [
+   {
+    "book": "Galatians",
+    "from": 1,
+    "to": 2,
+    "title": "No other gospel"
+   },
+   {
+    "book": "Galatians",
+    "from": 3,
+    "to": 4,
+    "title": "Faith and the law; sons, not servants"
+   },
+   {
+    "book": "Galatians",
+    "from": 5,
+    "to": 6,
+    "title": "Liberty and the fruit of the Spirit"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-ephesians",
+  "title": "Ephesians",
+  "units": [
+   {
+    "book": "Ephesians",
+    "from": 1,
+    "to": 3,
+    "title": "The riches of grace in Christ"
+   },
+   {
+    "book": "Ephesians",
+    "from": 4,
+    "to": 6,
+    "title": "Walk worthy; the whole armour of God"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-philippians",
+  "title": "Philippians",
+  "units": [
+   {
+    "book": "Philippians",
+    "from": 1,
+    "to": 1,
+    "title": "Joy in chains"
+   },
+   {
+    "book": "Philippians",
+    "from": 2,
+    "to": 2,
+    "title": "The mind of Christ"
+   },
+   {
+    "book": "Philippians",
+    "from": 3,
+    "to": 3,
+    "title": "Pressing toward the mark"
+   },
+   {
+    "book": "Philippians",
+    "from": 4,
+    "to": 4,
+    "title": "Peace and contentment"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-colossians",
+  "title": "Colossians",
+  "units": [
+   {
+    "book": "Colossians",
+    "from": 1,
+    "to": 2,
+    "title": "The preeminence of Christ"
+   },
+   {
+    "book": "Colossians",
+    "from": 3,
+    "to": 4,
+    "title": "The new man"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-thessalonians",
+  "title": "1 Thessalonians",
+  "units": [
+   {
+    "book": "1 Thessalonians",
+    "from": 1,
+    "to": 3,
+    "title": "A church that received the word"
+   },
+   {
+    "book": "1 Thessalonians",
+    "from": 4,
+    "to": 5,
+    "title": "Holiness and the coming of the Lord"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-thessalonians",
+  "title": "2 Thessalonians",
+  "units": [
+   {
+    "book": "2 Thessalonians",
+    "from": 1,
+    "to": 3,
+    "title": "Stand fast until the day of the Lord"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-timothy",
+  "title": "1 Timothy",
+  "units": [
+   {
+    "book": "1 Timothy",
+    "from": 1,
+    "to": 3,
+    "title": "Sound doctrine, prayer, bishops and deacons"
+   },
+   {
+    "book": "1 Timothy",
+    "from": 4,
+    "to": 6,
+    "title": "Godliness, the care of the church and contentment"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-timothy",
+  "title": "2 Timothy",
+  "units": [
+   {
+    "book": "2 Timothy",
+    "from": 1,
+    "to": 2,
+    "title": "Be not ashamed; a good soldier"
+   },
+   {
+    "book": "2 Timothy",
+    "from": 3,
+    "to": 4,
+    "title": "Perilous times; the course finished"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-titus",
+  "title": "Titus",
+  "units": [
+   {
+    "book": "Titus",
+    "from": 1,
+    "to": 3,
+    "title": "Setting things in order and maintaining good works"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-philemon",
+  "title": "Philemon",
+  "units": [
+   {
+    "book": "Philemon",
+    "from": 1,
+    "to": 1,
+    "title": "A brother beloved"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-hebrews",
+  "title": "Hebrews",
+  "units": [
+   {
+    "book": "Hebrews",
+    "from": 1,
+    "to": 2,
+    "title": "The Son, better than the angels"
+   },
+   {
+    "book": "Hebrews",
+    "from": 3,
+    "to": 4,
+    "title": "Better than Moses; the rest that remains"
+   },
+   {
+    "book": "Hebrews",
+    "from": 5,
+    "to": 7,
+    "title": "A high priest after the order of Melchisedec"
+   },
+   {
+    "book": "Hebrews",
+    "from": 8,
+    "to": 10,
+    "title": "A better covenant and a better sacrifice"
+   },
+   {
+    "book": "Hebrews",
+    "from": 11,
+    "to": 13,
+    "title": "Faith, chastening and final exhortations"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-james",
+  "title": "James",
+  "units": [
+   {
+    "book": "James",
+    "from": 1,
+    "to": 2,
+    "title": "Trials, doers of the word, and faith with works"
+   },
+   {
+    "book": "James",
+    "from": 3,
+    "to": 5,
+    "title": "The tongue, wisdom from above, patience and prayer"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-peter",
+  "title": "1 Peter",
+  "units": [
+   {
+    "book": "1 Peter",
+    "from": 1,
+    "to": 2,
+    "title": "A lively hope and a chosen people"
+   },
+   {
+    "book": "1 Peter",
+    "from": 3,
+    "to": 5,
+    "title": "Suffering for well doing; the flock of God"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-peter",
+  "title": "2 Peter",
+  "units": [
+   {
+    "book": "2 Peter",
+    "from": 1,
+    "to": 3,
+    "title": "Make your calling sure; false teachers; the day of the Lord"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-1-john",
+  "title": "1 John",
+  "units": [
+   {
+    "book": "1 John",
+    "from": 1,
+    "to": 2,
+    "title": "Walking in the light"
+   },
+   {
+    "book": "1 John",
+    "from": 3,
+    "to": 5,
+    "title": "Love, truth and assurance"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-2-john-3-john-and-jude",
+  "title": "2 John, 3 John and Jude",
+  "units": [
+   {
+    "book": "2 John",
+    "from": 1,
+    "to": 1,
+    "title": "Walking in truth and love"
+   },
+   {
+    "book": "3 John",
+    "from": 1,
+    "to": 1,
+    "title": "Fellowhelpers to the truth"
+   },
+   {
+    "book": "Jude",
+    "from": 1,
+    "to": 1,
+    "title": "Contend for the faith"
+   }
+  ]
+ },
+ {
+  "slug": "kjv-revelation",
+  "title": "Revelation",
+  "units": [
+   {
+    "book": "Revelation",
+    "from": 1,
+    "to": 3,
+    "title": "The vision of Christ and the seven churches"
+   },
+   {
+    "book": "Revelation",
+    "from": 4,
+    "to": 5,
+    "title": "The throne and the Lamb"
+   },
+   {
+    "book": "Revelation",
+    "from": 6,
+    "to": 7,
+    "title": "The seven seals"
+   },
+   {
+    "book": "Revelation",
+    "from": 8,
+    "to": 11,
+    "title": "The seven trumpets and the two witnesses"
+   },
+   {
+    "book": "Revelation",
+    "from": 12,
+    "to": 14,
+    "title": "The woman, the dragon and the beasts"
+   },
+   {
+    "book": "Revelation",
+    "from": 15,
+    "to": 16,
+    "title": "The seven vials"
+   },
+   {
+    "book": "Revelation",
+    "from": 17,
+    "to": 18,
+    "title": "The fall of Babylon"
+   },
+   {
+    "book": "Revelation",
+    "from": 19,
+    "to": 20,
+    "title": "The marriage of the Lamb, the thousand years and the judgment"
+   },
+   {
+    "book": "Revelation",
+    "from": 21,
+    "to": 22,
+    "title": "A new heaven and a new earth"
+   }
+  ]
+ }
+]

@@ -18,7 +18,8 @@ const ROADMAP = "roadmap";
 
 // The course's sections as tabs, plus a Roadmap tab holding the critical path chart.
 // reviewBase is the address chapter reviews hang from, such as "/courses/astronomy-2e/review".
-export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[]; roadmap?: ReactNode; reviewBase?: string }) {
+// word is what the course calls its divisions: "Chapter", or "Unit" for a book of the Bible.
+export default function CourseTabs({ tabs, roadmap, reviewBase, word = "Chapter" }: { tabs: Tab[]; roadmap?: ReactNode; reviewBase?: string; word?: string }) {
   const [activeKey, setActiveKey] = useState(tabs[0]?.key);
 
   // "#roadmap" in the address (the header's "View roadmap" link) opens the Roadmap tab.
@@ -35,7 +36,7 @@ export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[];
 
   const showRoadmap = activeKey === ROADMAP && !!roadmap;
   const active = tabs.find((t) => t.key === activeKey) ?? tabs[0];
-  if (!active) return <p>No chapters imported yet.</p>;
+  if (!active) return <p>Nothing has been imported for this course yet.</p>;
   const theme = THEMES[active.theme];
 
   return (
@@ -60,7 +61,7 @@ export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[];
             >
               {t.label}
               <span className="text-xs font-normal opacity-75">
-                Ch {first}–{last}
+                {word === "Chapter" ? "Ch" : `${word}s`} {first}–{last}
               </span>
             </button>
           );
@@ -104,7 +105,7 @@ export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[];
               <div className={`h-1.5 ${theme.bar}`} />
               <div className="p-4">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>
-                  Chapter {c.position}
+                  {word} {c.position}
                 </span>
                 <h3 className="mt-2 font-semibold leading-snug">{c.title}</h3>
 
@@ -124,7 +125,7 @@ export default function CourseTabs({ tabs, roadmap, reviewBase }: { tabs: Tab[];
 
                 {reviewBase && (
                   <a href={`${reviewBase}/${c.position}`} className="ui-link mt-3 mr-3 inline-block text-xs font-semibold">
-                    Chapter review →
+                    {word} review →
                   </a>
                 )}
                 {c.exams.map((e) => (

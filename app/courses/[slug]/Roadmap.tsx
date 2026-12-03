@@ -31,7 +31,7 @@ const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1
 //   ES | duration | EF
 //        name
 //   LS |  float   | LF
-function Box({ n, x, y, here }: { n: RoadmapNode; x: number; y: number; here: boolean }) {
+function Box({ n, x, y, here, word }: { n: RoadmapNode; x: number; y: number; here: boolean; word: string }) {
   const third = W / 3;
   const top = y + 14;
   const bottom = y + H - 6;
@@ -39,7 +39,7 @@ function Box({ n, x, y, here }: { n: RoadmapNode; x: number; y: number; here: bo
   return (
     <a href={n.href}>
       <title>
-        {`Chapter ${n.chapter} ${n.kind === "read" ? "reading" : "exam"}: ${n.title}. ${n.detail}. ` +
+        {`${word} ${n.chapter} ${n.kind === "read" ? "reading" : "exam"}: ${n.title}. ${n.detail}. ` +
           `${hours(n.hours)} hours. Earliest start ${hours(n.es)}, earliest finish ${hours(n.ef)}, ` +
           `latest start ${hours(n.ls)}, latest finish ${hours(n.lf)}, float ${hours(n.float)}.` +
           (n.critical ? " On the critical path." : "")}
@@ -64,7 +64,7 @@ function Box({ n, x, y, here }: { n: RoadmapNode; x: number; y: number; here: bo
         <tspan x={x + W - third / 2 - NUDGE} y={bottom}>{hours(n.lf)}</tspan>
       </text>
       <text x={x + W / 2} y={y + STRIP + 16} textAnchor="middle" className="rm-name">
-        {mark}Ch {n.chapter} · {n.kind === "read" ? "Read" : "Exam"} · {n.detail}
+        {mark}{word === "Chapter" ? "Ch" : word} {n.chapter} · {n.kind === "read" ? "Read" : "Exam"} · {n.detail}
       </text>
       <text x={x + W / 2} y={y + STRIP + 31} textAnchor="middle" className="rm-title">
         {clip(n.title, 32)}
@@ -89,7 +89,7 @@ function Pill({ x, y, label, done }: { x: number; y: number; label: string; done
 }
 
 // The course as a critical path network diagram.
-export default function Roadmap({ nodes, total, hereId }: Props) {
+export default function Roadmap({ nodes, total, hereId, word = "Chapter" }: Props & { word?: string }) {
   const reads = nodes.filter((n) => n.kind === "read");
   const examOf = new Map(nodes.filter((n) => n.kind === "exam").map((n) => [n.chapter, n]));
   // Cells in order: Start, one per chapter, Finish.
@@ -175,8 +175,8 @@ export default function Roadmap({ nodes, total, hereId }: Props) {
           const exam = examOf.get(r.chapter);
           return (
             <g key={r.id}>
-              <Box n={r} x={x} y={y} here={r.id === hereId} />
-              {exam && <Box n={exam} x={x} y={y + H + GAP_Y} here={exam.id === hereId} />}
+              <Box word={word} n={r} x={x} y={y} here={r.id === hereId} />
+              {exam && <Box word={word} n={exam} x={x} y={y + H + GAP_Y} here={exam.id === hereId} />}
             </g>
           );
         })}

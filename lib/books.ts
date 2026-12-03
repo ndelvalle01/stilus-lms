@@ -2,7 +2,7 @@
 // A bundle repository (several books in one clone) is fine: each entry
 // names its own collection file inside the shared repo.
 import path from "node:path";
-import { kjvBook } from "./kjv";
+import { kjvCourse } from "./kjv";
 
 export const CONTENT_DIR = "/data/openstax-lms/content";
 
@@ -374,7 +374,7 @@ export const BOOKS: Record<string, Book> = {
 export function catalogEntry(slug: string): { blurb: string; subject: Subject; icon: string } | undefined {
   const book = BOOKS[slug];
   if (book) return book;
-  const kjv = kjvBook(slug);
+  const kjv = kjvCourse(slug);
   return kjv ? { blurb: kjv.blurb, subject: "Bible", icon: "✝" } : undefined;
 }
 

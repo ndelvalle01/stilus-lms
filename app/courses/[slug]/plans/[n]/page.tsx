@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -61,7 +62,7 @@ async function Plan({ params }: Props) {
         <div className="no-print flex justify-end"><PrintButton /></div>
         <article className="syllabus plan ui-card p-6 sm:p-10">
           <header>
-            <p className="syllabus-home">{course.title} · Session {plan.position} of {total} · {chaptersLabel(plan.fromChapter, plan.toChapter)}</p>
+            <p className="syllabus-home">{course.title} · Session {plan.position} of {total} · {chaptersLabel(plan.fromChapter, plan.toChapter, course.slug)}</p>
             <h2 className="syllabus-title">{plan.title}</h2>
             <p className="syllabus-sub">{doc.passage} · about {doc.minutes} minutes</p>
           </header>
@@ -166,7 +167,7 @@ async function Plan({ params }: Props) {
               {chapters.map((c, i) => (
                 <span key={c.position}>
                   {i > 0 && ", "}
-                  <a href={reviewHref(course.slug, c.position)}>the chapter {c.position} review</a>
+                  <a href={reviewHref(course.slug, c.position)}>the {partWords(course.slug).one} {c.position} review</a>
                 </span>
               ))}
               .

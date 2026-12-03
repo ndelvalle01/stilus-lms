@@ -1,3 +1,5 @@
+import { partWords } from "@/lib/parts";
+import { fromOpenStax } from "@/lib/source";
 import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -43,6 +45,7 @@ async function Review({ params }: Props) {
   if (!course) notFound();
   const me = await requireCourse(course.id);
 
+  const w = partWords(slug);
   const [chapter, last] = await Promise.all([
     prisma.module.findUnique({
       where: { courseId_position: { courseId: course.id, position } },
@@ -88,8 +91,8 @@ async function Review({ params }: Props) {
   const lastChapter = last._max.position ?? position;
   const tabs = [
     { label: "⌂ Course home", href: `/courses/${course.slug}` },
-    ...(position > 1 ? [{ label: "← Previous chapter review", href: reviewHref(course.slug, position - 1) }] : []),
-    ...(position < lastChapter ? [{ label: "Next chapter review →", href: reviewHref(course.slug, position + 1) }] : []),
+    ...(position > 1 ? [{ label: `← Previous ${w.one} review`, href: reviewHref(course.slug, position - 1) }] : []),
+    ...(position < lastChapter ? [{ label: `Next ${w.one} review →`, href: reviewHref(course.slug, position + 1) }] : []),
     { label: "Student Notes", href: "/notes" },
   ];
 
@@ -97,7 +100,7 @@ async function Review({ params }: Props) {
     <>
       <Banner
         crumbs={crumbs}
-        title={`Chapter ${chapter.position} review`}
+        title={`${w.One} ${chapter.position} review`}
         subtitle={`${chapter.title} · ${chapter.lessons.length} ${chapter.lessons.length === 1 ? "lesson" : "lessons"} · select any text to highlight it and save it to your Student Notes`}
         tabs={tabs}
         bar={theme.bar}
@@ -105,7 +108,7 @@ async function Review({ params }: Props) {
       <div className="ui-rise mx-auto grid w-full max-w-6xl gap-8 px-6 py-8 lg:grid-cols-[17rem_1fr]">
         <aside className="order-last space-y-4 lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
           <nav aria-label="Lessons in this review" className="ui-card p-4">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>Chapter {chapter.position}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>{w.One} {chapter.position}</span>
             <p className="mt-2 font-semibold leading-snug">{chapter.title}</p>
             <ol className="mt-3 space-y-1 text-sm">
               {blocks.map((b) => (
@@ -121,8 +124,10 @@ async function Review({ params }: Props) {
             <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${theme.badge}`}>Check yourself</span>
             <p className="mt-2 text-sm text-muted">
               {chapter.assessments.length > 0
-                ? "When the review feels familiar, take the chapter exam."
-                : "This chapter has no exam yet. The practice questions are on each lesson's last page."}
+                ? `When the review feels familiar, take the ${w.one} exam.`
+                : fromOpenStax(course)
+                  ? "This chapter has no exam yet. The practice questions are on each lesson's last page."
+                  : `This ${w.one} has no exam yet.`}
             </p>
             {chapter.assessments.map((e) => (
               <a key={e.id} href={`/exams/${e.id}`} title={e.title} className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${theme.exam}`}>
@@ -135,7 +140,9 @@ async function Review({ params }: Props) {
         <main className="min-w-0 space-y-6">
           {blocks.length === 0 && (
             <p className="ui-card p-6 text-sm text-muted">
-              The book gives this chapter no summaries or key terms, so there is nothing to review here. Open the lessons from the course page.
+              {fromOpenStax(course)
+                ? "The book gives this chapter no summaries or key terms, so there is nothing to review here. Open the lessons from the course page."
+                : "No study material has been written for this unit yet, so there is nothing to review here. Open the lessons from the course page."}
             </p>
           )}
           {blocks.map((b) => (

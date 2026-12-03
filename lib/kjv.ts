@@ -1,8 +1,11 @@
-// The books of the King James Bible, as courses. Each book is one course with
-// the slug "kjv-<book>": its chapters are the course's chapters, and each
-// chapter is read in passages. The text is in kjv/text and the study material
-// written for it (passage headings, summaries, questions, key terms and the
-// leader's session plans) in kjv/study; scripts/import-kjv.ts brings both in.
+// The King James Bible, as courses. A book is one course with the slug
+// "kjv-<book>", except that the twelve minor prophets share a course, and so do
+// 2 John, 3 John and Jude. A course is divided into study units, each a run of a
+// few chapters that a group covers in one session; kjv/outline.json lists them.
+// Inside a unit each chapter of the Bible is a lesson, or several lessons where
+// the chapter has study material and is read passage by passage. The text is in
+// kjv/text and the study material (passage headings, summaries, questions, key
+// terms and the leader's plans) in kjv/study; scripts/import-kjv.ts brings it all in.
 
 export const KJV_PUBLISHER = "King James Version";
 export const KJV_SOURCE = "the Holy Bible, King James Version";
@@ -81,8 +84,35 @@ export const KJV_BOOKS: KjvBook[] = [
   B("Revelation", "Revelation", "John's vision of Christ, the churches, judgment and a new heaven and earth."),
 ];
 
-export const kjvSlug = (name: string) => `kjv-${name.toLowerCase().replace(/\s+/g, "-")}`;
+export const kjvSlug = (name: string) => `kjv-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 export const isKjv = (slug: string) => slug.startsWith("kjv-");
-export const kjvBook = (slug: string) => KJV_BOOKS.find((b) => kjvSlug(b.name) === slug);
+
+// Books too short to stand as a course of their own are read together.
+export const KJV_SHARED: { title: string; blurb: string; books: string[] }[] = [
+  {
+    title: "The Minor Prophets",
+    blurb: "Twelve short books from Hosea to Malachi: judgment, mercy and the day of the LORD.",
+    books: ["Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi"],
+  },
+  {
+    title: "2 John, 3 John and Jude",
+    blurb: "Three short letters on truth, love, hospitality and contending for the faith.",
+    books: ["2 John", "3 John", "Jude"],
+  },
+];
+
+// The courses, in the order the books stand in the Bible.
+export const KJV_COURSES: { slug: string; title: string; blurb: string }[] = (() => {
+  const out: { slug: string; title: string; blurb: string }[] = [];
+  for (const b of KJV_BOOKS) {
+    const shared = KJV_SHARED.find((s) => s.books.includes(b.name));
+    if (!shared) out.push({ slug: kjvSlug(b.name), title: b.name, blurb: b.blurb });
+    else if (shared.books[0] === b.name) out.push({ slug: kjvSlug(shared.title), title: shared.title, blurb: shared.blurb });
+  }
+  return out;
+})();
+
+export const kjvCourse = (slug: string) => KJV_COURSES.find((c) => c.slug === slug);
+export const kjvPlace = (slug: string) => KJV_COURSES.findIndex((c) => c.slug === slug);
 // "Ruth (KJV)" back to "Ruth".
 export const bookName = (title: string) => title.replace(/\s*\(KJV\)$/, "");

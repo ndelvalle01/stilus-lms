@@ -1,4 +1,5 @@
-import { KJV_BOOKS, isKjv, kjvSlug } from "@/lib/kjv";
+import { partWords } from "@/lib/parts";
+import { isKjv, kjvPlace } from "@/lib/kjv";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
@@ -76,7 +77,7 @@ async function Library() {
       lessonId: v.lesson.id,
       title: v.lesson.title,
       course: v.lesson.module.course.title,
-      chapter: `Chapter ${v.lesson.module.position}: ${v.lesson.module.title}`,
+      chapter: `${partWords(v.lesson.module.course.slug).One} ${v.lesson.module.position}: ${v.lesson.module.title}`,
       subject: book?.subject ?? "Other",
       icon: book?.icon ?? v.lesson.module.course.title.charAt(0),
       page,
@@ -104,8 +105,7 @@ async function Library() {
   });
 
   // The books of the Bible come after the textbooks, in the order they stand in the Bible.
-  const place = (slug: string) => KJV_BOOKS.findIndex((b) => kjvSlug(b.name) === slug);
-  items.sort((x, y) => Number(isKjv(x.slug)) - Number(isKjv(y.slug)) || (isKjv(x.slug) && isKjv(y.slug) ? place(x.slug) - place(y.slug) : 0));
+  items.sort((x, y) => Number(isKjv(x.slug)) - Number(isKjv(y.slug)) || (isKjv(x.slug) && isKjv(y.slug) ? kjvPlace(x.slug) - kjvPlace(y.slug) : 0));
   return <CourseLibrary courses={items} subjects={[...SUBJECTS]} recent={recent} />;
 }
 

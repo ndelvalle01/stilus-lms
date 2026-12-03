@@ -27,7 +27,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
-| Bible courses and lesson plans | Books of the King James Bible as courses, read passage by passage with a summary, reflection questions and key terms, and a leader's plan for every study session. All sixty-six books are included as text; Ruth and Philippians also have the study material and plans. |
+| Bible courses and lesson plans | The King James Bible as 53 courses in 313 study units, each chapter a lesson. Ruth and Philippians also have passage-by-passage study material and a leader's plan for every unit. |
 | Lesson references | A reference page for every lesson: the sources the book cites, its further-reading list, the outside links in its text, how to cite the lesson, and references added by teachers. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
@@ -481,33 +481,46 @@ Review highlights are stored in the existing highlights table under page 0, so n
 
 ### Bible courses and lesson plans
 
-Besides OpenStax textbooks, Stilus can hold books of the King James Bible as courses, for churches that want to carry their Bible study online. All sixty-six books are included as text. **Ruth** and **Philippians** also have study material and lesson plans; each other book gains them when its study file is written.
+Besides OpenStax textbooks, Stilus holds the King James Bible as courses, for churches that want to carry their Bible study online. All sixty-six books are there as text. **Ruth** and **Philippians** also have study material and lesson plans; each other book gains them when its study file is written.
 
-**How a book is laid out.** One book is one course, named for the book, such as *Ruth (KJV)*, and filed under **Bible** in the Course Library. Each chapter of the book is a chapter of the course. Each chapter is read in passages of a few verses, and each passage is a lesson holding:
+**How it is laid out.** The Bible is 53 courses divided into 313 study units, set out in `kjv/outline.json`.
+
+| Level | What it is | Example |
+| --- | --- | --- |
+| Course | One book, named for it and filed under **Bible** in the Course Library | *Genesis (KJV)* |
+| Unit | A run of a few chapters that a group covers in one session; one lesson plan goes with it | Unit 3: Noah and the flood (Genesis 6–9) |
+| Lesson | One chapter of the Bible, named by its opening words | Genesis 8 · And God remembered Noah |
+
+- A Bible course says **Unit** wherever a textbook says Chapter, since the books already have chapters of their own. The staff pages for reports, pacing, the gradebook and the Exam Builder still say Chapter and mean the unit.
+- Two courses hold several short books: **The Minor Prophets**, Hosea to Malachi, and **2 John, 3 John and Jude**. The other fifty-one are one book each.
+- Psalms follows its five traditional books in sets of about ten psalms; Psalm 119 and the songs of degrees are units of their own.
+- A long chapter read as plain text is turned in pages of about thirty verses.
+- In the Course Library the Bible courses come after the textbooks, in the order the books stand in the Bible.
+
+**Books with study material.** Where a study file has been written, each chapter is read passage by passage, and each passage is a lesson holding:
 
 - the verses, numbered, exactly as in the King James text;
 - a short **Summary** of the passage;
 - two questions **For reflection**;
 - **Key Terms**, mostly King James words whose meaning has shifted, such as *conversation* or *corn*.
 
-**Books without study material yet.** A book whose study file has not been written comes in as plain text: each chapter is one lesson, named by the chapter's opening words, such as *The LORD is my shepherd*, and a long chapter is turned in pages of about thirty verses. It has no summaries, questions, key terms or lesson plans, and its chapter review says there is nothing to review. When the study file is written and the import is run again, the chapter is divided into passages; highlights made on the undivided chapter stay with its first passage.
+A book without a study file has none of these, and its unit review says there is nothing to review yet.
 
-**Assigning many books.** The course list on an account's page has **Tick all**, **Tick all Bible books** and **Clear all** buttons. In the Course Library the books come after the textbooks, in the order they stand in the Bible.
+Everything else works as for any course: highlighting into Student Notes, the unit review, classrooms, the syllabus, announcements, the forum, assignments, and exams written in the Exam Builder. No exam questions are supplied.
 
-Everything else works as for any course: highlighting into Student Notes, the chapter review, classrooms, the syllabus, announcements, the forum, assignments, and exams written in the Exam Builder. No exam questions are supplied.
+**Lesson plans.** A course with study material has a leader's plan for each of its units, at **Lesson plans for leaders** on the course page. A plan gives the main point, aims, a timed shape for an hour, background for the leader, an opening question, the passages to read, questions to observe, interpret and apply, a key verse, other passages to have ready, a note where churches read the passage differently, a closing, and something for the week ahead. **Print or save as PDF** prints it alone. Plans are shown to Teachers, chairs, deans, presidents and the Admin who have the course; a Student is never shown them or told they exist.
 
-**Lesson plans.** Each course has a leader's plan for every study session, at **Lesson plans for leaders** on the course page. A plan gives the main point, aims, a timed shape for an hour, background for the leader, an opening question, the passages to read, questions to observe, interpret and apply, a key verse, other passages to have ready, a note where churches read the passage differently, a closing, and something for the week ahead. **Print or save as PDF** prints it alone. Plans are shown to Teachers, chairs, deans, presidents and the Admin who have the course; a Student is never shown them or told they exist.
+**The stance of the material.** The plans are text-centred and written for no one denomination: they ask what the passage says, what it means and what to do with it, and where traditions differ they say so without settling it. The unit divisions and titles follow widely used outlines of each book. All of it was drafted for this project and has not been reviewed by a minister; a church should read it against its own teaching before using it.
 
-**The stance of the material.** The plans are text-centred and written for no one denomination: they ask what the passage says, what it means and what to do with it, and where traditions differ they say so without settling it. They were drafted for this project and have not been reviewed by a minister; a church should read each plan against its own teaching before using it.
-
-**Where it comes from.** The text is in `kjv/text/<Book>.json` and the study material in `kjv/study/<book>.json`, both in the repository. `scripts/import-kjv.ts` reads the two and checks that every verse falls in exactly one passage. It is safe to run again after editing a study file: lessons are matched by their place in the book, so students keep their highlights and progress.
+**Bringing it in, and changing it.** The text is in `kjv/text/<Book>.json`, the units in `kjv/outline.json` and the study material in `kjv/study/<book>.json`, all in the repository.
 
 ```bash
-npx tsx scripts/import-kjv.ts all                # all sixty-six books
-npx tsx scripts/import-kjv.ts ruth philippians   # or named books
+npx tsx scripts/import-kjv.ts
 ```
 
-Then assign the courses to accounts under Accounts, as with any other course.
+The script checks that every chapter is in exactly one unit and every verse of a studied chapter in exactly one passage. It is safe to run again after editing the outline or a study file. A lesson is known by the chapter or passage it holds, so when units are redrawn the lessons move to their new place and students keep their progress, highlights and notes; exams and forum threads follow their chapter into its new unit. When a chapter first gains study material, marks made on the undivided chapter stay with its first passage. A course that is no longer in the outline is removed once it is empty; if it still has a classroom it is left in place and the script says so.
+
+Then assign the courses to accounts under Accounts, as with any other course. The course list there has **Tick all**, **Tick all Bible books** and **Clear all** buttons.
 
 **Credit.** The King James Version is in the public domain in the United States; in the United Kingdom its printing is governed by Crown letters patent. Bible courses are credited as "Text of the Holy Bible, King James Version. Public domain." in place of the OpenStax credit, which each course takes from its `publisher`. The `bible_courses` migration adds that column and the `LessonPlan` table.
 
@@ -736,7 +749,7 @@ A working install passes these twenty-six checks.
 - [ ] A Teacher posts an announcement in a classroom; a Student in it sees **Announcements (1 new)** on the course page, reads it, and the count is gone on the next visit.
 - [ ] A Student starts a thread in a classroom's **Forum**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
 - [ ] On an account's page the Admin is offered Department Chair, Dean and President as roles and a Teacher is not; a department's chair box lists only Department Chair accounts.
-- [ ] The Course Library lists sixty-six Bible books from Genesis to Revelation; **Ruth (KJV)** is among them; a Teacher assigned to it opens **Lesson plans for leaders** and sees four sessions, and a Student assigned to it sees no such link.
+- [ ] The Course Library lists the Bible courses from Genesis to Revelation, and **Genesis (KJV)** opens as fourteen units; **Ruth (KJV)** is among them; a Teacher assigned to it opens **Lesson plans for leaders** and sees four sessions, and a Student assigned to it sees no such link.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -901,7 +914,7 @@ All scripts run from `/data/openstax-lms/app`.
 | --- | --- |
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
-| `npx tsx scripts/import-kjv.ts all` | Bring in, or refresh, the Bible courses and their lesson plans. |
+| `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |
 | `npx tsx scripts/assign-classroom-ids.ts` | Give an ID to every classroom that has none. |
 | `npx tsx scripts/import-toc.ts <book>` | Create or update a course's chapters and lessons. |
 | `npx tsx scripts/import-content.ts <book>` | Convert and store lesson text and its search index. |

@@ -1,3 +1,4 @@
+import { partWords } from "@/lib/parts";
 import { unitFor } from "@/lib/units";
 import { THEMES } from "@/app/themes";
 
@@ -13,7 +14,7 @@ export function chapterFrame(
   const crumbs: Crumb[] = [
     { label: course.title, href: `/courses/${course.slug}` },
     ...(unit ? [{ label: unit.label }] : []),
-    { label: `Chapter ${chapter.position}: ${chapter.title}` },
+    { label: `${partWords(course.slug).One} ${chapter.position}: ${chapter.title}` },
   ];
   return { theme: THEMES[unit?.theme ?? "violet"], crumbs };
 }
