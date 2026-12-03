@@ -522,6 +522,27 @@ The script checks that every chapter is in exactly one unit and every verse of a
 
 Then assign the courses to accounts under Accounts, as with any other course. The course list there has **Tick all**, **Tick all Bible books** and **Clear all** buttons.
 
+**The Bible in the campus structure.** A second script sets the Bible courses out under Campus and opens a classroom for each:
+
+```bash
+npx tsx scripts/setup-kjv-campus.ts
+```
+
+| University | College | Department | Courses |
+| --- | --- | --- | ---: |
+| Bible Institute | Old Testament | The Law | 5 |
+| | | Old Testament History | 12 |
+| | | Wisdom and Poetry | 5 |
+| | | Major Prophets | 5 |
+| | | Minor Prophets | 1 |
+| | New Testament | Gospels and Acts | 5 |
+| | | Paul's Letters | 13 |
+| | | General Letters and Revelation | 7 |
+
+- **Classrooms.** Each course gets one open classroom, named for the book, such as *Genesis study*, with an ID such as `GENE-2612-01`. The Admin is its teacher. It starts on the day the script is run and lasts one week for each unit of the course, so Genesis runs fourteen weeks. It has no students. Change the name, dates, teacher's students and ID on the classroom's page.
+- **Safe to run again.** It makes only what is missing. A university, college or department that already exists by name is used as it is; a course someone has placed in a department by hand stays there; a course that already has a classroom is not given another. The one department courses are moved out of is *Bible Department*, which the Departments page makes from the Course Library's subject; it is removed once empty.
+- **Afterwards.** Everything it makes is ordinary and can be renamed, moved or deleted on the site. Name a chair, deans and a president on the department, college and university pages. The syllabus of each classroom shows *Bible Institute · Old Testament · The Law* above the course title, and carries any syllabus statements written on the university's page.
+
 **Credit.** The King James Version is in the public domain in the United States; in the United Kingdom its printing is governed by Crown letters patent. Bible courses are credited as "Text of the Holy Bible, King James Version. Public domain." in place of the OpenStax credit, which each course takes from its `publisher`. The `bible_courses` migration adds that column and the `LessonPlan` table.
 
 ### Lesson references
@@ -914,6 +935,7 @@ All scripts run from `/data/openstax-lms/app`.
 | --- | --- |
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
+| `npx tsx scripts/setup-kjv-campus.ts` | Set the Bible courses out as a university, two colleges and eight departments, with a classroom for each course. |
 | `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |
 | `npx tsx scripts/assign-classroom-ids.ts` | Give an ID to every classroom that has none. |
 | `npx tsx scripts/import-toc.ts <book>` | Create or update a course's chapters and lessons. |

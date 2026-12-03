@@ -10,7 +10,7 @@ export const MAX_CODE = 20;
 // Words at the start of a book's name that say nothing about its subject.
 const GENERIC = new Set([
   "college", "university", "introduction", "introductory", "intro", "principles", "concepts", "elementary",
-  "intermediate", "contemporary", "fundamentals", "foundations", "essentials", "to", "of", "and", "the", "for", "in", "a",
+  "intermediate", "contemporary", "fundamentals", "foundations", "essentials", "to", "of", "and", "the", "for", "in", "a", "kjv",
 ]);
 
 // Four letters for a course, from the first telling word of its slug:
