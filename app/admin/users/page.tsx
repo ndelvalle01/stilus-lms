@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
-import { ROLE_LABEL, asRole, can } from "@/lib/entitlements";
+import { ROLE_LABEL, asRole, can, givableRoles } from "@/lib/entitlements";
 import { ADMINISTRATION } from "@/lib/menus";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
@@ -71,8 +71,9 @@ async function Accounts({ searchParams }: Props) {
                 <label className="block text-sm">
                   <span className="ui-label">Role</span>
                   <select name="role" defaultValue="LEARNER" className="ui-input mt-1">
-                    <option value="LEARNER">Student</option>
-                    <option value="TEACHER">Teacher</option>
+                    {givableRoles(me).map((r) => (
+                      <option key={r} value={r}>{ROLE_LABEL[r]}</option>
+                    ))}
                   </select>
                 </label>
               </div>
@@ -104,7 +105,7 @@ async function Accounts({ searchParams }: Props) {
           <p className="mt-1 text-sm text-muted">
             {users.length} {users.length === 1 ? "account" : "accounts"}
             {me.role === "ADMIN"
-              ? ". There is one Admin; that role is set with scripts/make-admin.ts, not here."
+              ? ". There is one Admin; that role is set with scripts/make-admin.ts, not here. Only you can make an account a Department Chair, Dean or President."
               : ": yours and the ones you created."}
           </p>
           <div className="mt-4 overflow-x-auto">

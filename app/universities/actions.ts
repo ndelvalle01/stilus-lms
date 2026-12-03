@@ -59,7 +59,8 @@ export async function updateUniversity(formData: FormData) {
   let presidentId: number | null = null;
   if (raw !== "") {
     const person = await prisma.learner.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, role: true } });
-    if (!person || person.role !== "TEACHER") done(path, "error", "The president of a university must be a Teacher account.");
+    // Only an account the Admin has made a President may be named. Whoever already holds the post may stay.
+    if (!person || (person.role !== "PRESIDENT" && person.id !== u.presidentId)) done(path, "error", "The president of a university must be a President account. The Admin sets that role under Accounts.");
     presidentId = person.id;
   }
   await prisma.university.update({ where: { id: u.id }, data: { name, presidentId } });

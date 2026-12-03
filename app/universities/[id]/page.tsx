@@ -30,7 +30,7 @@ async function University({ params, searchParams }: Props) {
     can(me, "university", "delete"),
   ]);
   const [teachers, allColleges] = await Promise.all([
-    mayUpdate ? prisma.learner.findMany({ where: { role: "TEACHER" }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
+    mayUpdate ? prisma.learner.findMany({ where: { OR: [{ role: "PRESIDENT" }, ...(u.president ? [{ id: u.president.id }] : [])] }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
     mayAssign
       ? prisma.college.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, universityId: true, university: { select: { name: true } } } })
       : [],
@@ -188,8 +188,8 @@ async function University({ params, searchParams }: Props) {
           <section aria-labelledby="details-heading" className="ui-card p-6">
             <h2 id="details-heading" className="text-xl font-bold">Name and president</h2>
             <p className="mt-1 text-sm text-muted">
-              The president is a Teacher who can view every college, department and classroom of this university,
-              but cannot change classrooms they do not teach.
+              The president can view every college, department and classroom of this university, but cannot change
+              classrooms they do not teach. Only accounts the Admin has given the President role are listed.
             </p>
             <form action={updateUniversity} className="mt-4">
               <input type="hidden" name="universityId" value={u.id} />

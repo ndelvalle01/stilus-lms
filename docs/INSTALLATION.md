@@ -442,11 +442,13 @@ The Admin manages these on the **Entitlements** page, under Administration. Each
 | Role | Exams and questions | Accounts and course access | Reports | Classrooms | Departments | Colleges | Universities | Entitlements table |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Admin | All five | All five | All five | All five | All five | All five | All five | All five |
+| President, Dean, Department Chair | Same as Teacher | Same as Teacher | Same as Teacher | Same as Teacher | None | None | None | None |
 | Teacher | All five | Create, Read, Update, Assign | Read, Update | All five | None | None | None | None |
 | Student | None | None | None | None | None | None | None | None |
 
 - **Creating accounts.** The Admin or a Teacher enters a name, email, starting password and role, and ticks the courses to assign. The site sends no email, so the creator passes the sign-in details on. The starting password is temporary: the person must choose their own at first sign-in.
-- **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created.
+- **Leadership roles.** Department Chair, Dean and President are roles of their own, shown as a coloured label beside the person's menus. Only the Admin gives or removes them, on the account's page under Accounts; a Teacher creating or editing an account is offered Teacher and Student only, and a request for any other role is refused. Each starts with a Teacher's entitlements, so the person can still teach, and has its own rows in the entitlements table. The role by itself shows nothing extra: it makes the account eligible to be named chair of a department, dean of a college or president of a university, and what the person then sees comes from that post. When the Admin changes such an account to another role, it leaves the posts that role held.
+- **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created, and no longer manages one the Admin has made a Department Chair, Dean or President.
 - **Which courses.** The Admin can assign any course. A Teacher can assign only courses assigned to them.
 - **One Admin.** The role is set from the terminal with `create-admin.ts` on a new install, or handed over with `make-admin.ts <email> --replace`. It cannot be granted on the web page.
 
@@ -554,7 +556,7 @@ The `syllabus` migration adds the `Syllabus` table and the `syllabusStatements` 
 
 Each classroom has an **Announcements** page, beside Syllabus in the classroom's tabs.
 
-- **Posting.** The classroom's teacher and the Admin post an announcement with a title and a text, formatted with the toolbar if wanted, and may pin it to the top. They can edit, pin, unpin and delete announcements while the classroom is open; once it is closed the announcements stay readable and cannot be changed. A department head, dean or president who can view the classroom reads them but cannot post.
+- **Posting.** The classroom's teacher and the Admin post an announcement with a title and a text, formatted with the toolbar if wanted, and may pin it to the top. They can edit, pin, unpin and delete announcements while the classroom is open; once it is closed the announcements stay readable and cannot be changed. A department chair, dean or president who can view the classroom reads them but cannot post.
 - **Students.** A student opens **Announcements →** on the course page, or the Announcements tab of My grades or the syllabus, at `/announcements/<classroom id>`, and only for a classroom they sit in. Pinned announcements come first, then the newest.
 - **New and seen.** The course page shows how many announcements are new since the student last opened the page, and those are marked **New** on that visit. The teacher sees, under each announcement, how many students have opened the page since it was posted.
 - **No email.** Announcements are shown on the site only.
@@ -569,7 +571,7 @@ Each classroom has a forum at `/forum/<classroom id>`: **Forum** in the classroo
 | --- | --- |
 | Students in the classroom | Start a thread, reply, edit their own posts, delete their own replies, and delete a thread of their own that nobody has replied to. |
 | The classroom's teacher and the Admin | Everything a student may, plus delete any reply or thread, pin a thread to the top, and lock a thread so it takes no more replies. They may still reply in a locked thread. |
-| A department head, dean or president who can view the classroom | Read only. |
+| A department chair, dean or president who can view the classroom | Read only. |
 | Anyone else | Not found. |
 
 - **Threads.** A thread has a title, an opening message and the chapter of the course it is about; the chapter must be chosen. The forum shows a filter for each chapter that has a thread. Pinned threads come first, then the most recently active.
@@ -600,18 +602,18 @@ An assignment is written work a teacher sets in a classroom, taken from one less
 - **Grading.** The teacher reads each handed-in answer and gives a grade from 0 to 100 with optional feedback. **Return to student** takes the grade back so the student can revise and hand in again.
 - **In the gradebook.** A graded assignment counts in the classroom grade by its weight, alongside the exams; both sets of weights are set on the Gradebook page. While the classroom is open, work not yet graded is left out of the grade so far. A student who was not given an assignment is not affected by it.
 - **At closing.** An assignment that was never handed in counts as zero in the final grade, as an exam not taken does. A classroom cannot be closed while handed-in work is waiting for a grade.
-- **Who may set and grade.** The classroom's teacher and the Admin, under the Classrooms entitlement. A department head, dean or president may look but not change.
+- **Who may set and grade.** The classroom's teacher and the Admin, under the Classrooms entitlement. A department chair, dean or president may look but not change.
 
 Times are entered and shown in the server's time zone. Only typed answers are supported; there are no file uploads and no notifications. The `assignments` migration adds two tables, `Assignment` and `AssignmentWork`.
 
 ### Departments
 
-A department groups courses, such as the Science Department. A classroom belongs to the department of its course, so nothing is assigned classroom by classroom. **Departments**, under Campus in the staff bar, is open to anyone whose role has Read on the Departments resource (the Admin by default) and to the head of a department.
+A department groups courses, such as the Science Department. A classroom belongs to the department of its course, so nothing is assigned classroom by classroom. **Departments**, under Campus in the staff bar, is open to anyone whose role has Read on the Departments resource (the Admin by default) and to the chair of a department.
 
 - **Setting up.** On the Departments page, **Set up from subjects** creates one department for each Course Library subject that has courses (Science Department, Nursing Department, and so on) and places every course that has none. It can be run again after new courses are imported; existing departments and courses already placed are left alone. The Admin can also create a department by hand, rename it, move courses between departments and delete it. Deleting a department keeps its courses, classrooms and results; the courses are left without a department until placed again.
 - **Roll-up.** Results roll up from students to classrooms, to courses, to departments. Every student counts equally at each level: a course's average is the mean of all its students' grades across its classrooms, not the mean of its classroom averages, and a department's average is the mean over all students in its courses' classrooms. A student in two classrooms counts once in each.
 - **Final and in progress.** Final figures come from closed classrooms and use the grades saved at closing. In-progress figures come from open classrooms and use grades so far; students with no exam taken yet have no grade and are left out. The two are always shown separately. Passed counts students at or above their course's pass mark.
-- **Head of department.** The Admin can name a Teacher as head of a department. The head sees that department's page and can open every classroom of its courses, with the gradebook, charts, pacing, question analysis and grade export, but cannot change a classroom they do not teach. Other Teachers do not see departments unless the Admin switches on Read for Teachers in the entitlements table, which shows them every department's roll-up.
+- **Department chair.** The Admin can name a Department Chair account as chair of a department; only accounts with that role are offered. The chair sees that department's page and can open every classroom of its courses, with the gradebook, charts, pacing, question analysis and grade export, but cannot change a classroom they do not teach. Other Teachers do not see departments unless the Admin switches on Read for Teachers in the entitlements table, which shows them every department's roll-up.
 - **A course without a department** works as before; its classrooms simply do not appear in any roll-up.
 
 The `departments` migration adds the `Department` table and a `departmentId` column on `Course`.
@@ -622,7 +624,7 @@ A college groups related departments, such as a College of Business holding the 
 
 - **Setting up.** On the Colleges page, **Set up suggested colleges** creates these colleges and places every department that has none: College of Business (Business, Economics); College of Science and Mathematics (Science, Physics, Mathematics, Computer Science); College of Health Sciences (Nursing); College of Humanities and Social Sciences (Social Sciences, History, Philosophy). A college is created only if it has a department to hold, departments are matched by the names "Set up from subjects" gives them, and it can be run again. The Admin can also create a college by hand, rename it, move departments between colleges and delete it. Deleting a college keeps its departments, courses, classrooms and results. The suggested list is `SUGGESTED_COLLEGES` in `lib/colleges.ts`.
 - **Roll-up.** Results roll up one more level: students, classrooms, courses, departments, college. Every student still counts equally, so a college's average is the mean of all the students' grades in its departments, not the mean of the department averages. Final and in-progress figures are shown separately, as for departments.
-- **Dean.** The Admin can name a Teacher as dean of a college. The dean sees that college's page, its departments' pages and every classroom of their courses, but cannot change a classroom they do not teach.
+- **Dean.** The Admin can name a Dean account as dean of a college; only accounts with that role are offered. The dean sees that college's page, its departments' pages and every classroom of their courses, but cannot change a classroom they do not teach.
 - **A department without a college** works as before; its results simply do not appear in any college.
 
 The `colleges` migration adds the `College` table and a `collegeId` column on `Department`.
@@ -633,10 +635,10 @@ A university groups colleges and is the top of the roll-up. There can be more th
 
 - **Setting up.** On the Universities page the Admin names a new university. A tick box, on by default, places every college that has no university in it, so the first university takes all the colleges in one step. On the university's page the Admin can rename it, move colleges in or out and delete it. Deleting a university keeps its colleges and everything under them. The platform does not insist on two or more colleges; a university can hold any number.
 - **Roll-up.** Students, classrooms, courses, departments, colleges, university. Every student still counts equally, so a university's average is the mean of all the students' grades in its colleges, not the mean of the college averages. Final and in-progress figures are shown separately.
-- **President.** The Admin can name a Teacher as president of a university. The president sees that university's page, its colleges and departments, and every classroom under them, but cannot change a classroom they do not teach.
+- **President.** The Admin can name a President account as president of a university; only accounts with that role are offered. The president sees that university's page, its colleges and departments, and every classroom under them, but cannot change a classroom they do not teach.
 - **A college without a university** works as before; its results simply do not appear in any university.
 
-The whole structure, from the top: University, College, Department, Course, Classroom, Student. Each level has one view-only role named by the Admin (president, dean, head), and the classroom's own teacher is the only Teacher who can change it.
+The whole structure, from the top: University, College, Department, Course, Classroom, Student. Each level has one view-only role named by the Admin (president, dean, chair), and the classroom's own teacher is the only Teacher who can change it.
 
 The `universities` migration adds the `University` table and a `universityId` column on `College`.
 
@@ -664,7 +666,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these twenty-four checks.
+A working install passes these twenty-five checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -690,6 +692,7 @@ A working install passes these twenty-four checks.
 - [ ] Two classrooms created for the same course and start month, with the ID box left blank, get IDs ending in `-01` and `-02`; typing an ID already in use is refused.
 - [ ] A Teacher posts an announcement in a classroom; a Student in it sees **Announcements (1 new)** on the course page, reads it, and the count is gone on the next visit.
 - [ ] A Student starts a thread in a classroom's **Forum**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
+- [ ] On an account's page the Admin is offered Department Chair, Dean and President as roles and a Teacher is not; a department's chair box lists only Department Chair accounts.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 

@@ -28,7 +28,7 @@ async function College({ params, searchParams }: Props) {
     can(me, "college", "delete"),
   ]);
   const [teachers, allDepartments] = await Promise.all([
-    mayUpdate ? prisma.learner.findMany({ where: { role: "TEACHER" }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
+    mayUpdate ? prisma.learner.findMany({ where: { OR: [{ role: "DEAN" }, ...(c.dean ? [{ id: c.dean.id }] : [])] }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
     mayAssign
       ? prisma.department.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, collegeId: true, college: { select: { name: true } } } })
       : [],
@@ -98,7 +98,7 @@ async function College({ params, searchParams }: Props) {
                 <thead>
                   <tr>
                     <th scope="col">Department</th>
-                    <th scope="col">Head</th>
+                    <th scope="col">Chair</th>
                     <th scope="col" className="text-right">Courses</th>
                     <th scope="col" className="text-right">Closed classrooms</th>
                     <th scope="col" className="text-right">Students</th>
@@ -148,8 +148,8 @@ async function College({ params, searchParams }: Props) {
           <section aria-labelledby="details-heading" className="ui-card p-6">
             <h2 id="details-heading" className="text-xl font-bold">Name and dean</h2>
             <p className="mt-1 text-sm text-muted">
-              The dean is a Teacher who can view every department and classroom of this college, but cannot change
-              classrooms they do not teach.
+              The dean can view every department and classroom of this college, but cannot change classrooms they
+              do not teach. Only accounts the Admin has given the Dean role are listed.
             </p>
             <form action={updateCollege} className="mt-4">
               <input type="hidden" name="collegeId" value={c.id} />

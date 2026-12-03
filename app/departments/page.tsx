@@ -83,7 +83,7 @@ async function Departments({ searchParams }: Props) {
                   <tr>
                     <th scope="col">Department</th>
                     <th scope="col">College</th>
-                    <th scope="col">Head</th>
+                    <th scope="col">Chair</th>
                     <th scope="col" className="text-right">Courses</th>
                     <th scope="col" className="text-right">Closed classrooms</th>
                     <th scope="col" className="text-right">Students</th>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
-import { ROLE_LABEL, asRole, can } from "@/lib/entitlements";
+import { ROLE_LABEL, asRole, can, givableRoles } from "@/lib/entitlements";
 import Banner from "@/app/Banner";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { resetPassword, saveAccount } from "@/app/admin/actions";
@@ -57,8 +57,9 @@ async function Account({ params, searchParams }: Props) {
             <label className="mt-4 block max-w-xs text-sm">
               <span className="ui-label">Role</span>
               <select name="role" defaultValue={role} className="ui-input mt-1">
-                <option value="LEARNER">Student</option>
-                <option value="TEACHER">Teacher</option>
+                {givableRoles(me).map((r) => (
+                  <option key={r} value={r}>{ROLE_LABEL[r]}</option>
+                ))}
               </select>
             </label>
             <fieldset className="mt-5">

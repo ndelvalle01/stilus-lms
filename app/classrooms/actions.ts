@@ -417,7 +417,7 @@ export async function importRoster(_previous: ImportResult, formData: FormData):
       created.push({ name: s.name, email: s.email, password });
       toSeat.push(made.id);
     } else if (inClass.has(account.id)) skipped.push(`Line ${s.line}: ${s.email} is already in this classroom.`);
-    else if (account.role !== "LEARNER") skipped.push(`Line ${s.line}: ${s.email} is a Teacher or Admin account, not a Student.`);
+    else if (account.role !== "LEARNER") skipped.push(`Line ${s.line}: ${s.email} is a staff account, not a Student.`);
     else if (!allowed.has(account.id))
       skipped.push(`Line ${s.line}: ${s.email} belongs to a Student you did not create and who does not have this course. Ask the Admin to register them.`);
     else {

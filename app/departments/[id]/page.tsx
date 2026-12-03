@@ -27,7 +27,7 @@ async function Department({ params, searchParams }: Props) {
     can(me, "department", "delete"),
   ]);
   const [teachers, allCourses] = await Promise.all([
-    mayUpdate ? prisma.learner.findMany({ where: { role: "TEACHER" }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
+    mayUpdate ? prisma.learner.findMany({ where: { OR: [{ role: "CHAIR" }, ...(d.head ? [{ id: d.head.id }] : [])] }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
     mayAssign
       ? prisma.course.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, departmentId: true, department: { select: { name: true } } } })
       : [],
@@ -40,7 +40,7 @@ async function Department({ params, searchParams }: Props) {
       <Banner
         crumbs={[{ label: "Departments", href: "/departments" }]}
         title={d.name}
-        subtitle={`${d.college ? `${d.college.name} · ` : ""}${d.head ? `Head: ${d.head.name}` : "No head named"} · ${d.courses.length} ${d.courses.length === 1 ? "course" : "courses"} · ${classrooms.length} ${classrooms.length === 1 ? "classroom" : "classrooms"}`}
+        subtitle={`${d.college ? `${d.college.name} · ` : ""}${d.head ? `Chair: ${d.head.name}` : "No chair named"} · ${d.courses.length} ${d.courses.length === 1 ? "course" : "courses"} · ${classrooms.length} ${classrooms.length === 1 ? "classroom" : "classrooms"}`}
         tabs={[{ label: "← All departments", href: "/departments" }, { label: "Classrooms", href: "/classrooms" }]}
         bar="ui-accent-bar"
       />
@@ -176,10 +176,11 @@ async function Department({ params, searchParams }: Props) {
 
         {mayUpdate && (
           <section aria-labelledby="details-heading" className="ui-card p-6">
-            <h2 id="details-heading" className="text-xl font-bold">Name and head</h2>
+            <h2 id="details-heading" className="text-xl font-bold">Name and chair</h2>
             <p className="mt-1 text-sm text-muted">
-              The head is a Teacher who can view every classroom of this department, with its gradebook, charts
-              and pacing, but cannot change classrooms they do not teach.
+              The chair can view every classroom of this department, with its gradebook, charts and pacing, but
+              cannot change classrooms they do not teach. Only accounts the Admin has given the Department Chair
+              role are listed.
             </p>
             <form action={updateDepartment} className="mt-4">
               <input type="hidden" name="departmentId" value={d.id} />
@@ -189,9 +190,9 @@ async function Department({ params, searchParams }: Props) {
                   <input name="name" required maxLength={80} defaultValue={d.name} className="ui-input mt-1" />
                 </label>
                 <label className="block text-sm">
-                  <span className="ui-label">Head of department</span>
+                  <span className="ui-label">Department chair</span>
                   <select name="headId" defaultValue={d.head?.id ?? ""} className="ui-input mt-1">
-                    <option value="">No head</option>
+                    <option value="">No chair</option>
                     {teachers.map((t) => (
                       <option key={t.id} value={t.id}>{t.name}</option>
                     ))}

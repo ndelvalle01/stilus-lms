@@ -8,7 +8,7 @@ import { PanelsSkeleton } from "@/app/Skeletons";
 import { saveEntitlement } from "@/app/admin/actions";
 
 type Props = { searchParams: Promise<{ ok?: string; error?: string }> };
-const TABLE_ROLES: Role[] = ["ADMIN", "TEACHER", "LEARNER"];
+const TABLE_ROLES: Role[] = ["ADMIN", "PRESIDENT", "DEAN", "CHAIR", "TEACHER", "LEARNER"];
 
 // The entitlements table: what each role may do with each resource.
 async function Entitlements({ searchParams }: Props) {

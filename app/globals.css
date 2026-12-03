@@ -780,6 +780,9 @@ mark.hl.flash { animation: hl-flash 0.8s ease-in-out 2; }
 }
 .ui-role-admin { background: #7c3aed; color: #fff; }
 .ui-role-teacher { background: #0d9488; color: #fff; }
+.ui-role-chair { background: #b45309; color: #fff; }
+.ui-role-dean { background: #1d4ed8; color: #fff; }
+.ui-role-president { background: #9f1239; color: #fff; }
 .ui-role-learner { background: var(--soft); color: var(--ink); border-color: var(--line); }
 .ui-status-draft { background: var(--soft); color: var(--ink); border-color: var(--line); }
 .ui-status-in_review { background: #f59e0b; color: #1c1917; }

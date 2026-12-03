@@ -48,7 +48,7 @@ export async function createCollege(formData: FormData) {
   done(`/colleges/${made.id}`, "ok", "College created. Choose its departments below.");
 }
 
-// Renames a college and names its dean. The dean is a Teacher, who may then
+// Renames a college and names its dean. The dean is a Dean account, who may then
 // view every department and classroom of the college.
 export async function updateCollege(formData: FormData) {
   const c = await college(formData);
@@ -62,7 +62,8 @@ export async function updateCollege(formData: FormData) {
   let deanId: number | null = null;
   if (raw !== "") {
     const dean = await prisma.learner.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, role: true } });
-    if (!dean || dean.role !== "TEACHER") done(path, "error", "The dean of a college must be a Teacher account.");
+    // Only an account the Admin has made a Dean may be named. Whoever already holds the post may stay.
+    if (!dean || (dean.role !== "DEAN" && dean.id !== c.deanId)) done(path, "error", "The dean of a college must be a Dean account. The Admin sets that role under Accounts.");
     deanId = dean.id;
   }
   await prisma.college.update({ where: { id: c.id }, data: { name, deanId } });

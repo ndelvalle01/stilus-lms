@@ -48,7 +48,7 @@ export async function createDepartment(formData: FormData) {
   done(`/departments/${made.id}`, "ok", "Department created. Choose its courses below.");
 }
 
-// Renames a department and names its head. The head is a Teacher, who may then
+// Renames a department and names its chair. The chair is a Department Chair account, who may then
 // view every classroom of the department.
 export async function updateDepartment(formData: FormData) {
   const d = await department(formData);
@@ -62,7 +62,8 @@ export async function updateDepartment(formData: FormData) {
   let headId: number | null = null;
   if (raw !== "") {
     const head = await prisma.learner.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, role: true } });
-    if (!head || head.role !== "TEACHER") done(path, "error", "The head of a department must be a Teacher account.");
+    // Only an account the Admin has made a Department Chair may be named. Whoever already holds the post may stay.
+    if (!head || (head.role !== "CHAIR" && head.id !== d.headId)) done(path, "error", "The chair of a department must be a Department Chair account. The Admin sets that role under Accounts.");
     headId = head.id;
   }
   await prisma.department.update({ where: { id: d.id }, data: { name, headId } });

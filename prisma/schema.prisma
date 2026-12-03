@@ -326,6 +326,9 @@ enum Role {
   LEARNER
   TEACHER
   ADMIN
+  CHAIR // Department Chair: may be named to chair a department
+  DEAN // may be named dean of a college
+  PRESIDENT // may be named president of a university
 }
 
 // The life of a teacher's exam. Imported exams are PUBLISHED from the start.
