@@ -89,7 +89,7 @@ export default function CourseLibrary(props: {
     <>
       <header className="ui-hero">
         <div className="mx-auto max-w-6xl px-6 py-12">
-          <p className="ui-eyebrow">Built on OpenStax textbooks</p>
+          <p className="ui-eyebrow">Built on OpenStax textbooks and the King James Bible</p>
           <h1 className="ui-hero-title mt-2 text-4xl sm:text-5xl">Course Library</h1>
           <p className="ui-hero-muted mt-3 max-w-2xl text-lg">
             Read each lesson, practice with exercises, and measure your progress with chapter exams.

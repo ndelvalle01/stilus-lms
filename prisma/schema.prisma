@@ -24,7 +24,9 @@ model Course {
   sourceBook     String
   license        String
   attributionUrl String
+  publisher      String       @default("OpenStax") // who the text is by; decides how the course is credited
   passMark       Int          @default(70) // percent an exam's best score must reach to count as passed
+  lessonPlans    LessonPlan[]
   modules        Module[]
   enrollments    Enrollment[]
   classrooms     Classroom[]
@@ -32,6 +34,23 @@ model Course {
   department     Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([departmentId])
+}
+
+// A leader's plan for one study session of a course, covering a run of its
+// chapters. Staff read these; students do not. Written outside the site and
+// brought in by an import script, so "plan" holds the whole plan as one document.
+model LessonPlan {
+  id          Int      @id @default(autoincrement())
+  courseId    Int
+  position    Int
+  title       String
+  fromChapter Int
+  toChapter   Int
+  plan        Json
+  updatedAt   DateTime @default(now()) @updatedAt
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, position])
 }
 
 model Module {

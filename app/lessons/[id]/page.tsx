@@ -1,3 +1,4 @@
+import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -408,9 +409,7 @@ async function LessonView({ params, searchParams }: Props) {
           )}
 
           <footer className="mt-10 border-t border-line pt-4 text-xs text-muted">
-            Adapted from {course.sourceBook} by OpenStax, licensed under {course.license}. Converted
-            to HTML for this site. Access for free at{" "}
-            <a className="underline" href={course.attributionUrl}>{course.attributionUrl}</a>
+            <SourceCredit course={course} converted />
           </footer>
         </main>
 

@@ -1032,3 +1032,19 @@ ul.ref-list { list-style: disc; }
 .formatted a { color: var(--accent); text-decoration: underline; }
 .formatted blockquote { border-left: 3px solid var(--line); padding-left: 0.8rem; color: var(--muted); }
 .formatted code { border-radius: 0.3rem; background: var(--soft); padding: 0.05rem 0.3rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; }
+
+/* ---------- scripture ---------- */
+.lesson .scripture { font-size: 1.08em; line-height: 1.75; }
+.lesson .scripture .verse { margin: 0.35rem 0 0; text-indent: 0; }
+.lesson .scripture .vn { margin-right: 0.15rem; font-size: 0.68em; font-weight: 700; color: var(--muted); user-select: none; }
+.lesson ol.reflect { list-style: decimal; padding-left: 1.4rem; }
+.lesson ol.reflect li + li { margin-top: 0.4rem; }
+
+/* ---------- lesson plans ---------- */
+.plan .plan-hint { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.plan .plan-questions { margin-top: 0.6rem; list-style: decimal; padding-left: 1.4rem; }
+.plan .plan-questions li + li { margin-top: 0.5rem; }
+.plan .plan-verse { margin-top: 0.7rem; border-left: 3px solid var(--accent); padding-left: 1rem; font-size: 1.08em; }
+.plan .plan-verse footer { margin-top: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+.plan .syllabus-table { width: auto; min-width: 16rem; }
+@media print { .plan { border: 0 !important; box-shadow: none !important; padding: 0 !important; } }

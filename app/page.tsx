@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db";
 import { requireLearner } from "@/lib/auth";
 import { courseIdsFor, onlyCourses } from "@/lib/access";
-import { BOOKS, SUBJECTS } from "@/lib/books";
+import { SUBJECTS, catalogEntry } from "@/lib/books";
 import { splitPages } from "@/lib/paging";
 import CourseLibrary, { type LibraryCourse, type RecentLesson } from "./CourseLibrary";
 import { LibrarySkeleton } from "./Skeletons";
@@ -70,7 +70,7 @@ async function Library() {
   const recent: RecentLesson[] = visits.map((v) => {
     const pages = splitPages(v.lesson.content).length;
     const page = Math.min(v.page, pages);
-    const book = BOOKS[v.lesson.module.course.slug];
+    const book = catalogEntry(v.lesson.module.course.slug);
     return {
       lessonId: v.lesson.id,
       title: v.lesson.title,
@@ -87,7 +87,7 @@ async function Library() {
 
   const items: LibraryCourse[] = courses.map((course) => {
     const lessons = course.modules.flatMap((m) => m.lessons); // in reading order
-    const book = BOOKS[course.slug];
+    const book = catalogEntry(course.slug);
     return {
       slug: course.slug,
       title: course.title,

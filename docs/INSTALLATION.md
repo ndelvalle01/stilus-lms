@@ -27,6 +27,7 @@ Stilus LMS turns OpenStax textbooks into self-paced courses: it reads a book's s
 | Exams and practice | Multiple-choice chapter exams graded on the server, and practice sets on lessons with instant feedback. Every exam attempt is stored. Questions may contain code blocks. |
 | Exam Builder | A teacher writes a chapter exam beside the lesson text, each question linked to its lesson; a second teacher verifies every question; the exam is then published to its chapter. |
 | Course roadmap | A Roadmap tab on each course: a critical path network diagram of its chapters and exams, with study-hour estimates, float and the learner's position. |
+| Bible courses and lesson plans | Books of the King James Bible as courses, read passage by passage with a summary, reflection questions and key terms, and a leader's plan for every study session. Ruth and Philippians are included as a pilot. |
 | Lesson references | A reference page for every lesson: the sources the book cites, its further-reading list, the outside links in its text, how to cite the lesson, and references added by teachers. |
 | Reports and pass marks | For the Admin and Teachers: a roster of each course's Students with progress, exam results and a needs-attention flag, a CSV download, a per-student page, and an analysis of how each exam question was answered. Each course has a pass mark. |
 | Syllabus | Each classroom has a syllabus in the layout universities use: course and instructor, description, learning outcomes, materials, graded work with weights, grading scale, a week-by-week schedule, policies and the university's statements. The teacher writes the prose; dates, weights and the schedule come from the classroom. |
@@ -478,6 +479,34 @@ Every chapter of every course has a review page at `/courses/<course>/review/<ch
 
 Review highlights are stored in the existing highlights table under page 0, so no migration is needed. A lesson's own highlights are not shown on the review, and the reverse.
 
+### Bible courses and lesson plans
+
+Besides OpenStax textbooks, Stilus can hold books of the King James Bible as courses, for churches that want to carry their Bible study online. **Ruth** and **Philippians** are included as a pilot; the other sixty-four books are listed in `lib/kjv.ts` and are added by writing their study files.
+
+**How a book is laid out.** One book is one course, named for the book, such as *Ruth (KJV)*, and filed under **Bible** in the Course Library. Each chapter of the book is a chapter of the course. Each chapter is read in passages of a few verses, and each passage is a lesson holding:
+
+- the verses, numbered, exactly as in the King James text;
+- a short **Summary** of the passage;
+- two questions **For reflection**;
+- **Key Terms**, mostly King James words whose meaning has shifted, such as *conversation* or *corn*.
+
+Everything else works as for any course: highlighting into Student Notes, the chapter review, classrooms, the syllabus, announcements, the forum, assignments, and exams written in the Exam Builder. No exam questions are supplied.
+
+**Lesson plans.** Each course has a leader's plan for every study session, at **Lesson plans for leaders** on the course page. A plan gives the main point, aims, a timed shape for an hour, background for the leader, an opening question, the passages to read, questions to observe, interpret and apply, a key verse, other passages to have ready, a note where churches read the passage differently, a closing, and something for the week ahead. **Print or save as PDF** prints it alone. Plans are shown to Teachers, chairs, deans, presidents and the Admin who have the course; a Student is never shown them or told they exist.
+
+**The stance of the material.** The plans are text-centred and written for no one denomination: they ask what the passage says, what it means and what to do with it, and where traditions differ they say so without settling it. They were drafted for this project and have not been reviewed by a minister; a church should read each plan against its own teaching before using it.
+
+**Where it comes from.** The text is in `kjv/text/<Book>.json` and the study material in `kjv/study/<book>.json`, both in the repository. `scripts/import-kjv.ts` reads the two and checks that every verse falls in exactly one passage. It is safe to run again after editing a study file: lessons are matched by their place in the book, so students keep their highlights and progress.
+
+```bash
+npx tsx scripts/import-kjv.ts all                # every book that has a study file
+npx tsx scripts/import-kjv.ts ruth philippians   # or named books
+```
+
+Then assign the courses to accounts under Accounts, as with any other course.
+
+**Credit.** The King James Version is in the public domain in the United States; in the United Kingdom its printing is governed by Crown letters patent. Bible courses are credited as "Text of the Holy Bible, King James Version. Public domain." in place of the OpenStax credit, which each course takes from its `publisher`. The `bible_courses` migration adds that column and the `LessonPlan` table.
+
 ### Lesson references
 
 Every lesson has a reference page at `/lessons/<lesson id>/references`, reached from **References** in the lesson's banner and from **References →** on each block of the chapter review. Anyone who can open the course can read it.
@@ -666,7 +695,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these twenty-five checks.
+A working install passes these twenty-six checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -693,6 +722,7 @@ A working install passes these twenty-five checks.
 - [ ] A Teacher posts an announcement in a classroom; a Student in it sees **Announcements (1 new)** on the course page, reads it, and the count is gone on the next visit.
 - [ ] A Student starts a thread in a classroom's **Forum**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
 - [ ] On an account's page the Admin is offered Department Chair, Dean and President as roles and a Teacher is not; a department's chair box lists only Department Chair accounts.
+- [ ] **Ruth (KJV)** appears under Bible in the Course Library; a Teacher assigned to it opens **Lesson plans for leaders** and sees four sessions, and a Student assigned to it sees no such link.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -857,6 +887,7 @@ All scripts run from `/data/openstax-lms/app`.
 | --- | --- |
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
+| `npx tsx scripts/import-kjv.ts all` | Bring in, or refresh, the Bible courses and their lesson plans. |
 | `npx tsx scripts/assign-classroom-ids.ts` | Give an ID to every classroom that has none. |
 | `npx tsx scripts/import-toc.ts <book>` | Create or update a course's chapters and lessons. |
 | `npx tsx scripts/import-content.ts <book>` | Convert and store lesson text and its search index. |

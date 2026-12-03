@@ -1,3 +1,6 @@
+import { plansHref } from "@/lib/plans";
+import SourceCredit from "@/app/SourceCredit";
+import { fromOpenStax } from "@/lib/source";
 import { withId } from "@/lib/classroom-ids";
 import { Suspense } from "react";
 import { CourseSkeleton } from "@/app/Skeletons";
@@ -53,6 +56,8 @@ async function Landing({ params }: { params: Params }) {
       select: { assessmentId: true, score: true },
     }),
   ]);
+  // Session plans are for staff; a student is never told they exist.
+  const planCount = me.role === "LEARNER" ? 0 : await prisma.lessonPlan.count({ where: { courseId: course.id } });
   const charsOf = new Map<number, number>(lengths.map((r): [number, number] => [r.moduleId, Number(r.chars)]));
   const read = new Set<number>(progress.map((p) => p.lessonId));
   const best = new Map<number, number>();
@@ -169,12 +174,21 @@ async function Landing({ params }: { params: Params }) {
             <a href="/" className="ui-crumb">
               ← Course Library
             </a>{" "}
-            · OpenStax course
+            · {fromOpenStax(course) ? "OpenStax course" : course.publisher}
           </p>
           <h1 className="ui-hero-title mt-2 text-4xl sm:text-5xl">{course.title}</h1>
           <p className="ui-hero-muted mt-3 max-w-2xl text-lg">
-            Read each lesson, practice with exercises, and measure your progress with chapter exams.
+            {fromOpenStax(course)
+              ? "Read each lesson, practice with exercises, and measure your progress with chapter exams."
+              : "Read each passage, think over the questions that follow it, and bring them to your group."}
           </p>
+          {planCount > 0 && (
+            <p className="mt-4">
+              <a className="ui-crumb" href={plansHref(course.slug)}>
+                Lesson plans for leaders ({planCount} {planCount === 1 ? "session" : "sessions"}) →
+              </a>
+            </p>
+          )}
 
           <dl className="mt-7 flex flex-wrap gap-3">
             {stats.map((s) => (
@@ -288,11 +302,7 @@ async function Landing({ params }: { params: Params }) {
         />
 
         <footer className="mt-12 border-t border-line pt-4 text-xs text-muted">
-          Content from {course.sourceBook} by OpenStax, licensed under {course.license}. Access for
-          free at{" "}
-          <a className="underline" href={course.attributionUrl}>
-            {course.attributionUrl}
-          </a>
+          <SourceCredit course={course} verb="Content from" />
         </footer>
       </main>
     </>

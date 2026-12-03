@@ -1,5 +1,5 @@
 import { prisma } from "./db";
-import { BOOKS } from "./books";
+import { catalogEntry } from "./books";
 import { can } from "./entitlements";
 import { gradebook } from "./gradebook";
 
@@ -206,7 +206,7 @@ export async function setUpFromSubjects() {
   let placed = 0;
   const bySubject = new Map<string, number[]>();
   for (const c of unplaced) {
-    const subject = BOOKS[c.slug]?.subject;
+    const subject = catalogEntry(c.slug)?.subject;
     if (subject) bySubject.set(subject, [...(bySubject.get(subject) ?? []), c.id]);
   }
   for (const [subject, courseIds] of bySubject) {

@@ -1,3 +1,4 @@
+import { fromOpenStax } from "./source";
 import { prisma } from "./db";
 import { courseReport } from "./reports";
 import { chapterSchedule } from "./pacing";
@@ -62,6 +63,7 @@ export async function syllabusData(classroomId: number) {
           slug: true,
           title: true,
           sourceBook: true,
+          publisher: true,
           license: true,
           attributionUrl: true,
           passMark: true,
@@ -169,7 +171,9 @@ export async function syllabusText(data: SyllabusData): Promise<SyllabusText> {
   const s = data.saved;
   if (s) return { description: s.description, outcomes: s.outcomes, contact: s.contact, officeHours: s.officeHours, materials: s.materials, gradingScale: s.gradingScale, policies: s.policies };
   return {
-    description: `This course follows ${data.course.title}, a free textbook by OpenStax. Students read each chapter on this site, practise with the questions at the end of its lessons, and take an exam on each chapter.`,
+    description: fromOpenStax(data.course)
+      ? `This course follows ${data.course.title}, a free textbook by OpenStax. Students read each chapter on this site, practise with the questions at the end of its lessons, and take an exam on each chapter.`
+      : `This course is a study of ${data.course.title.replace(/\s*\(KJV\)$/, "")} in ${data.course.sourceBook}. Students read each chapter on this site, reflect on the questions at the end of each passage, and meet to discuss it.`,
     outcomes: await starterOutcomes(data.course.id),
     contact: data.teacher.email,
     officeHours: "",

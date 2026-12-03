@@ -87,7 +87,7 @@ export default function SiteHeader() {
         <span className="mx-auto block max-w-6xl px-6">
           © {PLATFORM_YEAR} {PLATFORM_OWNER}. Stilus LMS is distributed under the{" "}
           <a href="/license" className="underline underline-offset-2">GNU Affero General Public License, version 3 (AGPL 3.0)</a>.
-          Course content is by OpenStax under Creative Commons licenses, credited on each page.
+          Course content is credited on each page; OpenStax textbooks are under Creative Commons licenses.
         </span>
       </p>
       <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2 text-sm">

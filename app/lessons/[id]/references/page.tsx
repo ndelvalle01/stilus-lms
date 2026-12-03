@@ -1,3 +1,4 @@
+import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -88,7 +89,7 @@ async function References({ params, searchParams }: Props) {
           position: true,
           title: true,
           lessons: { orderBy: { position: "asc" }, select: { id: true, position: true, title: true, _count: { select: { references: true } } } },
-          course: { select: { id: true, slug: true, title: true, sourceBook: true, license: true, attributionUrl: true } },
+          course: { select: { id: true, slug: true, title: true, sourceBook: true, license: true, attributionUrl: true, publisher: true } },
         },
       },
     },
@@ -263,8 +264,7 @@ async function References({ params, searchParams }: Props) {
               {cite.text} <span className="break-all">{cite.url}</span>
             </p>
             <p className="mt-2 text-sm text-muted">
-              Adapted from {course.sourceBook} by OpenStax, licensed under {cite.license}. Access the book for free at{" "}
-              <a className="underline" href={course.attributionUrl}>{course.attributionUrl}</a>
+              <SourceCredit course={course} />
             </p>
           </section>
         </main>

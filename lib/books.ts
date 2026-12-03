@@ -2,6 +2,7 @@
 // A bundle repository (several books in one clone) is fine: each entry
 // names its own collection file inside the shared repo.
 import path from "node:path";
+import { kjvBook } from "./kjv";
 
 export const CONTENT_DIR = "/data/openstax-lms/content";
 
@@ -24,6 +25,7 @@ export const SUBJECTS = [
   "Social Sciences",
   "History",
   "Philosophy",
+  "Bible",
 ] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
@@ -365,6 +367,16 @@ export const BOOKS: Record<string, Book> = {
     icon: "P",
   },
 };
+
+// What the Course Library shows for a course: its line of description, the
+// subject it is filed under and its icon. OpenStax books are listed above; the
+// books of the King James Bible are in lib/kjv.ts.
+export function catalogEntry(slug: string): { blurb: string; subject: Subject; icon: string } | undefined {
+  const book = BOOKS[slug];
+  if (book) return book;
+  const kjv = kjvBook(slug);
+  return kjv ? { blurb: kjv.blurb, subject: "Bible", icon: "✝" } : undefined;
+}
 
 export const bookDir = (slug: string) => path.join(CONTENT_DIR, BOOKS[slug].repo);
 

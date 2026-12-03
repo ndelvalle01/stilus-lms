@@ -1,3 +1,4 @@
+import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -38,7 +39,7 @@ async function Review({ params }: Props) {
   const { slug, chapter: chapterParam } = await params;
   const position = Number(chapterParam);
   if (!Number.isInteger(position) || position < 1) notFound();
-  const course = await prisma.course.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, sourceBook: true, license: true, attributionUrl: true } });
+  const course = await prisma.course.findUnique({ where: { slug }, select: { id: true, slug: true, title: true, sourceBook: true, license: true, attributionUrl: true, publisher: true } });
   if (!course) notFound();
   const me = await requireCourse(course.id);
 
@@ -153,8 +154,7 @@ async function Review({ params }: Props) {
             </article>
           ))}
           <footer className="text-sm text-muted">
-            Adapted from {course.sourceBook} by OpenStax, licensed under {course.license}. Converted to HTML for this
-            site. Access for free at <a className="underline" href={course.attributionUrl}>{course.attributionUrl}</a>
+            <SourceCredit course={course} converted />
           </footer>
         </main>
       </div>

@@ -1,3 +1,4 @@
+import { materialsLine } from "@/lib/source";
 import { withId } from "@/lib/classroom-ids";
 import { dayText } from "@/lib/classrooms";
 import { momentText } from "@/lib/assignments";
@@ -19,6 +20,7 @@ function Prose({ text }: { text: string }) {
 export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: SyllabusText }) {
   const { classroom, course, teacher, graded, weeks } = data;
   const outcomes = lines(text.outcomes);
+  const materials = materialsLine(course);
   const counted = graded.filter((g) => g.weight > 0);
   const share = (kind: string) => counted.filter((g) => g.kind === kind).reduce((n, g) => n + g.share, 0);
   return (
@@ -71,8 +73,8 @@ export default function SyllabusDoc({ data, text }: { data: SyllabusData; text: 
       <section aria-labelledby="sy-materials">
         <h3 id="sy-materials" className="syllabus-h">Required materials</h3>
         <p>
-          <em>{course.title}</em>, by OpenStax. Free to read on this site and at{" "}
-          <a href={course.attributionUrl}>{course.attributionUrl}</a>. Licensed under {course.license}. There is nothing to buy.
+          <em>{materials.work}</em>{materials.rest}
+          {course.attributionUrl && <> and at <a href={course.attributionUrl}>{course.attributionUrl}</a></>}. There is nothing to buy.
         </p>
         {text.materials && <Prose text={text.materials} />}
       </section>

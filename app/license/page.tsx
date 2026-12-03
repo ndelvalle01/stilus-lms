@@ -58,7 +58,8 @@ export default async function LicensePage() {
             The AGPL covers the Stilus LMS software. Course text, figures and questions come from OpenStax
             (Rice University) and keep their own Creative Commons licenses, which are credited at the foot of
             every lesson. Questions from OpenStax Exercises are credited to OpenStax Exercises and Rice
-            University.
+            University. Bible courses use the text of the King James Version, which is in the public domain in
+            the United States; in the United Kingdom its printing is governed by Crown letters patent.
           </p>
         </section>
 

@@ -1,3 +1,4 @@
+import { fromOpenStax } from "./source";
 // A lesson's reference page shows two kinds of reference: the ones the book
 // itself carries, cut out of the lesson text the importer already stored, and
 // the ones teachers add (the LessonReference table).
@@ -110,9 +111,11 @@ export function bookReferences(content: string): BookReferences {
 }
 
 // How to cite the lesson itself.
-export function lessonCitation(lesson: { title: string; sourceUrl: string }, chapter: { position: number; title: string }, course: { title: string; license: string; attributionUrl: string }) {
+export function lessonCitation(lesson: { title: string; sourceUrl: string }, chapter: { position: number; title: string }, course: { title: string; license: string; attributionUrl: string; sourceBook: string; publisher: string }) {
   return {
-    text: `OpenStax. “${lesson.title}.” Chapter ${chapter.position}, “${chapter.title},” in ${course.title}. Houston, TX: OpenStax.`,
+    text: fromOpenStax(course)
+      ? `OpenStax. “${lesson.title}.” Chapter ${chapter.position}, “${chapter.title},” in ${course.title}. Houston, TX: OpenStax.`
+      : `${course.sourceBook}. ${lesson.title}.`,
     // The importer stores where a lesson came from inside the book's files, which
     // is not always a web address; the book's own page is the fallback.
     url: /^https?:\/\//.test(lesson.sourceUrl) ? lesson.sourceUrl : course.attributionUrl,
