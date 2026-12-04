@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stilus LMS
 
-## Getting Started
+Stilus LMS turns OpenStax textbooks into self-paced courses. It reads a book's source repository, converts each section to a web lesson, and adds exams, practice questions, classrooms and progress tracking around it.
 
-First, run the development server:
+It is a personal, non-commercial project by Nelson Del Valle (delvacomm, LLC). It is not affiliated with or endorsed by OpenStax or Rice University.
+
+## What it does
+
+- **Course Library**: one card per assigned course, with progress, search and subject filters.
+- **Lessons**: book sections converted to paged web lessons, with formulas, figures, tables and cross-links.
+- **Study tools**: highlights, notes, bookmarks, chapter review, lesson references and Markdown export.
+- **Exams and practice**: multiple-choice chapter exams graded on the server, practice sets with instant feedback, and an Exam Builder with a second-teacher review step.
+- **Classrooms**: roster, syllabus, announcements, forum, written assignments and a weighted gradebook.
+- **Campus**: results roll up from classrooms through departments and colleges to universities.
+- **Accounts and roles**: no public registration; the Admin and Teachers create accounts and assign courses.
+
+The installation guide has the full feature list.
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [Installation guide](docs/INSTALLATION.md) | Taking an empty Linux machine to a running copy with courses and exams loaded, plus review notes. |
+| [Data model](docs/DATA-MODEL.md) | The logical and physical models of the database: diagrams, entity definitions, every relationship, and a data dictionary of all 34 tables. |
+
+## Built with
+
+- [Next.js](https://nextjs.org) 16 and React 19
+- [Prisma](https://www.prisma.io) 7
+- PostgreSQL
+
+## Running it
+
+Follow the [installation guide](docs/INSTALLATION.md). Once it is installed, the short version for development is:
 
 ```bash
+npm install
+npx prisma migrate deploy
+npx prisma generate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## License
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The Stilus LMS software is distributed under the [GNU Affero General Public License v3.0](LICENSE).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The textbooks it presents are not part of this software. Each one remains under the license its publisher gave it, and every course in Stilus carries its own license and attribution.
