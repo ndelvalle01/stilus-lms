@@ -115,6 +115,7 @@ model LessonReference {
   createdBy   Learner?      @relation("ReferenceAuthor", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([lessonId])
+  @@index([createdById])
 }
 
 model Assessment {
@@ -140,6 +141,11 @@ model Assessment {
   author Learner? @relation("ExamAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   verifiedBy Learner? @relation("ExamVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
   classroomWeights ClassroomExamWeight[]
+
+  @@index([moduleId])
+  @@index([lessonId])
+  @@index([authorId])
+  @@index([verifiedById])
 }
 
 model Question {
@@ -158,6 +164,8 @@ model Question {
   verifiedBy Learner? @relation("QuestionVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
 
   @@unique([assessmentId, position])
+  @@index([sourceLessonId])
+  @@index([verifiedById])
 }
 
 model Choice {
@@ -210,6 +218,8 @@ model Learner {
   assignmentsSet Assignment[] @relation("AssignmentAuthor")
   assignedWork AssignmentWork[] @relation("AssignmentStudent")
   gradedWork AssignmentWork[] @relation("AssignmentGrader")
+
+  @@index([createdById])
 }
 
 model Enrollment {
@@ -221,6 +231,7 @@ model Enrollment {
   course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, courseId])
+  @@index([courseId])
 }
 
 model Attempt {
@@ -233,6 +244,9 @@ model Attempt {
   learner      Learner    @relation(fields: [learnerId], references: [id], onDelete: Cascade)
   assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   responses    Response[]
+
+  @@index([learnerId])
+  @@index([assessmentId])
 }
 
 model Response {
@@ -245,6 +259,8 @@ model Response {
   choice     Choice   @relation(fields: [choiceId], references: [id])
 
   @@unique([attemptId, questionId])
+  @@index([questionId])
+  @@index([choiceId])
 }
 
 model Session {
@@ -253,6 +269,8 @@ model Session {
   createdAt DateTime @default(now())
   expiresAt DateTime
   learner   Learner  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+
+  @@index([learnerId])
 }
 
 model LessonProgress {
@@ -264,6 +282,7 @@ model LessonProgress {
   lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, lessonId])
+  @@index([lessonId])
 }
 
 model ExerciseResult {
@@ -278,6 +297,7 @@ model ExerciseResult {
   assessment   Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, assessmentId])
+  @@index([assessmentId])
 }
 
 // The page of a lesson a learner last had open ("Continue where you left off").
@@ -292,6 +312,7 @@ model LessonVisit {
 
   @@unique([learnerId, lessonId])
   @@index([learnerId, updatedAt])
+  @@index([lessonId])
 }
 
 // A passage a learner marked, with an optional note. The passage is located by
@@ -311,6 +332,7 @@ model Highlight {
   lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([learnerId, lessonId])
+  @@index([lessonId])
 }
 
 model Bookmark {
@@ -323,6 +345,7 @@ model Bookmark {
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, lessonId, page])
+  @@index([lessonId])
 }
 
 // A learner's free-standing note for one page of a lesson.
@@ -338,6 +361,7 @@ model PageNote {
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@unique([learnerId, lessonId, page])
+  @@index([lessonId])
 }
 
 // What an account may do: a learner studies, a teacher builds exams, the Admin has full control.
@@ -417,6 +441,7 @@ model Classroom {
 
   @@index([courseId])
   @@index([teacherId])
+  @@index([closedById])
 }
 
 // A student's place in a classroom, with their results once it is closed.
@@ -457,6 +482,8 @@ model ForumThread {
   posts       ForumPost[]
 
   @@index([classroomId, lastPostAt])
+  @@index([moduleId])
+  @@index([authorId])
 }
 
 model ForumPost {
@@ -470,6 +497,7 @@ model ForumPost {
   author    Learner?    @relation("ForumPostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([threadId, createdAt])
+  @@index([authorId])
 }
 
 // When a person last opened a classroom's forum, for the count of new activity.
@@ -482,6 +510,7 @@ model ForumVisit {
   learner     Learner   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
 
   @@unique([classroomId, learnerId])
+  @@index([learnerId])
 }
 
 // A notice a teacher posts to everyone in a classroom. Pinned ones stay on top.
@@ -498,6 +527,7 @@ model Announcement {
   author      Learner?  @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([classroomId, createdAt])
+  @@index([authorId])
 }
 
 // The syllabus of one classroom. Only the parts a teacher writes are stored;
@@ -518,6 +548,8 @@ model Syllabus {
   updatedById  Int?
   classroom    Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
   updatedBy    Learner?  @relation("SyllabusEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
 }
 
 model ClassroomExamWeight {
@@ -555,6 +587,7 @@ model Assignment {
 
   @@index([classroomId])
   @@index([lessonId])
+  @@index([createdById])
 }
 
 // One student's copy of an assignment: a row exists for each student it was
@@ -576,6 +609,7 @@ model AssignmentWork {
 
   @@unique([assignmentId, learnerId])
   @@index([learnerId])
+  @@index([gradedById])
 }
 
 // A department groups courses, such as the Science Department. Classrooms belong
