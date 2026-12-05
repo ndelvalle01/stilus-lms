@@ -63,7 +63,9 @@ async function main() {
   const course = await prisma.course.upsert({
     where: { slug },
     update: courseData,
-    create: { slug, ...courseData },
+    // A new course is marked by its licence. An existing one keeps its mark, so a
+    // switch the platform's Admin has set by hand is not undone by a later import.
+    create: { slug, ...courseData, nonCommercial: /non-?commercial|(^|[^a-z])nc([^a-z]|$)/i.test(courseData.license) },
   });
 
   const chapters = chaptersOf(book.content);

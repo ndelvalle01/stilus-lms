@@ -728,9 +728,10 @@ One installation can serve several organizations, such as a number of churches, 
 - **Other organizations.** Each has an Admin of its own, with the same pages as the home Admin but limited to that organization. Create one from the terminal with `npx tsx scripts/create-organization.ts`, which asks for the organization's name and its Admin's name, email and starting password.
 - **Departments and courses.** A course can sit in a department of each organization, one per organization, so each arranges its own campus.
 - **One email, one organization.** An email address signs in to a single account, so it cannot be used again in a second organization. Someone creating an account with an email in use elsewhere is told that it exists, and nothing more.
+- **Books that may not be used commercially.** Most OpenStax books are under CC BY-NC-SA, which forbids commercial use. Each course carries a mark, set from its licence when it is first imported, and each organization carries a switch. An organization that is switched off does not see marked courses anywhere, nor its own classrooms, grades, attempts and notes for them; those records are kept and return if it is switched on. The home organization starts switched on, so the site behaves as before; every other organization starts switched off. The platform's Admin sets both on **Organizations and licences**, under Administration: the switch for each organization, and the mark on each course, which should be cleared only with the publisher's written permission. The switch only hides courses. Whether an organization's use is commercial is for the platform's owner to judge.
 - **How the separation is kept.** Every database request from a page passes through a filter in `lib/db.ts` that adds the signed-in person's organization. `npx tsx scripts/check-tenancy.ts` confirms that every table is either shared or placed under an organization, and should be run after any change to the schema.
 
-The `organizations` migration adds the `Organization` and `DepartmentCourse` tables and an `organizationId` column on `Learner`, `Classroom`, `Department`, `College`, `University`, `LessonReference` and `Assessment`, and moves each course's department from `Course.departmentId` into `DepartmentCourse`.
+The `non_commercial_courses` migration adds `nonCommercial` to `Course` and `nonCommercialUse` to `Organization`. The `organizations` migration adds the `Organization` and `DepartmentCourse` tables and an `organizationId` column on `Learner`, `Classroom`, `Department`, `College`, `University`, `LessonReference` and `Assessment`, and moves each course's department from `Course.departmentId` into `DepartmentCourse`.
 
 ### Passwords and sign-in limits
 
@@ -949,6 +950,7 @@ All scripts run from `/data/openstax-lms/app`.
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
 | `npx tsx scripts/create-organization.ts` | Add an organization, such as a church, with an Admin account of its own. |
+| `TENANCY_TEST=1 npx tsx scripts/test-licences.ts` | On a test database only: prove that marked courses are hidden from an organization that is switched off. |
 | `npx tsx scripts/check-tenancy.ts` | Confirm that every table is shared or placed under an organization. Run it after changing the schema. |
 | `npx tsx scripts/setup-kjv-campus.ts` | Set the Bible courses out as a university, two colleges and eight departments, with a classroom for each course. |
 | `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |

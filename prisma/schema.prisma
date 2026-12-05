@@ -26,6 +26,7 @@ model Organization {
   id          Int      @id @default(autoincrement())
   name        String
   isHome      Boolean  @default(false) // the organization that runs the site; its Admin is the platform Admin
+  nonCommercialUse Boolean @default(false) // may use courses whose licence forbids commercial use
   createdAt   DateTime @default(now())
   learners    Learner[]
   classrooms  Classroom[]
@@ -61,6 +62,7 @@ model Course {
   attributionUrl String
   publisher      String       @default("OpenStax") // who the text is by; decides how the course is credited
   passMark       Int          @default(70) // percent an exam's best score must reach to count as passed
+  nonCommercial  Boolean      @default(false) // its licence forbids commercial use; shown only to organizations cleared for such books
   lessonPlans    LessonPlan[]
   modules        Module[]
   enrollments    Enrollment[]

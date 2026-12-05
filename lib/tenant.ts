@@ -7,7 +7,10 @@ import { AsyncLocalStorage } from "node:async_hooks";
 //   organization's rows at all.
 // - "system": no organization applies: a command-line script, or code that
 //   deliberately works across organizations (signing in, running the platform).
-export type Tenant = { kind: "org"; id: number; home: boolean } | { kind: "none" } | { kind: "system" };
+//
+// `nonCommercial` says whether the organization may use courses whose licence
+// forbids commercial use. Left out, it may not.
+export type Tenant = { kind: "org"; id: number; home: boolean; nonCommercial?: boolean } | { kind: "none" } | { kind: "system" };
 
 const store = new AsyncLocalStorage<Tenant>();
 

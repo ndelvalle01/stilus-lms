@@ -28,6 +28,16 @@ export async function examScope(): Promise<{ OR?: { organizationId: number | nul
   return { OR: [{ organizationId: null }, { organizationId: tenant.kind === "org" ? tenant.id : -1 }] };
 }
 
+// A filter for rows that point at a course (an enrolment, a course's place in
+// a department), where they are nested inside another query: it leaves out
+// courses whose licence forbids commercial use unless this organization is
+// cleared for them. lib/db.ts does the same for queries made directly.
+export async function licenceScope(): Promise<{ course?: { nonCommercial: boolean } }> {
+  const tenant = await currentTenant();
+  if (tenant.kind === "system" || (tenant.kind === "org" && tenant.nonCommercial === true)) return {};
+  return { course: { nonCommercial: false } };
+}
+
 // A filter on a person, for people nested under a shared table (a course's
 // enrolments): only this organization's people. Spread it into the "where".
 export async function peopleScope(): Promise<{ organizationId?: number }> {

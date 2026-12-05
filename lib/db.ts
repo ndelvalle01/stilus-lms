@@ -114,6 +114,59 @@ export const SHARED_TABLES = ["Course", "Module", "Lesson", "LessonPlan", "Entit
 
 const NOBODY = -1; // an organization id no row has
 
+// ---------------------------------------------------------------------------
+// Courses under a non-commercial licence.
+//
+// Some books may not be used commercially. Such a course is marked
+// `nonCommercial`, and it, its chapters, lessons, plans and exams are hidden
+// from every organization that has not been cleared to use such books, along
+// with that organization's own records for the course. Each entry is the path
+// from the table to its course.
+// ---------------------------------------------------------------------------
+const LESSON = ["lesson", "module", "course"];
+const EXAM = ["assessment", "module", "course"];
+const ROOM = ["classroom", "course"];
+export const LICENSED: Record<string, string[]> = {
+  Course: [],
+  Module: ["course"],
+  Lesson: ["module", "course"],
+  LessonPlan: ["course"],
+  Assessment: ["module", "course"],
+  Question: EXAM,
+  Choice: ["question", ...EXAM],
+  // An organization's own rows that exist only because of such a course. They
+  // are kept, and are seen again if the organization is cleared later.
+  Enrollment: ["course"],
+  DepartmentCourse: ["course"],
+  Attempt: EXAM,
+  Response: ["attempt", ...EXAM],
+  ExerciseResult: EXAM,
+  LessonProgress: LESSON,
+  LessonVisit: LESSON,
+  Highlight: LESSON,
+  Bookmark: LESSON,
+  PageNote: LESSON,
+  LessonReference: LESSON,
+  Classroom: ["course"],
+  ClassroomStudent: ROOM,
+  ClassroomExamWeight: ROOM,
+  Assignment: ROOM,
+  AssignmentWork: ["assignment", ...ROOM],
+  Syllabus: ROOM,
+  Announcement: ROOM,
+  ForumThread: ROOM,
+  ForumPost: ["thread", ...ROOM],
+  ForumVisit: ROOM,
+};
+
+const mayUseNonCommercial = (tenant: Tenant) => tenant.kind === "system" || (tenant.kind === "org" && tenant.nonCommercial === true);
+
+function licence(model: string, tenant: Tenant): Where | null {
+  const path = LICENSED[model];
+  if (!path || mayUseNonCommercial(tenant)) return null;
+  return path.reduceRight<Where>((inner, relation) => ({ [relation]: inner }), { nonCommercial: false });
+}
+
 // The filter that keeps a table's rows to one organization. `write` is for
 // changing or deleting: a supplied (shared) exam may be read by anyone but is
 // changed only by the home organization.
@@ -172,7 +225,7 @@ export const prisma = system.$extends({
     $allModels: {
       async $allOperations({ model, operation, args, query }) {
         const rule = RULES[model];
-        if (!rule && model !== "Organization") return query(args); // a table every organization shares
+        if (!rule && model !== "Organization" && !LICENSED[model]) return query(args); // a table every organization shares
         const tenant = await currentTenant();
         if (tenant.kind === "system") return query(args);
         const next = { ...(args as Where) };
@@ -207,7 +260,9 @@ export const prisma = system.$extends({
           }
         }
 
-        const filter = scope(model, tenant, WRITES.has(operation));
+        const own = scope(model, tenant, WRITES.has(operation));
+        const licensed = licence(model, tenant);
+        const filter = own && licensed ? { AND: [own, licensed] } : (own ?? licensed);
         if (filter && UNIQUE.has(operation)) {
           const where = (next.where ?? {}) as Where;
           next.where = { ...where, AND: [...list(where.AND), filter] };

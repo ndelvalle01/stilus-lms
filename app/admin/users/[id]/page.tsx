@@ -3,6 +3,7 @@ import { isKjv } from "@/lib/kjv";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { licenceScope } from "@/lib/org";
 import { requireLearner } from "@/lib/auth";
 import { ROLE_LABEL, asRole, can, givableRoles } from "@/lib/entitlements";
 import Banner from "@/app/Banner";
@@ -20,7 +21,7 @@ async function Account({ params, searchParams }: Props) {
     where: { id },
     include: {
       createdBy: { select: { name: true } },
-      enrollments: { select: { courseId: true, course: { select: { title: true } } } },
+      enrollments: { where: await licenceScope(), select: { courseId: true, course: { select: { title: true } } } },
     },
   });
   if (!account || !manages(me, account) || !(await can(me, "user", "read"))) notFound();

@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { licenceScope } from "./org";
 import { catalogEntry } from "./books";
 import { can } from "./entitlements";
 import { gradebook } from "./gradebook";
@@ -97,6 +98,7 @@ export async function departmentRollup(org: number, where: object = {}): Promise
       head: { select: { id: true, name: true } },
       college: { select: { id: true, name: true } },
       courses: {
+        where: await licenceScope(),
         orderBy: { course: { title: "asc" } },
         select: {
           course: {

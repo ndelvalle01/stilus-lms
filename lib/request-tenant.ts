@@ -38,11 +38,16 @@ export async function findTenant(): Promise<Tenant> {
   if (kept && now - kept.at < KEEP_MS) return kept.tenant;
   const session = await system.session.findUnique({
     where: { id },
-    select: { expiresAt: true, learner: { select: { organizationId: true, organization: { select: { isHome: true } } } } },
+    select: { expiresAt: true, learner: { select: { organizationId: true, organization: { select: { isHome: true, nonCommercialUse: true } } } } },
   });
   const tenant: Tenant =
     session && session.expiresAt > new Date()
-      ? { kind: "org", id: session.learner.organizationId, home: session.learner.organization.isHome }
+      ? {
+          kind: "org",
+          id: session.learner.organizationId,
+          home: session.learner.organization.isHome,
+          nonCommercial: session.learner.organization.nonCommercialUse,
+        }
       : { kind: "none" };
   if (recent.size > 5000) recent.clear();
   recent.set(id, { at: now, tenant });

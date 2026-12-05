@@ -1,5 +1,5 @@
-import { prisma } from "./db";
-import { peopleScope } from "./org";
+import { prisma, system } from "./db";
+import { isPlatformAdmin, peopleScope } from "./org";
 import { RESOURCES, can } from "./entitlements";
 import { courseIdsFor, onlyCourses } from "./access";
 
@@ -8,7 +8,7 @@ import { courseIdsFor, onlyCourses } from "./access";
 // Administration (Accounts, Entitlements). Each parent has a page of its own
 // that lists its pages as cards.
 
-type Person = { id: number; role: unknown };
+type Person = { id: number; role: unknown; organizationId?: number; organization?: { isHome: boolean } | null };
 export type MenuLink = { id: string; href: string; label: string; note: string };
 
 export const TEACHING = { href: "/teaching", label: "Teaching" } as const;
@@ -32,6 +32,12 @@ const ACCOUNTS: MenuLink = {
   label: "Accounts",
   note: "Create Teacher and Student accounts, assign their courses and reset passwords.",
 };
+const ORGANIZATIONS: MenuLink = {
+  id: "organizations",
+  href: "/admin/organizations",
+  label: "Organizations and licences",
+  note: "The organizations on this site, and which may use books whose licence forbids commercial use.",
+};
 const ENTITLEMENTS: MenuLink = {
   id: "entitlements",
   href: "/admin/entitlements",
@@ -48,7 +54,8 @@ export async function teachingLinks(me: Person): Promise<MenuLink[]> {
 // The Administration pages this person may open.
 export async function adminLinks(me: Person): Promise<MenuLink[]> {
   const [accounts, table] = await Promise.all([can(me, "user", "read"), can(me, "entitlement", "read")]);
-  return [...(accounts ? [ACCOUNTS] : []), ...(table ? [ENTITLEMENTS] : [])];
+  const platform = me.organizationId !== undefined && isPlatformAdmin({ organizationId: me.organizationId, role: me.role, organization: me.organization });
+  return [...(accounts ? [ACCOUNTS] : []), ...(table ? [ENTITLEMENTS] : []), ...(platform ? [ORGANIZATIONS] : [])];
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -79,5 +86,6 @@ export async function adminCounts(me: Person, links: MenuLink[]): Promise<Record
   return {
     accounts: plural(accounts, "account", "accounts"),
     entitlements: `${RESOURCES.length} resources, 3 roles`,
+    organizations: links.some((l) => l.id === "organizations") ? plural(await system.organization.count(), "organization", "organizations") : "",
   };
 }
