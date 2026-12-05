@@ -6,6 +6,15 @@ Logical and physical models of the Stilus LMS database. Both are generated from 
 |---|---|---|---|---|---|---|
 | foreign_key_indexes migration, 3 Dec 2026 | 25 | 34 | 242 | 64 | 5 | PostgreSQL via Prisma 7 |
 
+**Changes since this baseline.** The tables, diagrams and counts in this document were drawn at the baseline above and have not been redrawn. Two later migrations changed the schema:
+
+| Migration | Change |
+|---|---|
+| `organizations` | New table `Organization` (`id`, `name`, `isHome`, `createdAt`). New table `DepartmentCourse` (`departmentId`, `courseId`, `organizationId`; one row per course per organization), which replaces the `Course.departmentId` column, now dropped. New `organizationId` column, with a foreign key to `Organization`, on `Learner`, `Classroom`, `Department`, `College`, `University` and `LessonReference` (required) and on `Assessment` (optional: empty for exams supplied with a book). `Classroom.code` and the names of `Department`, `College` and `University` are now unique within an organization, not across the site. |
+| `non_commercial_courses` | New column `Course.nonCommercial` and new column `Organization.nonCommercialUse`, both true or false, default false. |
+
+The schema now has 26 migrations and 36 tables. `prisma/schema.prisma` is the authority where it differs from the text below.
+
 A browsable copy with both models on one page is in [`data-model/index.html`](data-model/index.html). Download it and open it in a browser.
 
 ## Contents

@@ -206,10 +206,11 @@ Nine steps bring up an empty site with one Admin account and no courses; allow a
    npx prisma migrate deploy
    npx prisma generate
    npx tsc --noEmit
+   npx tsx scripts/check-tenancy.ts
    ```
 
-   `migrate deploy` applies the migrations stored in `prisma/migrations`. `tsc` should print nothing; any output is a type error to report. Ignore any notice offering a newer major version of Prisma or npm.
-7. **Create the Admin account.** The site has no public registration, so the first account is made from the terminal. The script asks for a name, an email and a password of at least eight characters.
+   `migrate deploy` applies the migrations stored in `prisma/migrations`; they also create the home organization, named Stilus LMS, which every account made in the next step belongs to. `check-tenancy.ts` should report that all 36 tables are placed. `tsc` should print nothing; any output is a type error to report. Ignore any notice offering a newer major version of Prisma or npm.
+7. **Create the Admin account.** The site has no public registration, so the first account is made from the terminal. The script asks for a name, an email and a password of at least eight characters. This Admin belongs to the home organization and so runs the whole site (see Organizations).
 
    ```bash
    npx tsx scripts/create-admin.ts
@@ -432,7 +433,7 @@ Teachers and the Admin see a second bar under the main navigation. Its pages are
 | --- | --- | --- |
 | **Teaching** | Exam Builder, Reports | `/teaching` |
 | **Campus** | Universities, Colleges, Departments, Classrooms | `/campus` |
-| **Administration** | Accounts, Entitlements | `/admin` |
+| **Administration** | Accounts, Entitlements and, for the platform's Admin only, Organizations and licences | `/admin` |
 
 Pointing at a parent, or reaching it with the Tab key, lists its pages; clicking it opens a page with a card for each, showing a short figure such as how many classrooms are open. Each person sees only the pages their role and position allow. A parent with a single page for that person is replaced by a direct link to the page, so a Teacher with default entitlements sees Teaching, Campus (or Classrooms alone) and Accounts. Students have no staff bar.
 
@@ -568,7 +569,7 @@ Added references are stored in the `LessonReference` table, created by the `refe
 - **CSV download.** The roster downloads as a `.csv` file for a spreadsheet.
 - **Student page.** The same figures for each course the viewer reports on, with every exam attempt, its date and whether the exam is passed.
 - **Exam analysis.** For each question, how many Students picked each choice. A question with five or more answers is marked for checking when most Students chose a different answer from the keyed one, or fewer than 30% answered correctly.
-- **Pass mark.** Each course has a pass mark, 70% by default, set on its roster page by anyone with Update on Reports. An exam is passed when the best score reaches it. Reports and the roadmap use the same mark.
+- **Pass mark.** Each course has a pass mark, 70% by default, set on its roster page by anyone with Update on Reports. An exam is passed when the best score reaches it. Reports and the roadmap use the same mark. A course has one mark for every organization, so only the home organization changes it.
 
 Reports are worked out from records the platform already keeps; nothing new is collected. The only new stored value is the pass mark, added by the `reports` migration.
 
@@ -729,7 +730,7 @@ One installation can serve several organizations, such as a number of churches, 
 - **Departments and courses.** A course can sit in a department of each organization, one per organization, so each arranges its own campus.
 - **One email, one organization.** An email address signs in to a single account, so it cannot be used again in a second organization. Someone creating an account with an email in use elsewhere is told that it exists, and nothing more.
 - **Books that may not be used commercially.** Most OpenStax books are under CC BY-NC-SA, which forbids commercial use. Each course carries a mark, set from its licence when it is first imported, and each organization carries a switch. An organization that is switched off does not see marked courses anywhere, nor its own classrooms, grades, attempts and notes for them; those records are kept and return if it is switched on. The home organization starts switched on, so the site behaves as before; every other organization starts switched off. The platform's Admin sets both on **Organizations and licences**, under Administration: the switch for each organization, and the mark on each course, which should be cleared only with the publisher's written permission. The switch only hides courses. Whether an organization's use is commercial is for the platform's owner to judge.
-- **How the separation is kept.** Every database request from a page passes through a filter in `lib/db.ts` that adds the signed-in person's organization. `npx tsx scripts/check-tenancy.ts` confirms that every table is either shared or placed under an organization, and should be run after any change to the schema.
+- **How the separation is kept.** Every database request from a page passes through a filter in `lib/db.ts` that adds the signed-in person's organization. `npx tsx scripts/check-tenancy.ts` confirms that every table is either shared or placed under an organization, and should be run after any change to the schema. Where two requests save the same new record at the same instant, such as one lesson opened in two tabs, the filter tries the second again so that it updates the first's row.
 
 The `non_commercial_courses` migration adds `nonCommercial` to `Course` and `nonCommercialUse` to `Organization`. The `organizations` migration adds the `Organization` and `DepartmentCourse` tables and an `organizationId` column on `Learner`, `Classroom`, `Department`, `College`, `University`, `LessonReference` and `Assessment`, and moves each course's department from `Course.departmentId` into `DepartmentCourse`.
 
@@ -757,7 +758,7 @@ These protections add one field and one table, created by the `sign_in_protectio
 
 ## Verify the installation
 
-A working install passes these twenty-six checks.
+A working install passes these thirty-one checks.
 
 - [ ] Opening the site while signed out leads to the sign-in page, and the **License** tab is still readable.
 - [ ] Signed in as the Admin, the Course Library shows a card for each imported course, and the subject filters and search box narrow the list.
@@ -785,6 +786,11 @@ A working install passes these twenty-six checks.
 - [ ] A Student starts a thread in a classroom's **Forum**; the Teacher replies and locks it; the Student can then read the thread but has no reply box.
 - [ ] On an account's page the Admin is offered Department Chair, Dean and President as roles and a Teacher is not; a department's chair box lists only Department Chair accounts.
 - [ ] The Course Library lists the Bible courses from Genesis to Revelation, and **Genesis (KJV)** opens as fourteen units; **Ruth (KJV)** is among them; a Teacher assigned to it opens **Lesson plans for leaders** and sees four sessions, and a Student assigned to it sees no such link.
+- [ ] `npx tsx scripts/check-tenancy.ts` reports that all 36 tables are placed.
+- [ ] After `npx tsx scripts/create-organization.ts` adds a second organization, its Admin signs in, is asked to choose a password, and sees none of the home organization's accounts or classrooms; the address of a home classroom shows a not-found page.
+- [ ] The home organization's Admin sees **Organizations and licences** under Administration, listing both organizations; the second organization's Admin does not.
+- [ ] With an OpenStax book under CC BY-NC-SA imported, the second organization's Course Library and search do not show it until the home Admin presses **Allow them** for that organization.
+- [ ] The line at the top of every page and the **License** tab name the platform's owner, and the sign-in page says whose product Stilus LMS is.
 
 If themes do not switch or a page looks unstyled after an update, stop the site, run `rm -rf .next` in the app folder and start it again.
 
@@ -810,6 +816,7 @@ npm install
 npx prisma migrate deploy
 npx prisma generate
 npx tsc --noEmit
+npx tsx scripts/check-tenancy.ts
 rm -rf .next
 npm run dev
 ```
@@ -883,7 +890,7 @@ Stilus LMS follows the same structure as OpenStax's own projects: the software i
 | Material | Owner | Terms | How the platform handles it |
 | --- | --- | --- | --- |
 | Platform code and design | Stilus Technologies LLC | AGPL 3.0 (version 3 only, not "or later"). | A `LICENSE` file at the top of the repository, `AGPL-3.0-only` in `package.json`, a notice at the top of every page, and a **License** tab with the full text and a link to the source repository. |
-| Textbook content | OpenStax, Rice University | Creative Commons, set per book: CC BY 4.0 for some, CC BY-NC-SA 4.0 for others. | Each course stores its book's license. Every lesson page ends with an attribution line naming the book, OpenStax, the license and the openstax.org address, and states that the text was converted to HTML. |
+| Textbook content | OpenStax, Rice University | Creative Commons, set per book. In the books' source files as read on 5 December 2026, 45 of the 48 registered books are CC BY-NC-SA 4.0, which forbids commercial use, and 3 are CC BY 4.0: Physics, Introduction to Intellectual Property, and Life, Liberty, and the Pursuit of Happiness. | Each course stores its book's license. A course under a non-commercial licence is marked and is hidden from every organization not cleared for it (see Organizations). Every lesson page ends with an attribution line naming the book, OpenStax, the license and the openstax.org address, and states that the text was converted to HTML. |
 | Question-bank content | Rice University | The bank's [copyright page](https://exercises.openstax.org/copyright) says many questions carry a Creative Commons Attribution license and that each question has its own details. | Each generated file carries a credit line to OpenStax Exercises and Rice University. Only questions whose answers the bank already publishes are used. |
 
 Points for Rice to decide or confirm:
@@ -908,7 +915,7 @@ The code is ready for a technical review and has been in public use since the Di
 | Lesson images | Served only to signed-in people, with headers that stop an image file running scripts. They are not limited to the courses a person has. | Decide whether media should follow course access. |
 | Assignments | Typed answers only, graded by hand as a percent. Times use the server's time zone. | File uploads, notifications when work is set or graded, per-person time zones, and a decision on late penalties. |
 | Accessibility | Built with labels, keyboard paging and reduced-motion support, but never audited. The roadmap chart has a table alternative. | A WCAG audit and screen-reader testing. |
-| Automated tests | None in the repository. Features were checked by hand and with throwaway browser scripts against a stand-in database. | A test suite and continuous integration. |
+| Automated tests | Two scripts, for a test database only: `test-tenancy.ts` checks that one organization cannot read or change another's rows, and `test-licences.ts` that marked courses are hidden. Nothing else is automated; other features were checked by hand and with throwaway browser scripts against a stand-in database. | A test suite and continuous integration. |
 | Search | Lesson text is matched with a case-insensitive scan and no dedicated index. | A full-text or trigram index for many concurrent users. |
 | Fixed paths | The content folder and database volume are written into `lib/books.ts` and `docker-compose.yml`. | Move both to configuration. |
 | Content conversion | All registered books convert with no unrecognised CNXML tags. Rendering was spot-checked, not proofread. | A content QA pass per book, especially formulas and tables. |
@@ -951,6 +958,7 @@ All scripts run from `/data/openstax-lms/app`.
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
 | `npx tsx scripts/create-organization.ts` | Add an organization, such as a church, with an Admin account of its own. |
 | `TENANCY_TEST=1 npx tsx scripts/test-licences.ts` | On a test database only: prove that marked courses are hidden from an organization that is switched off. |
+| `TENANCY_TEST=1 npx tsx scripts/test-tenancy.ts` | On a test database only: prove that one organization cannot read or change another's rows. |
 | `npx tsx scripts/check-tenancy.ts` | Confirm that every table is shared or placed under an organization. Run it after changing the schema. |
 | `npx tsx scripts/setup-kjv-campus.ts` | Set the Bible courses out as a university, two colleges and eight departments, with a classroom for each course. |
 | `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |
