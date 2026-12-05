@@ -304,14 +304,14 @@ h1, h2, h3 { font-family: var(--font-display); }
 }
 .ui-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; white-space: nowrap; }
 
-/* the logo (app/Logo.tsx): tile, the quill drawn on it, and the lettering */
-.logo-tile { fill: var(--logo-tile, var(--accent)); }
-.logo-books { fill: var(--logo-books, #ffffff); }
-.logo-word { fill: var(--top-ink); }
-.logo-lms { fill: var(--top-muted); }
-[data-theme="vibrant"] { --logo-tile: #ec4899; }
-[data-theme="dark"] { --logo-books: #04121a; }
-[data-theme="editorial"] { --logo-books: #fbf7ef; }
+/* the logo (app/Logo.tsx): a pen nib in an orbit with rising squares, and the name */
+.logo-ink { fill: var(--logo-ink, var(--top-ink)); }
+.logo-teal { fill: var(--logo-teal, #17a79c); }
+.logo-teal-line { fill: none; stroke: var(--logo-teal, #17a79c); stroke-width: 2.6; stroke-linecap: round; }
+.logo-lms-bold { stroke: var(--logo-teal, #17a79c); stroke-width: 0.85; stroke-linejoin: round; }
+/* navy on the light top bars; on the dark ones the nib takes the bar's own ink and the teal is lifted */
+:is([data-theme="clean"], [data-theme="mint"], [data-theme="azure"], [data-theme="editorial"]) { --logo-ink: #0f2a4a; }
+:is([data-theme="vibrant"], [data-theme="dark"], [data-theme="crimson"]) { --logo-teal: #2dd4bf; }
 :is([data-theme="editorial"], [data-theme="azure"]) .ui-brand { font-family: var(--font-display); font-size: 1.3rem; }
 .ui-mark {
   display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem;
