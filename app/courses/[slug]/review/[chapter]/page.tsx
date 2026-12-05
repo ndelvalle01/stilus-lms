@@ -1,4 +1,5 @@
 import { partWords } from "@/lib/parts";
+import { examScope } from "@/lib/org";
 import { fromOpenStax } from "@/lib/source";
 import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
@@ -61,10 +62,10 @@ async function Review({ params }: Props) {
             title: true,
             content: true,
             summary: true,
-            assessments: { where: { kind: "EXERCISE", status: "PUBLISHED" }, select: { id: true }, take: 1 },
+            assessments: { where: { ...(await examScope()), kind: "EXERCISE", status: "PUBLISHED" }, select: { id: true }, take: 1 },
           },
         },
-        assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
+        assessments: { where: { ...(await examScope()), kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
       },
     }),
     prisma.module.aggregate({ where: { courseId: course.id }, _max: { position: true } }),

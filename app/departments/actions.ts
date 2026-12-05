@@ -29,8 +29,8 @@ async function department(formData: FormData) {
 // Creates a department for each Course Library subject and places the courses that have none.
 export async function setUpDepartments() {
   await allowed("create");
-  await allowed("assign");
-  const { created, placed, unknown } = await setUpFromSubjects();
+  const me = await allowed("assign");
+  const { created, placed, unknown } = await setUpFromSubjects(me.organizationId);
   done(
     "/departments",
     "ok",
@@ -40,11 +40,11 @@ export async function setUpDepartments() {
 }
 
 export async function createDepartment(formData: FormData) {
-  await allowed("create");
+  const me = await allowed("create");
   const name = text(formData.get("name"), 80);
   if (!name) done("/departments", "error", "Give the department a name.");
-  if (await prisma.department.findUnique({ where: { name } })) done("/departments", "error", "A department with that name already exists.");
-  const made = await prisma.department.create({ data: { name } });
+  if (await prisma.department.findFirst({ where: { name } })) done("/departments", "error", "A department with that name already exists.");
+  const made = await prisma.department.create({ data: { name, organizationId: me.organizationId } });
   done(`/departments/${made.id}`, "ok", "Department created. Choose its courses below.");
 }
 
@@ -56,7 +56,7 @@ export async function updateDepartment(formData: FormData) {
   await allowed("update", path);
   const name = text(formData.get("name"), 80);
   if (!name) done(path, "error", "Give the department a name.");
-  const clash = await prisma.department.findUnique({ where: { name } });
+  const clash = await prisma.department.findFirst({ where: { name } });
   if (clash && clash.id !== d.id) done(path, "error", "A department with that name already exists.");
   const raw = String(formData.get("headId") ?? "");
   let headId: number | null = null;
@@ -77,11 +77,22 @@ export async function assignCourses(formData: FormData) {
   const path = `/departments/${d.id}`;
   await allowed("assign", path);
   const ticked = formData.getAll("course").map(Number).filter(Number.isInteger);
-  const [moved, released] = await prisma.$transaction([
-    prisma.course.updateMany({ where: { id: { in: ticked }, NOT: { departmentId: d.id } }, data: { departmentId: d.id } }),
-    prisma.course.updateMany({ where: { departmentId: d.id, id: { notIn: ticked } }, data: { departmentId: null } }),
+  const org = d.organizationId;
+  const [had, real] = await Promise.all([
+    prisma.departmentCourse.findMany({ where: { departmentId: d.id }, select: { courseId: true } }),
+    prisma.course.findMany({ where: { id: { in: ticked } }, select: { id: true } }),
   ]);
-  done(path, "ok", `Courses saved: ${moved.count} added, ${released.count} removed.`);
+  const before = new Set(had.map((row) => row.courseId));
+  const wanted = real.map((c) => c.id);
+  const adding = wanted.filter((courseId) => !before.has(courseId));
+  // A course sits in one department of an organization at a time, so a ticked
+  // course first leaves whichever of this organization's departments had it.
+  const [, added, released] = await prisma.$transaction([
+    prisma.departmentCourse.deleteMany({ where: { organizationId: org, courseId: { in: adding } } }),
+    prisma.departmentCourse.createMany({ data: adding.map((courseId) => ({ departmentId: d.id, courseId, organizationId: org })) }),
+    prisma.departmentCourse.deleteMany({ where: { departmentId: d.id, courseId: { notIn: wanted } } }),
+  ]);
+  done(path, "ok", `Courses saved: ${added.count} added, ${released.count} removed.`);
 }
 
 // Deletes a department. Its courses and their classrooms stay; the courses are left without a department.
@@ -117,10 +128,15 @@ export async function placeCourse(formData: FormData) {
     : null;
   if (!classroom) redirect("/classrooms");
   const path = `/classrooms/${classroom.id}`;
-  await allowed("assign", path);
+  const me = await allowed("assign", path);
   const raw = String(formData.get("departmentId") ?? "");
   const dept = raw === "" ? null : await prisma.department.findUnique({ where: { id: Number(raw) || 0 }, select: { id: true, name: true } });
   if (raw !== "" && !dept) done(path, "error", "Choose a department from the list.");
-  await prisma.course.update({ where: { id: classroom.course.id }, data: { departmentId: dept?.id ?? null } });
+  const org = me.organizationId;
+  const courseId = classroom.course.id;
+  await prisma.$transaction([
+    prisma.departmentCourse.deleteMany({ where: { organizationId: org, courseId } }),
+    ...(dept ? [prisma.departmentCourse.create({ data: { departmentId: dept.id, courseId, organizationId: org } })] : []),
+  ]);
   done(path, "ok", dept ? `${classroom.course.title} and all its classrooms are now in ${dept.name}.` : `${classroom.course.title} is no longer in a department.`);
 }

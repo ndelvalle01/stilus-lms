@@ -1,8 +1,9 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "./db";
+import { system } from "./db";
+import { SESSION_COOKIE as COOKIE, fingerprint, forgetTenant } from "./request-tenant";
 
 const scryptAsync = promisify(scrypt) as (
   password: string,
@@ -10,7 +11,6 @@ const scryptAsync = promisify(scrypt) as (
   keylen: number
 ) => Promise<Buffer>;
 
-const COOKIE = "lms_session";
 export const MIN_PASSWORD = 8; // shortest password the site accepts
 const THIRTY_DAYS = 60 * 60 * 24 * 30; // in seconds
 
@@ -29,8 +29,9 @@ export async function verifyPassword(password: string, stored: string) {
   return timingSafeEqual(actual, expected);
 }
 
-// The database keeps only a fingerprint of each session token.
-const fingerprint = (token: string) => createHash("sha256").update(token).digest("hex");
+// The database keeps only a fingerprint of each session token. Sessions are read
+// with `system`: who is signed in has to be known before anything can be
+// narrowed to their organization.
 
 // Whether the session cookie is marked Secure, which makes browsers send it
 // over HTTPS only. A production build does so unless SESSION_COOKIE_SECURE=false
@@ -42,7 +43,7 @@ function cookieSecure() {
 
 export async function createSession(learnerId: number) {
   const token = randomBytes(32).toString("hex");
-  await prisma.session.create({
+  await system.session.create({
     data: {
       id: fingerprint(token),
       learnerId,
@@ -67,16 +68,19 @@ export async function currentSessionId() {
 export async function destroySession() {
   const store = await cookies();
   const token = store.get(COOKIE)?.value;
-  if (token) await prisma.session.deleteMany({ where: { id: fingerprint(token) } });
+  if (token) {
+    await system.session.deleteMany({ where: { id: fingerprint(token) } });
+    forgetTenant(fingerprint(token));
+  }
   store.delete(COOKIE);
 }
 
 export async function getCurrentLearner() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const session = await prisma.session.findUnique({
+  const session = await system.session.findUnique({
     where: { id: fingerprint(token) },
-    include: { learner: true },
+    include: { learner: { include: { organization: { select: { id: true, name: true, isHome: true } } } } },
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.learner;

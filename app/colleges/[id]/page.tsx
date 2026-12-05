@@ -19,7 +19,7 @@ async function College({ params, searchParams }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const me = await requireLearner();
-  const [c] = await collegeRollup({ id, ...(await visibleColleges(me)) });
+  const [c] = await collegeRollup(me.organizationId, { id, ...(await visibleColleges(me)) });
   if (!c) notFound();
   const { ok, error } = await searchParams;
   const [mayUpdate, mayAssign, mayDelete] = await Promise.all([

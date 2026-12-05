@@ -18,7 +18,7 @@ async function Department({ params, searchParams }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const me = await requireLearner();
-  const [d] = await departmentRollup({ id, ...(await visibleDepartments(me)) });
+  const [d] = await departmentRollup(me.organizationId, { id, ...(await visibleDepartments(me)) });
   if (!d) notFound();
   const { ok, error } = await searchParams;
   const [mayUpdate, mayAssign, mayDelete] = await Promise.all([
@@ -29,7 +29,17 @@ async function Department({ params, searchParams }: Props) {
   const [teachers, allCourses] = await Promise.all([
     mayUpdate ? prisma.learner.findMany({ where: { OR: [{ role: "CHAIR" }, ...(d.head ? [{ id: d.head.id }] : [])] }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
     mayAssign
-      ? prisma.course.findMany({ orderBy: { title: "asc" }, select: { id: true, title: true, departmentId: true, department: { select: { name: true } } } })
+      ? prisma.course
+          .findMany({
+            orderBy: { title: "asc" },
+            select: {
+              id: true,
+              title: true,
+              departments: { where: { organizationId: me.organizationId }, select: { departmentId: true, department: { select: { name: true } } } },
+            },
+          })
+          // Each organization files a course under at most one of its departments.
+          .then((rows) => rows.map((c) => ({ id: c.id, title: c.title, departmentId: c.departments[0]?.departmentId ?? null, department: c.departments[0]?.department ?? null })))
       : [],
   ]);
   // Whoever may move departments between colleges can also do it from here.

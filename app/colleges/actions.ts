@@ -29,8 +29,8 @@ async function college(formData: FormData) {
 // Creates the suggested colleges and places the departments that have none.
 export async function setUpSuggestedColleges() {
   await allowed("create");
-  await allowed("assign");
-  const { created, placed, left } = await setUpColleges();
+  const me = await allowed("assign");
+  const { created, placed, left } = await setUpColleges(me.organizationId);
   done(
     "/colleges",
     "ok",
@@ -40,11 +40,11 @@ export async function setUpSuggestedColleges() {
 }
 
 export async function createCollege(formData: FormData) {
-  await allowed("create");
+  const me = await allowed("create");
   const name = text(formData.get("name"), 80);
   if (!name) done("/colleges", "error", "Give the college a name.");
-  if (await prisma.college.findUnique({ where: { name } })) done("/colleges", "error", "A college with that name already exists.");
-  const made = await prisma.college.create({ data: { name } });
+  if (await prisma.college.findFirst({ where: { name } })) done("/colleges", "error", "A college with that name already exists.");
+  const made = await prisma.college.create({ data: { name, organizationId: me.organizationId } });
   done(`/colleges/${made.id}`, "ok", "College created. Choose its departments below.");
 }
 
@@ -56,7 +56,7 @@ export async function updateCollege(formData: FormData) {
   await allowed("update", path);
   const name = text(formData.get("name"), 80);
   if (!name) done(path, "error", "Give the college a name.");
-  const clash = await prisma.college.findUnique({ where: { name } });
+  const clash = await prisma.college.findFirst({ where: { name } });
   if (clash && clash.id !== c.id) done(path, "error", "A college with that name already exists.");
   const raw = String(formData.get("deanId") ?? "");
   let deanId: number | null = null;

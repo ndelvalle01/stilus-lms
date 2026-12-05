@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { prisma, system } from "@/lib/db";
 import {
   MIN_PASSWORD,
   createSession,
@@ -25,7 +25,8 @@ export async function login(formData: FormData) {
 
   if (await tooManyTries("email", email)) redirect("/login?error=locked");
 
-  const learner = await prisma.learner.findUnique({ where: { email } });
+  // Nobody is signed in yet, so the account is looked up across every organization.
+  const learner = await system.learner.findUnique({ where: { email } });
   const ok = await verifyPassword(password, learner?.passwordHash ?? DECOY);
   // One message for both failures, so the form never reveals which emails have accounts.
   if (!learner || !learner.passwordHash || !ok) {
@@ -34,7 +35,7 @@ export async function login(formData: FormData) {
   }
 
   await clearFailures("email", email);
-  await prisma.session.deleteMany({ where: { learnerId: learner.id, expiresAt: { lt: new Date() } } });
+  await system.session.deleteMany({ where: { learnerId: learner.id, expiresAt: { lt: new Date() } } });
   await createSession(learner.id);
   redirect(learner.mustChangePassword ? "/account?must=1" : "/");
 }

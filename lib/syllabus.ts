@@ -67,7 +67,6 @@ export async function syllabusData(classroomId: number) {
           license: true,
           attributionUrl: true,
           passMark: true,
-          department: { select: { name: true, college: { select: { name: true, university: { select: { name: true, syllabusStatements: true } } } } } },
         },
       },
       assignments: {
@@ -78,7 +77,12 @@ export async function syllabusData(classroomId: number) {
     },
   });
   if (!classroom) return null;
-  const { course } = classroom;
+  // The department this organization files the course under, with its college and university.
+  const filed = await prisma.departmentCourse.findFirst({
+    where: { courseId: classroom.course.id },
+    select: { department: { select: { name: true, college: { select: { name: true, university: { select: { name: true, syllabusStatements: true } } } } } } },
+  });
+  const course = { ...classroom.course, department: filed?.department ?? null };
   const [report, exams] = await Promise.all([
     courseReport(course, []),
     prisma.assessment.findMany({

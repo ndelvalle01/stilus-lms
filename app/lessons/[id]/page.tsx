@@ -1,4 +1,5 @@
 import { partWords } from "@/lib/parts";
+import { examScope } from "@/lib/org";
 import SourceCredit from "@/app/SourceCredit";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -77,11 +78,11 @@ async function LessonView({ params, searchParams }: Props) {
         include: {
           course: true,
           lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
-          assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
+          assessments: { where: { ...(await examScope()), kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
         },
       },
       assessments: {
-        where: { kind: "EXERCISE" },
+        where: { ...(await examScope()), kind: "EXERCISE" },
         include: {
           questions: {
             orderBy: { position: "asc" },

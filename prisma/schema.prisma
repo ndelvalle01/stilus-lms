@@ -17,6 +17,41 @@ enum AssessmentKind {
   EXAM
 }
 
+// An organization is one tenant of the site: a church, a school, or the
+// organization that runs the site itself (isHome). Accounts, classrooms, the
+// campus structure, authored exams and added references each belong to one
+// organization and are never shown to another. Books, lessons and the supplied
+// lesson plans and exams are shared by all of them.
+model Organization {
+  id          Int      @id @default(autoincrement())
+  name        String
+  isHome      Boolean  @default(false) // the organization that runs the site; its Admin is the platform Admin
+  createdAt   DateTime @default(now())
+  learners    Learner[]
+  classrooms  Classroom[]
+  departments Department[]
+  colleges    College[]
+  universities University[]
+  assessments Assessment[]
+  lessonReferences LessonReference[]
+  departmentCourses DepartmentCourse[]
+}
+
+// A course filed under a department. Each organization files a course under at
+// most one of its own departments.
+model DepartmentCourse {
+  departmentId   Int
+  courseId       Int
+  organizationId Int
+  department     Department   @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([departmentId, courseId])
+  @@unique([organizationId, courseId])
+  @@index([courseId])
+}
+
 model Course {
   id             Int          @id @default(autoincrement())
   slug           String       @unique
@@ -30,10 +65,7 @@ model Course {
   modules        Module[]
   enrollments    Enrollment[]
   classrooms     Classroom[]
-  departmentId   Int?
-  department     Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-
-  @@index([departmentId])
+  departments    DepartmentCourse[]
 }
 
 // A leader's plan for one study session of a course, covering a run of its
@@ -113,9 +145,12 @@ model LessonReference {
   updatedAt   DateTime      @default(now()) @updatedAt
   lesson      Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   createdBy   Learner?      @relation("ReferenceAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([lessonId])
   @@index([createdById])
+  @@index([organizationId])
 }
 
 model Assessment {
@@ -141,7 +176,10 @@ model Assessment {
   author Learner? @relation("ExamAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   verifiedBy Learner? @relation("ExamVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
   classroomWeights ClassroomExamWeight[]
+  organizationId Int? // null for the exams and exercises supplied with a book, which every organization shares
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
   @@index([moduleId])
   @@index([lessonId])
   @@index([authorId])
@@ -218,8 +256,11 @@ model Learner {
   assignmentsSet Assignment[] @relation("AssignmentAuthor")
   assignedWork AssignmentWork[] @relation("AssignmentStudent")
   gradedWork AssignmentWork[] @relation("AssignmentGrader")
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@index([createdById])
+  @@index([organizationId])
 }
 
 model Enrollment {
@@ -416,7 +457,7 @@ enum ClassroomStatus {
 // final class size and averages, which never change afterwards.
 model Classroom {
   id             Int             @id @default(autoincrement())
-  code           String?         @unique // the classroom ID shown to people, such as ASTR-2701-02
+  code           String? // the classroom ID shown to people, such as ASTR-2701-02; unique within its organization
   name           String
   courseId       Int
   teacherId      Int
@@ -438,7 +479,10 @@ model Classroom {
   announcements  Announcement[]
   forumThreads   ForumThread[]
   forumVisits    ForumVisit[]
+  organizationId Int
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, code])
   @@index([courseId])
   @@index([teacherId])
   @@index([closedById])
@@ -618,14 +662,17 @@ model AssignmentWork {
 // but not change, every classroom of the department.
 model Department {
   id        Int      @id @default(autoincrement())
-  name      String   @unique
+  name      String // unique within its organization
   headId    Int?
   createdAt DateTime @default(now())
   head      Learner? @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
-  courses   Course[]
+  courses   DepartmentCourse[]
   collegeId Int?
   college   College? @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, name])
   @@index([headId])
   @@index([collegeId])
 }
@@ -636,14 +683,17 @@ model Department {
 // department and classroom of the college.
 model College {
   id          Int          @id @default(autoincrement())
-  name        String       @unique
+  name        String // unique within its organization
   deanId      Int?
   createdAt   DateTime     @default(now())
   dean        Learner?     @relation("CollegeDean", fields: [deanId], references: [id], onDelete: SetNull)
   departments Department[]
   universityId Int?
   university  University?  @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, name])
   @@index([deanId])
   @@index([universityId])
 }
@@ -654,12 +704,15 @@ model College {
 // Teacher who may view, but not change, everything in the university.
 model University {
   id          Int       @id @default(autoincrement())
-  name        String    @unique
+  name        String // unique within its organization
   presidentId Int?
   createdAt   DateTime  @default(now())
   president   Learner?  @relation("UniversityPresident", fields: [presidentId], references: [id], onDelete: SetNull)
   colleges    College[]
   syllabusStatements String @default("") // statements every syllabus in this university carries
+  organizationId Int
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, name])
   @@index([presidentId])
 }

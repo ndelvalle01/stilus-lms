@@ -22,7 +22,7 @@ async function Colleges({ searchParams }: Props) {
     can(me, "college", "create"),
     can(me, "college", "assign"),
   ]);
-  const lines = await collegeRollup(await visibleColleges(me));
+  const lines = await collegeRollup(me.organizationId, await visibleColleges(me));
   if (!seeAll && lines.length === 0) notFound(); // neither allowed to see colleges nor the dean of one
   const { ok, error } = await searchParams;
   const [departments, unplaced] = seeAll

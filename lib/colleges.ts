@@ -44,7 +44,7 @@ export type CollegeLine = {
 };
 
 // The roll-up for the colleges matched by "where", in name order.
-export async function collegeRollup(where: object = {}): Promise<CollegeLine[]> {
+export async function collegeRollup(org: number, where: object = {}): Promise<CollegeLine[]> {
   const colleges = await prisma.college.findMany({
     where,
     orderBy: { name: "asc" },
@@ -56,7 +56,7 @@ export async function collegeRollup(where: object = {}): Promise<CollegeLine[]> 
     },
   });
   if (colleges.length === 0) return [];
-  const departments = await departmentRollup({ collegeId: { in: colleges.map((c) => c.id) } });
+  const departments = await departmentRollup(org, { collegeId: { in: colleges.map((c) => c.id) } });
   return colleges.map((c) => {
     const mine = departments.filter((d) => d.college?.id === c.id);
     return {
@@ -89,16 +89,16 @@ export const SUGGESTED_COLLEGES: Record<string, string[]> = {
 // Creates the suggested colleges and places every department that has no college
 // yet and is named in the list above. Safe to run again: existing colleges and
 // departments already placed are left alone, and a college with nothing to place is not created.
-export async function setUpColleges() {
+export async function setUpColleges(org: number) {
   const unplaced = await prisma.department.findMany({ where: { collegeId: null }, select: { id: true, name: true } });
   let created = 0;
   let placed = 0;
   for (const [name, members] of Object.entries(SUGGESTED_COLLEGES)) {
     const ids = unplaced.filter((d) => members.includes(d.name)).map((d) => d.id);
     if (ids.length === 0) continue;
-    let college = await prisma.college.findUnique({ where: { name }, select: { id: true } });
+    let college = await prisma.college.findFirst({ where: { name, organizationId: org }, select: { id: true } });
     if (!college) {
-      college = await prisma.college.create({ data: { name }, select: { id: true } });
+      college = await prisma.college.create({ data: { name, organizationId: org }, select: { id: true } });
       created++;
     }
     await prisma.department.updateMany({ where: { id: { in: ids } }, data: { collegeId: college.id } });

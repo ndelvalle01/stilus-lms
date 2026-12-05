@@ -85,8 +85,9 @@ export type DepartmentLine = {
   progress: Tally;
 };
 
-// The roll-up for the departments matched by "where", in name order.
-export async function departmentRollup(where: object = {}): Promise<DepartmentLine[]> {
+// The roll-up for the departments matched by "where", in name order. A course
+// is shared by every organization, so its classrooms are narrowed to `org` here.
+export async function departmentRollup(org: number, where: object = {}): Promise<DepartmentLine[]> {
   const departments = await prisma.department.findMany({
     where,
     orderBy: { name: "asc" },
@@ -96,27 +97,32 @@ export async function departmentRollup(where: object = {}): Promise<DepartmentLi
       head: { select: { id: true, name: true } },
       college: { select: { id: true, name: true } },
       courses: {
-        orderBy: { title: "asc" },
+        orderBy: { course: { title: "asc" } },
         select: {
-          id: true,
-          slug: true,
-          title: true,
-          passMark: true,
-          classrooms: {
-            orderBy: [{ startDate: "desc" }, { id: "desc" }],
+          course: {
             select: {
               id: true,
-              code: true,
-              name: true,
-              status: true,
-              startDate: true,
-              endDate: true,
-              closedAt: true,
-              finalClassSize: true,
-              classAverage: true,
-              teacher: { select: { name: true } },
-              students: {
-                select: { finalAverage: true, learner: { select: { id: true, name: true, email: true } } },
+              slug: true,
+              title: true,
+              passMark: true,
+              classrooms: {
+                where: { organizationId: org },
+                orderBy: [{ startDate: "desc" }, { id: "desc" }],
+                select: {
+                  id: true,
+                  code: true,
+                  name: true,
+                  status: true,
+                  startDate: true,
+                  endDate: true,
+                  closedAt: true,
+                  finalClassSize: true,
+                  classAverage: true,
+                  teacher: { select: { name: true } },
+                  students: {
+                    select: { finalAverage: true, learner: { select: { id: true, name: true, email: true } } },
+                  },
+                },
               },
             },
           },
@@ -128,7 +134,7 @@ export async function departmentRollup(where: object = {}): Promise<DepartmentLi
   return Promise.all(
     departments.map(async (d): Promise<DepartmentLine> => {
       const courses = await Promise.all(
-        d.courses.map(async (c) => {
+        d.courses.map(async ({ course: c }) => {
           const finalMarks: Mark[] = [];
           const liveMarks: Mark[] = [];
           let finalSeats = 0;
@@ -200,8 +206,11 @@ export async function departmentRollup(where: object = {}): Promise<DepartmentLi
 // Creates a department for each Course Library subject that has courses and
 // places every course that has no department yet. Safe to run again: existing
 // departments and courses already placed are left alone.
-export async function setUpFromSubjects() {
-  const unplaced = await prisma.course.findMany({ where: { departmentId: null }, select: { id: true, slug: true } });
+export async function setUpFromSubjects(org: number) {
+  const unplaced = await prisma.course.findMany({
+    where: { departments: { none: { organizationId: org } } },
+    select: { id: true, slug: true },
+  });
   let created = 0;
   let placed = 0;
   const bySubject = new Map<string, number[]>();
@@ -211,12 +220,16 @@ export async function setUpFromSubjects() {
   }
   for (const [subject, courseIds] of bySubject) {
     const name = `${subject} Department`;
-    let department = await prisma.department.findUnique({ where: { name }, select: { id: true } });
+    let department = await prisma.department.findFirst({ where: { name, organizationId: org }, select: { id: true } });
     if (!department) {
-      department = await prisma.department.create({ data: { name }, select: { id: true } });
+      department = await prisma.department.create({ data: { name, organizationId: org }, select: { id: true } });
       created++;
     }
-    await prisma.course.updateMany({ where: { id: { in: courseIds } }, data: { departmentId: department.id } });
+    const departmentId = department.id;
+    await prisma.departmentCourse.createMany({
+      data: courseIds.map((courseId) => ({ departmentId, courseId, organizationId: org })),
+      skipDuplicates: true,
+    });
     placed += courseIds.length;
   }
   return { created, placed, unknown: unplaced.length - placed };

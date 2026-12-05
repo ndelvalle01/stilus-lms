@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { examScope } from "./org";
 import { examHours, readingHours } from "./cpm";
 import { weightedScore } from "./scoring";
 
@@ -55,7 +56,7 @@ export async function courseReport(course: CourseRef, learnerIds?: number[], unt
         title: true,
         lessons: { select: { id: true } },
         assessments: {
-          where: { kind: "EXAM", status: "PUBLISHED" },
+          where: { ...(await examScope()), kind: "EXAM", status: "PUBLISHED" },
           orderBy: { id: "asc" },
           select: { id: true, title: true, timeLimitMinutes: true, _count: { select: { questions: true } } },
         },

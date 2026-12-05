@@ -2,7 +2,7 @@
 
 import { MAX_CODE, cleanCode, nextCode } from "@/lib/classroom-ids";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { prisma, system } from "@/lib/db";
 import { MIN_PASSWORD, hashPassword, requireLearner } from "@/lib/auth";
 import { can, type Action } from "@/lib/entitlements";
 import { mayOpenCourse } from "@/lib/access";
@@ -63,9 +63,9 @@ export async function createClassroom(formData: FormData) {
   const typed = text(formData.get("code"), 40);
   const code = typed ? cleanCode(typed) : await nextCode(course, d.startDate);
   if (!code) done("/classrooms", "error", CODE_RULE);
-  if (await prisma.classroom.findUnique({ where: { code }, select: { id: true } }))
+  if (await prisma.classroom.findFirst({ where: { code }, select: { id: true } }))
     done("/classrooms", "error", `Another classroom already has the ID ${code}. Choose a different one, or leave the box blank.`);
-  const classroom = await prisma.classroom.create({ data: { ...d, code, courseId: course.id, teacherId: me.id } });
+  const classroom = await prisma.classroom.create({ data: { ...d, code, courseId: course.id, teacherId: me.id, organizationId: me.organizationId } });
   done(`/classrooms/${classroom.id}`, "ok", `Classroom ${code} created. Register its students below.`);
 }
 
@@ -99,7 +99,7 @@ export async function updateClassroom(formData: FormData) {
   if (typed && typed.toUpperCase() !== code) {
     code = cleanCode(typed);
     if (!code) done(path, "error", CODE_RULE);
-    const clash = await prisma.classroom.findUnique({ where: { code }, select: { id: true } });
+    const clash = await prisma.classroom.findFirst({ where: { code }, select: { id: true } });
     if (clash && clash.id !== classroom.id) done(path, "error", `Another classroom already has the ID ${code}.`);
   }
   if (!code) {
@@ -162,8 +162,11 @@ export async function createStudent(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   if (!name || !email.includes("@")) done(path, "error", "Enter a name and a valid email address.");
   if (password.length < MIN_PASSWORD) done(path, "error", `The password needs at least ${MIN_PASSWORD} characters.`);
-  if (await prisma.learner.findUnique({ where: { email } }))
+  if (await prisma.learner.findUnique({ where: { email }, select: { id: true } }))
     done(path, "error", "An account with that email already exists. Register it from the list instead.");
+  // An email address names one account on the whole site, so it may be taken by an account elsewhere.
+  if (await system.learner.findUnique({ where: { email }, select: { id: true } }))
+    done(path, "error", "That email address already belongs to an account outside your organization.");
   const account = await prisma.learner.create({
     data: {
       name,
@@ -172,6 +175,7 @@ export async function createStudent(formData: FormData) {
       passwordHash: await hashPassword(password),
       mustChangePassword: true, // they choose their own at first sign-in
       createdById: me.id,
+      organizationId: me.organizationId,
     },
   });
   await seat(classroom, [account.id]);
@@ -389,6 +393,12 @@ export async function importRoster(_previous: ImportResult, formData: FormData):
     can(me, "user", "create"),
   ]);
   const byEmail = new Map(existing.map((a) => [a.email, a]));
+  // An email address names one account on the whole site. Addresses that are
+  // taken by accounts outside this organization cannot be used here.
+  const missing = students.map((s) => s.email).filter((email) => !byEmail.has(email));
+  const elsewhere = new Set(
+    missing.length > 0 ? (await system.learner.findMany({ where: { email: { in: missing } }, select: { email: true } })).map((a) => a.email) : []
+  );
   const allowed = new Set(mayRegister.map((a) => a.id));
   const inClass = new Set(seated.map((s) => s.learnerId));
 
@@ -398,6 +408,10 @@ export async function importRoster(_previous: ImportResult, formData: FormData):
   const toSeat: number[] = [];
   for (const s of students) {
     const account = byEmail.get(s.email);
+    if (!account && elsewhere.has(s.email)) {
+      skipped.push(`Line ${s.line}: ${s.email} already belongs to an account outside your organization.`);
+      continue;
+    }
     if (!account) {
       if (!mayCreate) {
         skipped.push(`Line ${s.line}: ${s.email} has no account and your role does not allow creating accounts.`);
@@ -412,6 +426,7 @@ export async function importRoster(_previous: ImportResult, formData: FormData):
           passwordHash: await hashPassword(password),
           mustChangePassword: true,
           createdById: me.id,
+          organizationId: me.organizationId,
         },
       });
       created.push({ name: s.name, email: s.email, password });

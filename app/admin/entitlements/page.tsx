@@ -13,7 +13,9 @@ const TABLE_ROLES: Role[] = ["ADMIN", "PRESIDENT", "DEAN", "CHAIR", "TEACHER", "
 // The entitlements table: what each role may do with each resource.
 async function Entitlements({ searchParams }: Props) {
   const me = await requireLearner();
-  const [seeTable, editTable] = await Promise.all([can(me, "entitlement", "read"), can(me, "entitlement", "update")]);
+  const [seeTable, mayEdit] = await Promise.all([can(me, "entitlement", "read"), can(me, "entitlement", "update")]);
+  // One table serves every organization, so only the organization that runs the site changes it.
+  const editTable = mayEdit && me.organization.isHome;
   if (!seeTable) notFound();
   const { ok, error } = await searchParams;
   const table = await Promise.all(TABLE_ROLES.map(async (role) => ({ role, rows: await entitlementsFor(role) })));
@@ -35,6 +37,7 @@ async function Entitlements({ searchParams }: Props) {
           <h2 id="ent-heading" className="text-xl font-bold">Roles and resources</h2>
           <p className="mt-1 text-sm text-muted">
             One row per role and resource. The Admin row is fixed at full control.
+            {!me.organization.isHome && " This table is shared by every organization on the site and is set by the platform's Admin."}
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="ui-table ui-matrix w-full text-sm">

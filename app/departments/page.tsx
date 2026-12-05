@@ -23,11 +23,11 @@ async function Departments({ searchParams }: Props) {
     can(me, "department", "create"),
     can(me, "department", "assign"),
   ]);
-  const lines = await departmentRollup(where);
+  const lines = await departmentRollup(me.organizationId, where);
   const seeColleges = (await can(me, "college", "read")) || (await deanOfAny(me));
   if (!seeAll && lines.length === 0) notFound(); // neither allowed to see departments nor the head of one
   const { ok, error } = await searchParams;
-  const unplaced = seeAll ? await prisma.course.count({ where: { departmentId: null } }) : 0;
+  const unplaced = seeAll ? await prisma.course.count({ where: { departments: { none: { organizationId: me.organizationId } } } }) : 0;
   const charted = lines.filter((d) => d.final.average !== null || d.progress.average !== null);
 
   return (

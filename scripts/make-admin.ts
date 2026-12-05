@@ -18,14 +18,16 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  const others = await prisma.learner.findMany({ where: { role: "ADMIN", id: { not: person.id } } });
+  // Each organization has its own Admin, so only this person's organization is looked at.
+  const sameOrg = { organizationId: person.organizationId };
+  const others = await prisma.learner.findMany({ where: { role: "ADMIN", id: { not: person.id }, ...sameOrg } });
   if (others.length > 0 && !replace) {
     console.error(`${others[0].email} is already the Admin. Add --replace to hand the role over.`);
     process.exitCode = 1;
     return;
   }
   await prisma.$transaction([
-    prisma.learner.updateMany({ where: { role: "ADMIN", id: { not: person.id } }, data: { role: "TEACHER" } }),
+    prisma.learner.updateMany({ where: { role: "ADMIN", id: { not: person.id }, ...sameOrg }, data: { role: "TEACHER" } }),
     prisma.learner.update({ where: { id: person.id }, data: { role: "ADMIN" } }),
   ]);
   console.log(`${person.name} <${person.email}> is now the Admin.`);

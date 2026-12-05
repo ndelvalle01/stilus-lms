@@ -20,7 +20,7 @@ async function hashPassword(password: string) {
 }
 
 async function main() {
-  const existing = await prisma.learner.findFirst({ where: { role: "ADMIN" } });
+  const existing = await prisma.learner.findFirst({ where: { role: "ADMIN", organization: { isHome: true } } });
   if (existing) {
     console.error(`${existing.email} is already the Admin. Nothing was created.`);
     process.exitCode = 1;
@@ -49,8 +49,15 @@ async function main() {
     return;
   }
 
+  // The first Admin runs the whole site: the Admin of the home organization.
+  const home = await prisma.organization.findFirst({ where: { isHome: true }, select: { id: true } });
+  if (!home) {
+    console.error("There is no home organization yet. Run `npx prisma migrate deploy` first. Nothing was created.");
+    process.exitCode = 1;
+    return;
+  }
   await prisma.learner.create({
-    data: { name, email, role: "ADMIN", passwordHash: await hashPassword(password) },
+    data: { name, email, role: "ADMIN", passwordHash: await hashPassword(password), organizationId: home.id },
   });
   console.log(`Created ${name} <${email}> as the Admin. Sign in at the site's /login page.`);
 }

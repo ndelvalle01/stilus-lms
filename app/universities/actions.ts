@@ -31,8 +31,8 @@ export async function createUniversity(formData: FormData) {
   const me = await allowed("create");
   const name = text(formData.get("name"), 80);
   if (!name) done("/universities", "error", "Give the university a name.");
-  if (await prisma.university.findUnique({ where: { name } })) done("/universities", "error", "A university with that name already exists.");
-  const made = await prisma.university.create({ data: { name } });
+  if (await prisma.university.findFirst({ where: { name } })) done("/universities", "error", "A university with that name already exists.");
+  const made = await prisma.university.create({ data: { name, organizationId: me.organizationId } });
   let placed = 0;
   if (formData.get("place") === "on" && (await can(me, "university", "assign")))
     placed = (await prisma.college.updateMany({ where: { universityId: null }, data: { universityId: made.id } })).count;
@@ -53,7 +53,7 @@ export async function updateUniversity(formData: FormData) {
   await allowed("update", path);
   const name = text(formData.get("name"), 80);
   if (!name) done(path, "error", "Give the university a name.");
-  const clash = await prisma.university.findUnique({ where: { name } });
+  const clash = await prisma.university.findFirst({ where: { name } });
   if (clash && clash.id !== u.id) done(path, "error", "A university with that name already exists.");
   const raw = String(formData.get("presidentId") ?? "");
   let presidentId: number | null = null;

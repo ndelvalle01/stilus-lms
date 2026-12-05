@@ -43,7 +43,7 @@ export async function addReference(formData: FormData) {
   const me = await allowed(lessonId, "create");
   const data = fields(formData);
   if (typeof data === "string") back(lessonId, "error", data);
-  await prisma.lessonReference.create({ data: { ...data, lessonId, createdById: me.id } });
+  await prisma.lessonReference.create({ data: { ...data, lessonId, createdById: me.id, organizationId: me.organizationId } });
   back(lessonId, "ok", "Reference added. Everyone in the course can see it.");
 }
 

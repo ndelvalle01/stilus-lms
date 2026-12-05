@@ -73,7 +73,7 @@ function Fields({ r }: { r?: Added }) {
 async function References({ params, searchParams }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const lesson = await prisma.lesson.findUnique({
+  const found = await prisma.lesson.findUnique({
     where: { id },
     select: {
       id: true,
@@ -81,24 +81,32 @@ async function References({ params, searchParams }: Props) {
       title: true,
       sourceUrl: true,
       content: true,
-      references: {
-        orderBy: { createdAt: "asc" },
-        select: { id: true, kind: true, title: true, author: true, details: true, url: true, note: true, createdBy: { select: { name: true } } },
-      },
       module: {
         select: {
           position: true,
           title: true,
-          lessons: { orderBy: { position: "asc" }, select: { id: true, position: true, title: true, _count: { select: { references: true } } } },
+          lessons: { orderBy: { position: "asc" }, select: { id: true, position: true, title: true } },
           course: { select: { id: true, slug: true, title: true, sourceBook: true, license: true, attributionUrl: true, publisher: true } },
         },
       },
     },
   });
-  if (!lesson) notFound();
-  const chapter = lesson.module;
-  const course = chapter.course;
+  if (!found) notFound();
+  const course = found.module.course;
   const me = await requireCourse(course.id);
+  // Added references belong to an organization. They are asked for on their
+  // own, so that each organization sees only the ones its teachers added.
+  const [references, counts] = await Promise.all([
+    prisma.lessonReference.findMany({
+      where: { lessonId: id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, kind: true, title: true, author: true, details: true, url: true, note: true, createdBy: { select: { name: true } } },
+    }),
+    prisma.lessonReference.groupBy({ by: ["lessonId"], where: { lessonId: { in: found.module.lessons.map((l) => l.id) } }, _count: { _all: true } }),
+  ]);
+  const added = new Map(counts.map((c) => [c.lessonId, c._count._all]));
+  const lesson = { ...found, references };
+  const chapter = { ...found.module, lessons: found.module.lessons.map((l) => ({ ...l, _count: { references: added.get(l.id) ?? 0 } })) };
   const [mayAdd, mayEdit, mayRemove] = await Promise.all([
     can(me, "reference", "create"),
     can(me, "reference", "update"),

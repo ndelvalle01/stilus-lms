@@ -20,7 +20,7 @@ async function University({ params, searchParams }: Props) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const me = await requireLearner();
-  const [u] = await universityRollup({ id, ...(await visibleUniversities(me)) });
+  const [u] = await universityRollup(me.organizationId, { id, ...(await visibleUniversities(me)) });
   if (!u) notFound();
   const { ok, error } = await searchParams;
   const statements = (await prisma.university.findUnique({ where: { id: u.id }, select: { syllabusStatements: true } }))?.syllabusStatements ?? "";

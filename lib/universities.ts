@@ -32,14 +32,14 @@ export type UniversityLine = {
 };
 
 // The roll-up for the universities matched by "where", in name order.
-export async function universityRollup(where: object = {}): Promise<UniversityLine[]> {
+export async function universityRollup(org: number, where: object = {}): Promise<UniversityLine[]> {
   const universities = await prisma.university.findMany({
     where,
     orderBy: { name: "asc" },
     select: { id: true, name: true, president: { select: { id: true, name: true } } },
   });
   if (universities.length === 0) return [];
-  const colleges = await collegeRollup({ universityId: { in: universities.map((u) => u.id) } });
+  const colleges = await collegeRollup(org, { universityId: { in: universities.map((u) => u.id) } });
   return universities.map((u) => {
     const mine = colleges.filter((c) => c.university?.id === u.id);
     return {

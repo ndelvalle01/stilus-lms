@@ -1,4 +1,5 @@
 import { partWords } from "@/lib/parts";
+import { examScope } from "@/lib/org";
 import { plansHref } from "@/lib/plans";
 import SourceCredit from "@/app/SourceCredit";
 import { fromOpenStax } from "@/lib/source";
@@ -27,7 +28,7 @@ async function Landing({ params }: { params: Params }) {
         include: {
           lessons: { orderBy: { position: "asc" }, select: { id: true, title: true } },
           assessments: {
-            where: { kind: "EXAM", status: "PUBLISHED" },
+            where: { ...(await examScope()), kind: "EXAM", status: "PUBLISHED" },
             orderBy: { id: "asc" },
             select: { id: true, title: true, timeLimitMinutes: true, _count: { select: { questions: true } } },
           },

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { examScope } from "@/lib/org";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/entitlements";
@@ -25,7 +26,7 @@ async function Roster({ params, searchParams }: Props) {
         select: {
           position: true,
           assessments: {
-            where: { kind: "EXAM", status: { in: ["PUBLISHED", "RETIRED"] } },
+            where: { ...(await examScope()), kind: "EXAM", status: { in: ["PUBLISHED", "RETIRED"] } },
             orderBy: { id: "asc" },
             select: { id: true, title: true, status: true },
           },
@@ -36,7 +37,8 @@ async function Roster({ params, searchParams }: Props) {
   if (!course || !covers(courseIds, course.id)) notFound();
 
   const { ok, error } = await searchParams;
-  const [report, mayEdit] = await Promise.all([courseReport(course), can(me, "report", "update")]);
+  // The pass mark is shared by every organization, so only the one that runs the site may change it.
+  const [report, mayEdit] = await Promise.all([courseReport(course), can(me, "report", "update").then((may) => may && me.organization.isHome)]);
   const { totals, rows } = report;
   const flagged = rows.filter((r) => r.flags.length > 0).length;
   // Attempts counted here are the students' submitted attempts, the same ones the analysis uses.

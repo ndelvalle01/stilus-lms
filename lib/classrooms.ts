@@ -50,9 +50,9 @@ export const visibleClassrooms = (me: Person) =>
     : {
         OR: [
           { teacherId: me.id },
-          { course: { department: { headId: me.id } } },
-          { course: { department: { college: { deanId: me.id } } } },
-          { course: { department: { college: { university: { presidentId: me.id } } } } },
+          { course: { departments: { some: { department: { headId: me.id } } } } },
+          { course: { departments: { some: { department: { college: { deanId: me.id } } } } } },
+          { course: { departments: { some: { department: { college: { university: { presidentId: me.id } } } } } } },
         ],
       };
 

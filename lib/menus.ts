@@ -1,4 +1,5 @@
 import { prisma } from "./db";
+import { peopleScope } from "./org";
 import { RESOURCES, can } from "./entitlements";
 import { courseIdsFor, onlyCourses } from "./access";
 
@@ -61,7 +62,7 @@ export async function teachingCounts(me: Person, links: MenuLink[]): Promise<Rec
     has("exams") ? prisma.assessment.count({ where: built }) : 0,
     has("exams") ? prisma.assessment.count({ where: { ...built, status: "IN_REVIEW" } }) : 0,
     has("reports")
-      ? prisma.course.count({ where: { ...inMyCourses, enrollments: { some: { learner: { role: "LEARNER" } } } } })
+      ? prisma.course.count({ where: { ...inMyCourses, enrollments: { some: { learner: { role: "LEARNER", ...(await peopleScope()) } } } } })
       : 0,
   ]);
   return {

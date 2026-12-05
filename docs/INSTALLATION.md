@@ -451,7 +451,7 @@ The Admin manages these on the **Entitlements** page, under Administration. Each
 - **Leadership roles.** Department Chair, Dean and President are roles of their own, shown as a coloured label beside the person's menus. Only the Admin gives or removes them, on the account's page under Accounts; a Teacher creating or editing an account is offered Teacher and Student only, and a request for any other role is refused. Each starts with a Teacher's entitlements, so the person can still teach, and has its own rows in the entitlements table. The role by itself shows nothing extra: it makes the account eligible to be named chair of a department, dean of a college or president of a university, and what the person then sees comes from that post. When the Admin changes such an account to another role, it leaves the posts that role held.
 - **Who manages whom.** The Admin manages every account but his own. A Teacher manages only the accounts they created, and no longer manages one the Admin has made a Department Chair, Dean or President.
 - **Which courses.** The Admin can assign any course. A Teacher can assign only courses assigned to them.
-- **One Admin.** The role is set from the terminal with `create-admin.ts` on a new install, or handed over with `make-admin.ts <email> --replace`. It cannot be granted on the web page.
+- **One Admin.** In each organization (see Organizations below). The role is set from the terminal with `create-admin.ts` on a new install, or handed over with `make-admin.ts <email> --replace`. It cannot be granted on the web page.
 
 ### Exam Builder
 
@@ -683,7 +683,7 @@ A department groups courses, such as the Science Department. A classroom belongs
 - **Department chair.** The Admin can name a Department Chair account as chair of a department; only accounts with that role are offered. The chair sees that department's page and can open every classroom of its courses, with the gradebook, charts, pacing, question analysis and grade export, but cannot change a classroom they do not teach. Other Teachers do not see departments unless the Admin switches on Read for Teachers in the entitlements table, which shows them every department's roll-up.
 - **A course without a department** works as before; its classrooms simply do not appear in any roll-up.
 
-The `departments` migration adds the `Department` table and a `departmentId` column on `Course`.
+The `departments` migration adds the `Department` table and a `departmentId` column on `Course`. The later `organizations` migration replaces that column with the `DepartmentCourse` table.
 
 ### Colleges
 
@@ -718,6 +718,19 @@ A classroom is never attached by itself. It belongs to its course, so placing th
 The whole structure, from the top: University, College, Department, Course, Classroom, Student. Each level has one view-only role named by the Admin (president, dean, chair), and the classroom's own teacher is the only Teacher who can change it.
 
 The `universities` migration adds the `University` table and a `universityId` column on `College`.
+
+### Organizations
+
+One installation can serve several organizations, such as a number of churches, each kept apart from the others. An organization owns its people, classrooms, departments, colleges, universities, lesson references and the exams its teachers write, and with them everything recorded under those: enrolments, exam attempts, grades, lesson progress, notes and highlights, assignments and submitted work, announcements, syllabi and forum posts. People in one organization never see another's.
+
+- **Shared by all.** Courses, their chapters and lessons, the supplied lesson plans, and the exams and practice sets that come with a book are the same for every organization.
+- **The home organization.** The installation starts with one organization, named Stilus LMS and marked as home. Everything that existed before this feature belongs to it. Its Admin runs the site: only the home organization can change a course's pass mark, the entitlements table, or a supplied exam, because those apply to everyone.
+- **Other organizations.** Each has an Admin of its own, with the same pages as the home Admin but limited to that organization. Create one from the terminal with `npx tsx scripts/create-organization.ts`, which asks for the organization's name and its Admin's name, email and starting password.
+- **Departments and courses.** A course can sit in a department of each organization, one per organization, so each arranges its own campus.
+- **One email, one organization.** An email address signs in to a single account, so it cannot be used again in a second organization. Someone creating an account with an email in use elsewhere is told that it exists, and nothing more.
+- **How the separation is kept.** Every database request from a page passes through a filter in `lib/db.ts` that adds the signed-in person's organization. `npx tsx scripts/check-tenancy.ts` confirms that every table is either shared or placed under an organization, and should be run after any change to the schema.
+
+The `organizations` migration adds the `Organization` and `DepartmentCourse` tables and an `organizationId` column on `Learner`, `Classroom`, `Department`, `College`, `University`, `LessonReference` and `Assessment`, and moves each course's department from `Course.departmentId` into `DepartmentCourse`.
 
 ### Passwords and sign-in limits
 
@@ -935,6 +948,8 @@ All scripts run from `/data/openstax-lms/app`.
 | --- | --- |
 | `npx tsx scripts/create-admin.ts` | Create the first account on a new install and make it the Admin. |
 | `npx tsx scripts/make-admin.ts <email> [--replace]` | Make an existing account the Admin; `--replace` hands the role over and makes the former Admin a Teacher. |
+| `npx tsx scripts/create-organization.ts` | Add an organization, such as a church, with an Admin account of its own. |
+| `npx tsx scripts/check-tenancy.ts` | Confirm that every table is shared or placed under an organization. Run it after changing the schema. |
 | `npx tsx scripts/setup-kjv-campus.ts` | Set the Bible courses out as a university, two colleges and eight departments, with a classroom for each course. |
 | `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |
 | `npx tsx scripts/assign-classroom-ids.ts` | Give an ID to every classroom that has none. |

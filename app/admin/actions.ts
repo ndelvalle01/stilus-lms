@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { prisma, system } from "@/lib/db";
 import { MIN_PASSWORD, hashPassword, requireLearner } from "@/lib/auth";
 import { ACTIONS, COLUMN, RESOURCES, ROLES, aRole, asRole, can, givableRoles, type Role } from "@/lib/entitlements";
 import { assignableCourses, manages } from "./manage";
@@ -36,7 +36,8 @@ export async function createAccount(formData: FormData) {
   if (password.length < MIN_PASSWORD) done("error", `The password needs at least ${MIN_PASSWORD} characters.`);
   const role = asRole(picked);
   if (!givableRoles(me).includes(role) || role !== picked) done("error", NOT_GIVABLE(me));
-  if (await prisma.learner.findUnique({ where: { email } })) done("error", "An account with that email already exists.");
+  // An email address names one account on the whole site, so the check looks across organizations.
+  if (await system.learner.findUnique({ where: { email }, select: { id: true } })) done("error", "An account with that email already exists.");
 
   const { chosen } = await tickedCourses(me, formData);
   const account = await prisma.learner.create({
@@ -47,6 +48,7 @@ export async function createAccount(formData: FormData) {
       passwordHash: await hashPassword(password),
       mustChangePassword: true, // they choose their own at first sign-in
       createdById: me.id,
+      organizationId: me.organizationId,
     },
   });
   if (chosen.length > 0) {
@@ -132,6 +134,8 @@ export async function resetPassword(formData: FormData) {
 export async function saveEntitlement(formData: FormData) {
   const me = await requireLearner();
   if (!(await can(me, "entitlement", "update"))) done("error", "Your role does not allow changing entitlements.", TABLE);
+  // One table serves every organization, so only the organization that runs the site changes it.
+  if (!me.organization.isHome) done("error", "The entitlements table is shared by every organization and is set by the platform's Admin.", TABLE);
   const picked = formData.get("role");
   const resource = String(formData.get("resource"));
   if (!ROLES.includes(picked as Role) || picked === "ADMIN") done("error", "The Admin's rows cannot be changed.", TABLE);

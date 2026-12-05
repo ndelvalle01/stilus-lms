@@ -42,20 +42,24 @@ function departmentOf(slug: string) {
 
 async function main() {
   const made = { universities: 0, colleges: 0, departments: 0, placed: 0, classrooms: 0 };
-  const admin = await prisma.learner.findFirst({ where: { role: "ADMIN" }, orderBy: { id: "asc" }, select: { id: true, name: true } });
+  // Everything here is made in the home organization, the one that runs the site.
+  const home = await prisma.organization.findFirst({ where: { isHome: true }, select: { id: true } });
+  if (!home) throw new Error("There is no home organization yet. Run `npx prisma migrate deploy` first.");
+  const org = home.id;
+  const admin = await prisma.learner.findFirst({ where: { role: "ADMIN", organizationId: org }, orderBy: { id: "asc" }, select: { id: true, name: true } });
   if (!admin) throw new Error("There is no Admin account to teach the classrooms. Create one with scripts/create-admin.ts first.");
 
-  let university = await prisma.university.findUnique({ where: { name: UNIVERSITY }, select: { id: true } });
+  let university = await prisma.university.findFirst({ where: { name: UNIVERSITY, organizationId: org }, select: { id: true } });
   if (!university) {
-    university = await prisma.university.create({ data: { name: UNIVERSITY }, select: { id: true } });
+    university = await prisma.university.create({ data: { name: UNIVERSITY, organizationId: org }, select: { id: true } });
     made.universities++;
   }
 
   const collegeIds = new Map<string, number>();
   for (const name of [...new Set(PLAN.map((p) => p.college))]) {
-    let college = await prisma.college.findUnique({ where: { name }, select: { id: true } });
+    let college = await prisma.college.findFirst({ where: { name, organizationId: org }, select: { id: true } });
     if (!college) {
-      college = await prisma.college.create({ data: { name, universityId: university.id }, select: { id: true } });
+      college = await prisma.college.create({ data: { name, universityId: university.id, organizationId: org }, select: { id: true } });
       made.colleges++;
     }
     collegeIds.set(name, college.id);
@@ -63,9 +67,9 @@ async function main() {
 
   const departmentIds = new Map<string, number>();
   for (const p of PLAN) {
-    let department = await prisma.department.findUnique({ where: { name: p.department }, select: { id: true } });
+    let department = await prisma.department.findFirst({ where: { name: p.department, organizationId: org }, select: { id: true } });
     if (!department) {
-      department = await prisma.department.create({ data: { name: p.department, collegeId: collegeIds.get(p.college)! }, select: { id: true } });
+      department = await prisma.department.create({ data: { name: p.department, collegeId: collegeIds.get(p.college)!, organizationId: org }, select: { id: true } });
       made.departments++;
     }
     departmentIds.set(p.department, department.id);
@@ -74,10 +78,16 @@ async function main() {
   // Courses: placed unless someone has already placed them. The one department
   // they may be moved out of is "Bible Department", which the Departments page
   // makes from the Course Library's subject and which these replace.
-  const general = await prisma.department.findUnique({ where: { name: "Bible Department" }, select: { id: true, headId: true } });
+  const general = await prisma.department.findFirst({ where: { name: "Bible Department", organizationId: org }, select: { id: true, headId: true } });
   const courses = await prisma.course.findMany({
     where: { publisher: KJV_PUBLISHER, slug: { in: KJV_COURSES.map((c) => c.slug) } },
-    select: { id: true, slug: true, title: true, departmentId: true, _count: { select: { modules: true, classrooms: true } } },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      departments: { where: { organizationId: org }, select: { departmentId: true } },
+      _count: { select: { modules: true, classrooms: { where: { organizationId: org } } } },
+    },
   });
   if (courses.length === 0) throw new Error("No Bible courses were found. Run scripts/import-kjv.ts first.");
   courses.sort((a, b) => KJV_COURSES.findIndex((c) => c.slug === a.slug) - KJV_COURSES.findIndex((c) => c.slug === b.slug));
@@ -85,8 +95,12 @@ async function main() {
   const today = new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
   for (const course of courses) {
     const department = departmentOf(course.slug);
-    if (department && (course.departmentId === null || course.departmentId === general?.id)) {
-      await prisma.course.update({ where: { id: course.id }, data: { departmentId: departmentIds.get(department)! } });
+    const filed = course.departments[0]?.departmentId ?? null;
+    if (department && (filed === null || filed === general?.id)) {
+      await prisma.$transaction([
+        prisma.departmentCourse.deleteMany({ where: { organizationId: org, courseId: course.id } }),
+        prisma.departmentCourse.create({ data: { departmentId: departmentIds.get(department)!, courseId: course.id, organizationId: org } }),
+      ]);
       made.placed++;
     }
     if (course._count.classrooms === 0) {
@@ -95,14 +109,14 @@ async function main() {
       const endDate = new Date(today.getTime() + (weeks * 7 - 1) * DAY_MS);
       const code = await nextCode(course, today);
       await prisma.classroom.create({
-        data: { name: `${course.title.replace(/\s*\(KJV\)$/, "")} study`, code, courseId: course.id, teacherId: admin.id, startDate: today, endDate },
+        data: { name: `${course.title.replace(/\s*\(KJV\)$/, "")} study`, code, courseId: course.id, teacherId: admin.id, startDate: today, endDate, organizationId: org },
       });
       made.classrooms++;
       console.log(`${code}  ${course.title}: ${weeks} ${weeks === 1 ? "week" : "weeks"}${department ? `, ${department}` : ""}`);
     }
   }
 
-  if (general && !general.headId && (await prisma.course.count({ where: { departmentId: general.id } })) === 0) {
+  if (general && !general.headId && (await prisma.departmentCourse.count({ where: { departmentId: general.id } })) === 0) {
     await prisma.department.delete({ where: { id: general.id } });
     console.log(`Removed the empty "Bible Department".`);
   }

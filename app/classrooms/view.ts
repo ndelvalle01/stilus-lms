@@ -13,10 +13,22 @@ export async function classroomView(idParam: string) {
   if (!Number.isInteger(id)) notFound();
   const me = await requireLearner();
   if (!(await can(me, "classroom", "read"))) notFound();
-  const classroom = await prisma.classroom.findFirst({
+  const found = await prisma.classroom.findFirst({
     where: { id, ...visibleClassrooms(me) },
     include: {
-      course: { select: { id: true, slug: true, title: true, passMark: true, department: { select: { id: true, name: true, college: { select: { name: true, university: { select: { name: true } } } } } } } },
+      course: {
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          passMark: true,
+          // The department this organization files the course under, if any.
+          departments: {
+            where: { organizationId: me.organizationId },
+            select: { department: { select: { id: true, name: true, college: { select: { name: true, university: { select: { name: true } } } } } } },
+          },
+        },
+      },
       teacher: { select: { name: true } },
       closedBy: { select: { name: true } },
       students: {
@@ -25,7 +37,9 @@ export async function classroomView(idParam: string) {
       },
     },
   });
-  if (!classroom) notFound();
+  if (!found) notFound();
+  const { departments, ...course } = found.course;
+  const classroom = { ...found, course: { ...course, department: departments[0]?.department ?? null } };
   const base = `/classrooms/${classroom.id}`;
   const tabs = [
     { label: "← All classrooms", href: "/classrooms" },

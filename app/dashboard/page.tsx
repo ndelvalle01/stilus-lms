@@ -1,4 +1,5 @@
 import { partWords } from "@/lib/parts";
+import { examScope } from "@/lib/org";
 import { Suspense } from "react";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { prisma } from "@/lib/db";
@@ -55,7 +56,7 @@ async function Dashboard() {
         orderBy: { position: "asc" },
         include: {
           lessons: { select: { id: true } },
-          assessments: { where: { kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
+          assessments: { where: { ...(await examScope()), kind: "EXAM", status: "PUBLISHED" }, orderBy: { id: "asc" }, select: { id: true, title: true } },
         },
       },
     },

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { peopleScope } from "@/lib/org";
 import { prisma } from "@/lib/db";
 import { onlyCourses } from "@/lib/access";
 import { can } from "@/lib/entitlements";
@@ -19,7 +20,7 @@ async function Reports() {
       slug: true,
       title: true,
       passMark: true,
-      _count: { select: { enrollments: { where: { learner: { role: "LEARNER" } } } } },
+      _count: { select: { enrollments: { where: { learner: { role: "LEARNER", ...(await peopleScope()) } } } } },
     },
   });
   const withStudents = courses.filter((c) => c._count.enrollments > 0);
