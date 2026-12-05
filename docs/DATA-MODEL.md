@@ -1,21 +1,14 @@
 # Stilus LMS data model
 
-Logical and physical models of the Stilus LMS database. Both are generated from `prisma/schema.prisma`, so every entity, column, key and relationship here is one that exists in the build.
+Logical and physical models of the Stilus LMS database. Both are generated from `prisma/schema.prisma` by `scripts/build-data-model.py`, so every entity, column, key and relationship here is one that exists in the build.
 
 | Baseline | Migrations | Tables | Columns | Foreign keys | Enum types | Engine |
 |---|---|---|---|---|---|---|
-| foreign_key_indexes migration, 3 Dec 2026 | 25 | 34 | 242 | 64 | 5 | PostgreSQL via Prisma 7 |
+| non_commercial_courses migration, 5 Dec 2026 | 26 | 36 | 257 | 73 | 5 | PostgreSQL via Prisma 7 |
 
-**Changes since this baseline.** The tables, diagrams and counts in this document were drawn at the baseline above and have not been redrawn. Two later migrations changed the schema:
+© 2026 Stilus Technologies LLC. Data model design. Distributed with Stilus LMS under the GNU AGPL 3.0. Each diagram carries the same notice.
 
-| Migration | Change |
-|---|---|
-| `organizations` | New table `Organization` (`id`, `name`, `isHome`, `createdAt`). New table `DepartmentCourse` (`departmentId`, `courseId`, `organizationId`; one row per course per organization), which replaces the `Course.departmentId` column, now dropped. New `organizationId` column, with a foreign key to `Organization`, on `Learner`, `Classroom`, `Department`, `College`, `University` and `LessonReference` (required) and on `Assessment` (optional: empty for exams supplied with a book). `Classroom.code` and the names of `Department`, `College` and `University` are now unique within an organization, not across the site. |
-| `non_commercial_courses` | New column `Course.nonCommercial` and new column `Organization.nonCommercialUse`, both true or false, default false. |
-
-The schema now has 26 migrations and 36 tables. `prisma/schema.prisma` is the authority where it differs from the text below.
-
-A browsable copy with both models on one page is in [`data-model/index.html`](data-model/index.html). Download it and open it in a browser.
+A browsable copy of both models on one page is in [`data-model/index.html`](data-model/index.html). Download it and open it in a browser.
 
 ## Contents
 
@@ -26,13 +19,13 @@ A browsable copy with both models on one page is in [`data-model/index.html`](da
 
 ## Logical data model
 
-The logical model names the things Stilus keeps track of and how they relate, without database detail. The 34 entities fall into six subject areas.
+The logical model names the things Stilus keeps track of and how they relate, without database detail. The 36 entities fall into six subject areas.
 
 ![Six subject areas and the foreign keys that cross between them](data-model/subject-areas.svg)
 
 Arrows point from the area that holds the foreign key to the area it refers to.
 
-**Notation.** `ID` identifier. `AK` alternate key, unique on its own or within its parent. Crow's foot: many. Double bar: exactly one. Circle: optional. Dashed line: the child may exist without the parent. Dashed box: an entity from another subject area. `→ Entity: role`: a relationship listed in the box, not drawn; relationships to Learner are listed this way wherever Learner sits in another area.
+**Notation.** `ID` identifier. `AK` alternate key, unique on its own or within its parent or organization. Crow's foot: many. Double bar: exactly one. Circle: optional. Dashed line: the child may exist without the parent. Dashed box: an entity from another subject area. `→ Entity: role`: a relationship listed in the box, not drawn; relationships to Learner and Organization are listed this way wherever those sit in another area.
 
 Read each line from parent to child: a Course *is divided into* many Modules.
 
@@ -44,11 +37,11 @@ The textbook, broken into chapters and lessons, plus the material teachers add a
 
 | Entity | Definition |
 |---|---|
-| Course | A textbook offered as a course, with its credit line and pass mark. |
+| Course | A textbook offered as a course, with its credit line, pass mark and whether its licence forbids commercial use. |
 | Lesson Plan | A leader's plan for one study session, covering a run of chapters. |
 | Module | A chapter, or study unit, of a course. |
 | Lesson | One section of a chapter: the reading itself. |
-| Lesson Reference | A further-reading item a teacher adds to a lesson. |
+| Lesson Reference | A further-reading item a teacher adds to a lesson, seen by that teacher's organization. |
 
 ### Assessment
 
@@ -58,7 +51,7 @@ Exercises and exams, their questions, and every answer a learner gives.
 
 | Entity | Definition |
 |---|---|
-| Assessment | A lesson exercise or a chapter exam, with its review status. |
+| Assessment | A lesson exercise or a chapter exam, with its review status. Supplied with a book, or written by one organization. |
 | Question | A multiple-choice question in an assessment. |
 | Choice | One answer option for a question. |
 | Attempt | One sitting of an exam by a learner. Every attempt is kept. |
@@ -67,13 +60,14 @@ Exercises and exams, their questions, and every answer a learner gives.
 
 ### Accounts and access
 
-Who can sign in, what role they hold, and which courses they may open.
+The organizations on the site, who can sign in, what role they hold, and which courses they may open.
 
 ![Accounts and access logical diagram](data-model/logical-accounts.svg)
 
 | Entity | Definition |
 |---|---|
-| Learner | Any account: student, teacher, admin, chair, dean or president. |
+| Organization | A church, school or other body using the site. It owns its people, classrooms and results; one is marked as home and runs the site. |
+| Learner | Any account: student, teacher, admin, chair, dean or president. Belongs to one organization. |
 | Session | A signed-in browser session. |
 | Enrollment | A course assigned to a learner. |
 | Entitlement | The create, read, update, delete and assign permissions of a role on a resource. |
@@ -114,30 +108,32 @@ One run of one course: roster, gradebook weights, assignments, syllabus, announc
 
 ### Campus
 
-The roll-up above a course: department, college, university.
+Each organization's roll-up above a course: department, college, university.
 
 ![Campus logical diagram](data-model/logical-campus.svg)
 
 | Entity | Definition |
 |---|---|
-| Department | Groups courses. Led by a chair. |
-| College | Groups departments. Led by a dean. |
 | University | Groups colleges. Top of the roll-up; holds the statements every syllabus carries. |
+| College | Groups departments. Led by a dean. |
+| Department | Groups courses within one organization. Led by a chair. |
+| Department Course | A course's place in one of an organization's departments. Each organization files a course at most once. |
 
 ### All relationships
 
 | Parent | Relationship | Child | Cardinality | Child area |
 |---|---|---|---|---|
-| Department | offers | Course | zero or one to zero or many | Course content |
 | Course | is taught with | Lesson Plan | one to zero or many | Course content |
 | Course | is divided into | Module | one to zero or many | Course content |
 | Module | contains | Lesson | one to zero or many | Course content |
 | Lesson | lists | Lesson Reference | one to zero or many | Course content |
 | Learner | adds | Lesson Reference | zero or one to zero or many | Course content |
+| Organization | owns | Lesson Reference | one to zero or many | Course content |
 | Module | is tested by | Assessment | one to zero or many | Assessment |
 | Lesson | is practised in | Assessment | zero or one to zero or many | Assessment |
 | Learner | authors | Assessment | zero or one to zero or many | Assessment |
 | Learner | verifies | Assessment | zero or one to zero or many | Assessment |
+| Organization | owns | Assessment | zero or one to zero or many | Assessment |
 | Assessment | asks | Question | one to zero or many | Assessment |
 | Lesson | is source of | Question | zero or one to zero or many | Assessment |
 | Learner | verifies | Question | zero or one to zero or many | Assessment |
@@ -150,6 +146,7 @@ The roll-up above a course: department, college, university.
 | Learner | earns | Exercise Result | one to zero or many | Assessment |
 | Assessment | yields | Exercise Result | one to zero or many | Assessment |
 | Learner | creates | Learner | zero or one to zero or many | Accounts and access |
+| Organization | has | Learner | one to zero or many | Accounts and access |
 | Learner | opens | Session | one to zero or many | Accounts and access |
 | Learner | holds | Enrollment | one to zero or many | Accounts and access |
 | Course | is assigned by | Enrollment | one to zero or many | Accounts and access |
@@ -166,6 +163,7 @@ The roll-up above a course: department, college, university.
 | Course | runs as | Classroom | one to zero or many | Classroom |
 | Learner | teaches | Classroom | one to zero or many | Classroom |
 | Learner | closes | Classroom | zero or one to zero or many | Classroom |
+| Organization | owns | Classroom | one to zero or many | Classroom |
 | Classroom | seats | Classroom Student | one to zero or many | Classroom |
 | Learner | sits in | Classroom Student | one to zero or many | Classroom |
 | Classroom | weights | Classroom Exam Weight | one to zero or many | Classroom |
@@ -187,11 +185,17 @@ The roll-up above a course: department, college, university.
 | Learner | writes | Forum Post | zero or one to zero or many | Classroom |
 | Classroom | tracks | Forum Visit | one to zero or many | Classroom |
 | Learner | makes | Forum Visit | one to zero or many | Classroom |
-| Learner | chairs | Department | zero or one to zero or many | Campus |
-| College | groups | Department | zero or one to zero or many | Campus |
+| Learner | presides over | University | zero or one to zero or many | Campus |
+| Organization | owns | University | one to zero or many | Campus |
 | Learner | is dean of | College | zero or one to zero or many | Campus |
 | University | groups | College | zero or one to zero or many | Campus |
-| Learner | presides over | University | zero or one to zero or many | Campus |
+| Organization | owns | College | one to zero or many | Campus |
+| Learner | chairs | Department | zero or one to zero or many | Campus |
+| College | groups | Department | zero or one to zero or many | Campus |
+| Organization | owns | Department | one to zero or many | Campus |
+| Department | files | Department Course | one to zero or many | Campus |
+| Course | is filed in | Department Course | one to zero or many | Campus |
+| Organization | owns | Department Course | one to zero or many | Campus |
 
 ## Physical data model
 
@@ -199,7 +203,7 @@ The physical model is the PostgreSQL schema that the Prisma migrations create. T
 
 **Notation.** `PK` primary key. `FK` foreign key. `UK` in a unique index. *null*: the column allows NULL; all others are NOT NULL. `serial`: auto-incrementing integer. Dashed line: nullable foreign key. `→ Table: columns`: foreign keys listed in the box, not drawn.
 
-**Conventions.** Every table has a surrogate `id` primary key (serial, except Session, whose id is a text token). Timestamps are stored as `timestamp(3)`. Every foreign key updates on cascade.
+**Conventions.** Every table has a surrogate `id` primary key (serial), except Session, whose id is a text token and DepartmentCourse, whose key is its pair of foreign keys. Timestamps are stored as `timestamp(3)`. Every foreign key updates on cascade.
 
 ### Course content tables
 
@@ -207,7 +211,7 @@ The physical model is the PostgreSQL schema that the Prisma migrations create. T
 
 #### Course
 
-A textbook offered as a course, with its credit line and pass mark.
+A textbook offered as a course, with its credit line, pass mark and whether its licence forbids commercial use.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
@@ -219,13 +223,12 @@ A textbook offered as a course, with its credit line and pass mark.
 | `attributionUrl` | `text` | no |  |  |  |
 | `publisher` | `text` | no | `'OpenStax'` |  | who the text is by; decides how the course is credited |
 | `passMark` | `integer` | no | `70` |  | percent an exam's best score must reach to count as passed |
-| `departmentId` | `integer` | yes |  | FK → Department.id, on delete SET NULL |  |
+| `nonCommercial` | `boolean` | no | `false` |  | its licence forbids commercial use; shown only to organizations cleared for such books |
 
 Indexes:
 
 - `Course_pkey` primary key (id)
 - `Course_slug_key` unique (slug)
-- `Course_departmentId_idx` index (departmentId)
 
 #### LessonPlan
 
@@ -240,7 +243,7 @@ A leader's plan for one study session, covering a run of chapters.
 | `fromChapter` | `integer` | no |  |  |  |
 | `toChapter` | `integer` | no |  |  |  |
 | `plan` | `jsonb` | no |  |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
 
 Indexes:
 
@@ -285,7 +288,7 @@ Indexes:
 
 #### LessonReference
 
-A further-reading item a teacher adds to a lesson.
+A further-reading item a teacher adds to a lesson, seen by that teacher's organization.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
@@ -299,13 +302,15 @@ A further-reading item a teacher adds to a lesson.
 | `note` | `text` | no | `''` |  | why it is worth reading |
 | `createdById` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
 
 Indexes:
 
 - `LessonReference_pkey` primary key (id)
 - `LessonReference_lessonId_idx` index (lessonId)
 - `LessonReference_createdById_idx` index (createdById)
+- `LessonReference_organizationId_idx` index (organizationId)
 
 ### Assessment tables
 
@@ -313,7 +318,7 @@ Indexes:
 
 #### Assessment
 
-A lesson exercise or a chapter exam, with its review status.
+A lesson exercise or a chapter exam, with its review status. Supplied with a book, or written by one organization.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
@@ -330,11 +335,13 @@ A lesson exercise or a chapter exam, with its review status.
 | `publishedAt` | `timestamp(3)` | yes |  |  |  |
 | `reviewNote` | `text` | yes |  |  |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
+| `organizationId` | `integer` | yes |  | FK → Organization.id, on delete CASCADE | null for the exams and exercises supplied with a book, which every organization shares |
 
 Indexes:
 
 - `Assessment_pkey` primary key (id)
+- `Assessment_organizationId_idx` index (organizationId)
 - `Assessment_moduleId_idx` index (moduleId)
 - `Assessment_lessonId_idx` index (lessonId)
 - `Assessment_authorId_idx` index (authorId)
@@ -428,7 +435,7 @@ A learner's latest and best score on an exercise.
 | `latestScore` | `double precision` | no |  |  |  |
 | `bestScore` | `double precision` | no |  |  |  |
 | `completions` | `integer` | no | `1` |  |  |
-| `updatedAt` | `timestamp(3)` | no |  |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no |  |  | set on every update |
 
 Indexes:
 
@@ -440,9 +447,25 @@ Indexes:
 
 ![Accounts and access physical diagram](data-model/physical-accounts.svg)
 
+#### Organization
+
+A church, school or other body using the site. It owns its people, classrooms and results; one is marked as home and runs the site.
+
+| Column | Type | Null | Default | Key | Note |
+|---|---|---|---|---|---|
+| `id` | `serial` | no |  | PK |  |
+| `name` | `text` | no |  |  |  |
+| `isHome` | `boolean` | no | `false` |  | the organization that runs the site; its Admin is the platform Admin |
+| `nonCommercialUse` | `boolean` | no | `false` |  | may use courses whose licence forbids commercial use |
+| `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
+
+Indexes:
+
+- `Organization_pkey` primary key (id)
+
 #### Learner
 
-Any account: student, teacher, admin, chair, dean or president.
+Any account: student, teacher, admin, chair, dean or president. Belongs to one organization.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
@@ -454,12 +477,14 @@ Any account: student, teacher, admin, chair, dean or president.
 | `role` | `"Role"` | no | `'LEARNER'` |  |  |
 | `createdById` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `mustChangePassword` | `boolean` | no | `false` |  | true while the password is one someone else chose |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete RESTRICT |  |
 
 Indexes:
 
 - `Learner_pkey` primary key (id)
 - `Learner_email_key` unique (email)
 - `Learner_createdById_idx` index (createdById)
+- `Learner_organizationId_idx` index (organizationId)
 
 #### Session
 
@@ -521,7 +546,7 @@ A failed sign-in, kept briefly for rate limiting.
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
 | `id` | `serial` | no |  | PK |  |
-| `key` | `text` | no |  |  | "email:&lt;address&gt;", "ip:&lt;address&gt;" or "account:&lt;id&gt;" |
+| `key` | `text` | no |  |  | "email:<address>", "ip:<address>" or "account:<id>" |
 | `at` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
 
 Indexes:
@@ -560,7 +585,7 @@ The page a learner last had open in a lesson.
 | `learnerId` | `integer` | no |  | FK → Learner.id, on delete CASCADE |  |
 | `lessonId` | `integer` | no |  | FK → Lesson.id, on delete CASCADE |  |
 | `page` | `integer` | no | `1` |  |  |
-| `updatedAt` | `timestamp(3)` | no |  |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no |  |  | set on every update |
 
 Indexes:
 
@@ -584,7 +609,7 @@ A passage a learner marked, with an optional note.
 | `quote` | `text` | no |  |  |  |
 | `note` | `text` | yes |  |  |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no |  |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no |  |  | set on every update |
 
 Indexes:
 
@@ -622,7 +647,7 @@ A learner's note on one page of a lesson.
 | `page` | `integer` | no |  |  |  |
 | `body` | `text` | no |  |  |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no |  |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no |  |  | set on every update |
 
 Indexes:
 
@@ -641,7 +666,7 @@ One run of one course: teacher, roster, dates and final results.
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
 | `id` | `serial` | no |  | PK |  |
-| `code` | `text` | yes |  |  | the classroom ID shown to people, such as ASTR-2701-02 |
+| `code` | `text` | yes |  |  | the classroom ID shown to people, such as ASTR-2701-02; unique within its organization |
 | `name` | `text` | no |  |  |  |
 | `courseId` | `integer` | no |  | FK → Course.id, on delete CASCADE |  |
 | `teacherId` | `integer` | no |  | FK → Learner.id, on delete RESTRICT |  |
@@ -653,11 +678,12 @@ One run of one course: teacher, roster, dates and final results.
 | `closedById` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `finalClassSize` | `integer` | yes |  |  | students on the roster when the classroom was closed |
 | `classAverage` | `double precision` | yes |  |  | end of class average: the mean of the students' end of course averages |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
 
 Indexes:
 
 - `Classroom_pkey` primary key (id)
-- `Classroom_code_key` unique (code)
+- `Classroom_organizationId_code_key` unique (organizationId, code)
 - `Classroom_courseId_idx` index (courseId)
 - `Classroom_teacherId_idx` index (teacherId)
 - `Classroom_closedById_idx` index (closedById)
@@ -717,7 +743,7 @@ Written work a teacher sets from a lesson, with open and due dates.
 | `weight` | `double precision` | no | `1` |  |  |
 | `createdById` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
 
 Indexes:
 
@@ -765,7 +791,7 @@ The teacher-written parts of a classroom's syllabus.
 | `gradingScale` | `text` | no | `''` |  |  |
 | `policies` | `text` | no | `''` |  |  |
 | `publishedAt` | `timestamp(3)` | yes |  |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
 | `updatedById` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 
 Indexes:
@@ -787,7 +813,7 @@ A notice a teacher posts to a classroom.
 | `pinned` | `boolean` | no | `false` |  |  |
 | `authorId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | Set by the app on every update. |
+| `updatedAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  | set on every update |
 
 Indexes:
 
@@ -858,24 +884,24 @@ Indexes:
 
 ![Campus physical diagram](data-model/physical-campus.svg)
 
-#### Department
+#### University
 
-Groups courses. Led by a chair.
+Groups colleges. Top of the roll-up; holds the statements every syllabus carries.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
 | `id` | `serial` | no |  | PK |  |
-| `name` | `text` | no |  |  |  |
-| `headId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
+| `name` | `text` | no |  |  | unique within its organization |
+| `presidentId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `collegeId` | `integer` | yes |  | FK → College.id, on delete SET NULL |  |
+| `syllabusStatements` | `text` | no | `''` |  | statements every syllabus in this university carries |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
 
 Indexes:
 
-- `Department_pkey` primary key (id)
-- `Department_name_key` unique (name)
-- `Department_headId_idx` index (headId)
-- `Department_collegeId_idx` index (collegeId)
+- `University_pkey` primary key (id)
+- `University_organizationId_name_key` unique (organizationId, name)
+- `University_presidentId_idx` index (presidentId)
 
 #### College
 
@@ -884,35 +910,54 @@ Groups departments. Led by a dean.
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
 | `id` | `serial` | no |  | PK |  |
-| `name` | `text` | no |  |  |  |
+| `name` | `text` | no |  |  | unique within its organization |
 | `deanId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
 | `universityId` | `integer` | yes |  | FK → University.id, on delete SET NULL |  |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
 
 Indexes:
 
 - `College_pkey` primary key (id)
-- `College_name_key` unique (name)
+- `College_organizationId_name_key` unique (organizationId, name)
 - `College_deanId_idx` index (deanId)
 - `College_universityId_idx` index (universityId)
 
-#### University
+#### Department
 
-Groups colleges. Top of the roll-up; holds the statements every syllabus carries.
+Groups courses within one organization. Led by a chair.
 
 | Column | Type | Null | Default | Key | Note |
 |---|---|---|---|---|---|
 | `id` | `serial` | no |  | PK |  |
-| `name` | `text` | no |  |  |  |
-| `presidentId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
+| `name` | `text` | no |  |  | unique within its organization |
+| `headId` | `integer` | yes |  | FK → Learner.id, on delete SET NULL |  |
 | `createdAt` | `timestamp(3)` | no | `CURRENT_TIMESTAMP` |  |  |
-| `syllabusStatements` | `text` | no | `''` |  | statements every syllabus in this university carries |
+| `collegeId` | `integer` | yes |  | FK → College.id, on delete SET NULL |  |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
 
 Indexes:
 
-- `University_pkey` primary key (id)
-- `University_name_key` unique (name)
-- `University_presidentId_idx` index (presidentId)
+- `Department_pkey` primary key (id)
+- `Department_organizationId_name_key` unique (organizationId, name)
+- `Department_headId_idx` index (headId)
+- `Department_collegeId_idx` index (collegeId)
+
+#### DepartmentCourse
+
+A course's place in one of an organization's departments. Each organization files a course at most once.
+
+| Column | Type | Null | Default | Key | Note |
+|---|---|---|---|---|---|
+| `departmentId` | `integer` | no |  | PK; FK → Department.id, on delete CASCADE |  |
+| `courseId` | `integer` | no |  | PK; FK → Course.id, on delete CASCADE |  |
+| `organizationId` | `integer` | no |  | FK → Organization.id, on delete CASCADE |  |
+
+Indexes:
+
+- `DepartmentCourse_pkey` primary key (departmentId, courseId)
+- `DepartmentCourse_organizationId_courseId_key` unique (organizationId, courseId)
+- `DepartmentCourse_courseId_idx` index (courseId)
 
 ## Enum types
 
@@ -926,7 +971,11 @@ Indexes:
 
 ## Findings
 
-1. **Every foreign key column is indexed.** Each one leads a unique index or has an index of its own.
-2. **ForumThread.moduleId allows NULL.** The Forum form requires a chapter, but the database still accepts a thread without one.
-3. **A classroom reaches its department only through its course.** There is no Classroom to Department key, so department, college and university roll-ups always join through Course.
-4. **Deleting a Question or Choice is blocked once any Response uses it** (on delete RESTRICT), which protects exam history. Deleting a Course cascades to its classrooms and their results.
+1. **Every foreign key column is indexed.** Each one leads a unique index, is the first column of the primary key, or has an index of its own.
+2. **Organizations are kept apart by the application, not by the database.** Seven tables carry `organizationId` and the rest reach it through a parent. The filter in `lib/db.ts` adds the organization to every query; PostgreSQL row-level security is not used, so a query written outside that filter is not narrowed.
+3. **An email address is unique across the whole site** (`Learner_email_key`), not within an organization, so one address cannot hold accounts in two organizations.
+4. **Assessment.organizationId allows NULL on purpose.** An empty value marks an exam or exercise supplied with a book, which every organization sees.
+5. **ForumThread.moduleId allows NULL.** The Forum form requires a chapter, but the database still accepts a thread without one.
+6. **A classroom reaches its department through DepartmentCourse.** There is no Classroom to Department key: department, college and university roll-ups join through the course, using the row that files the course for the classroom's own organization.
+7. **Deleting a Question or Choice is blocked once any Response uses it** (on delete RESTRICT), which protects exam history. Deleting a Course cascades to its classrooms and their results. Deleting an Organization is blocked while it has accounts (Learner.organizationId is RESTRICT).
+8. **Course.nonCommercial and Organization.nonCommercialUse work as a pair.** A marked course is hidden from an organization whose switch is off; this too is enforced in `lib/db.ts`.

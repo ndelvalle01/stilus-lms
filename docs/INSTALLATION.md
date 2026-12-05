@@ -959,6 +959,7 @@ All scripts run from `/data/openstax-lms/app`.
 | `npx tsx scripts/create-organization.ts` | Add an organization, such as a church, with an Admin account of its own. |
 | `TENANCY_TEST=1 npx tsx scripts/test-licences.ts` | On a test database only: prove that marked courses are hidden from an organization that is switched off. |
 | `TENANCY_TEST=1 npx tsx scripts/test-tenancy.ts` | On a test database only: prove that one organization cannot read or change another's rows. |
+| `python3 scripts/build-data-model.py` | Redraw `docs/DATA-MODEL.md`, its diagrams and the browsable `docs/data-model/index.html` from the schema. Run it after any change to the schema. |
 | `npx tsx scripts/check-tenancy.ts` | Confirm that every table is shared or placed under an organization. Run it after changing the schema. |
 | `npx tsx scripts/setup-kjv-campus.ts` | Set the Bible courses out as a university, two colleges and eight departments, with a classroom for each course. |
 | `npx tsx scripts/import-kjv.ts` | Bring in, or put right, the Bible courses, their units and their lesson plans. |
