@@ -269,6 +269,19 @@ export const prisma = system.$extends({
         } else if (filter && FILTERED.has(operation)) {
           next.where = next.where ? { AND: [next.where, filter] } : filter;
         }
+        // With the organization filter added, the database no longer runs "save or
+        // update" as one step, so two requests saving the same new row at the same
+        // instant can both try to add it. The loser is tried again and updates the
+        // row the winner added.
+        if (operation === "upsert") {
+          for (let attempt = 0; ; attempt++) {
+            try {
+              return await query(next);
+            } catch (error) {
+              if (attempt >= 2 || (error as { code?: string }).code !== "P2002") throw error;
+            }
+          }
+        }
         return query(next);
       },
     },

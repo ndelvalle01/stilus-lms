@@ -123,11 +123,9 @@ async function LessonView({ params, searchParams }: Props) {
       create: { ...mine, page },
     });
     if (isLastPage) {
-      const already = await prisma.lessonProgress.findUnique({ where: { learnerId_lessonId: mine } });
-      if (!already) {
-        await prisma.lessonProgress.create({ data: mine });
-        justCompleted = true;
-      }
+      // One step, so two requests finishing the lesson together cannot both add the row.
+      const added = await prisma.lessonProgress.createMany({ data: [mine], skipDuplicates: true });
+      justCompleted = added.count === 1;
     }
   }
   const [highlights, bookmark] = mine
