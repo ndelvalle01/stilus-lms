@@ -3,6 +3,7 @@ import { Crimson_Text, DM_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import SiteHeader from "./SiteHeader";
 import Toaster from "./Toaster";
 import { THEME_IDS, THEME_KEY } from "./theme-list";
+import { PLATFORM_OWNER } from "@/lib/site";
 import "./globals.css";
 
 // One font family per theme. Only the fonts the chosen theme uses are downloaded.
@@ -20,7 +21,11 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 
 export const metadata: Metadata = {
   title: "Stilus LMS",
-  description: "Courses built on OpenStax textbooks",
+  description: `Online courses and Bible study from ${PLATFORM_OWNER}`,
+  applicationName: "Stilus LMS",
+  authors: [{ name: PLATFORM_OWNER }],
+  creator: PLATFORM_OWNER,
+  publisher: PLATFORM_OWNER,
 };
 
 // Runs before the page is painted, so the saved theme, lesson text size and

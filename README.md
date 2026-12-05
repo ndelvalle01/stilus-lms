@@ -2,7 +2,7 @@
 
 Stilus LMS turns OpenStax textbooks into self-paced courses. It reads a book's source repository, converts each section to a web lesson, and adds exams, practice questions, classrooms and progress tracking around it.
 
-It is a personal, non-commercial project by Nelson Del Valle (delvacomm, LLC). It is not affiliated with or endorsed by OpenStax or Rice University.
+It is a personal, non-commercial project by Nelson Del Valle (Stilus Technologies LLC). It is not affiliated with or endorsed by OpenStax or Rice University.
 
 ## What it does
 

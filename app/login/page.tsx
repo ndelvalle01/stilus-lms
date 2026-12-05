@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { login } from "@/app/account/actions";
 import Banner from "@/app/Banner";
 import { LOCK_MINUTES } from "@/lib/ratelimit";
+import { PLATFORM_OWNER } from "@/lib/site";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
@@ -50,6 +51,9 @@ export default function Page({ searchParams }: Props) {
           <p className="mt-6 text-sm">
             Accounts are created by a teacher or the Admin. Ask them if you need one, or if you have
             forgotten your password.
+          </p>
+          <p className="mt-4 border-t border-line pt-4 text-xs text-muted">
+            Stilus LMS is a product of {PLATFORM_OWNER}.
           </p>
         </main>
       </div>

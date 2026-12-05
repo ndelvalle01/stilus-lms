@@ -8,7 +8,7 @@ Nov 29, 2026 · Nelson Del Valle
 
 This guide takes a reviewer from an empty Linux machine to a running copy of Stilus LMS with courses, exams and practice sets loaded. It is written for the OpenStax team at Rice University, to support a technical review of the code.
 
-Stilus LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). The platform is active: it went live on DigitalOcean on 4 December 2026, on one application droplet with a managed PostgreSQL database, and a second copy runs on the author's workstation, where changes are installed first. It has not yet carried many users at once, and the section "Review notes" lists what stands between this code and a large-scale deployment.
+Stilus LMS is a personal, non-commercial project built by Nelson Del Valle (Stilus Technologies LLC). The platform is active: it went live on DigitalOcean on 4 December 2026, on one application droplet with a managed PostgreSQL database, and a second copy runs on the author's workstation, where changes are installed first. It has not yet carried many users at once, and the section "Review notes" lists what stands between this code and a large-scale deployment.
 
 Every command below was run on the author's machine during development, but the sequence as a whole has not yet been rehearsed on a second, clean machine. Treat a failure on a fresh install as a defect in this guide and report it.
 
@@ -881,7 +881,7 @@ Stilus LMS follows the same structure as OpenStax's own projects: the software i
 
 | Material | Owner | Terms | How the platform handles it |
 | --- | --- | --- | --- |
-| Platform code and design | delvacomm, LLC | AGPL 3.0 (version 3 only, not "or later"). | A `LICENSE` file at the top of the repository, `AGPL-3.0-only` in `package.json`, a notice at the top of every page, and a **License** tab with the full text and a link to the source repository. |
+| Platform code and design | Stilus Technologies LLC | AGPL 3.0 (version 3 only, not "or later"). | A `LICENSE` file at the top of the repository, `AGPL-3.0-only` in `package.json`, a notice at the top of every page, and a **License** tab with the full text and a link to the source repository. |
 | Textbook content | OpenStax, Rice University | Creative Commons, set per book: CC BY 4.0 for some, CC BY-NC-SA 4.0 for others. | Each course stores its book's license. Every lesson page ends with an attribution line naming the book, OpenStax, the license and the openstax.org address, and states that the text was converted to HTML. |
 | Question-bank content | Rice University | The bank's [copyright page](https://exercises.openstax.org/copyright) says many questions carry a Creative Commons Attribution license and that each question has its own details. | Each generated file carries a credit line to OpenStax Exercises and Rice University. Only questions whose answers the bank already publishes are used. |
 

@@ -1,6 +1,6 @@
 // Facts about this installation that appear on the License page and in the top bar.
 
-export const PLATFORM_OWNER = "delvacomm, LLC";
+export const PLATFORM_OWNER = "Stilus Technologies LLC";
 export const PLATFORM_YEAR = 2026; // year the platform was first published
 
 // Where the platform's source code can be obtained. The AGPL asks that people who
