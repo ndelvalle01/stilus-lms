@@ -8,7 +8,7 @@ Nov 29, 2026 · Nelson Del Valle
 
 This guide takes a reviewer from an empty Linux machine to a running copy of Stilus LMS with courses, exams and practice sets loaded. It is written for the OpenStax team at Rice University, to support a technical review of the code.
 
-Stilus LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). It has run on one workstation for one learner. It has not been run as a public service, and the section "Review notes" lists what stands between this code and a wider deployment.
+Stilus LMS is a personal, non-commercial project built by Nelson Del Valle (delvacomm, LLC). The platform is active: it went live on DigitalOcean on 4 December 2026, on one application droplet with a managed PostgreSQL database, and a second copy runs on the author's workstation, where changes are installed first. It has not yet carried many users at once, and the section "Review notes" lists what stands between this code and a large-scale deployment.
 
 Every command below was run on the author's machine during development, but the sequence as a whole has not yet been rehearsed on a second, clean machine. Treat a failure on a fresh install as a defect in this guide and report it.
 
@@ -896,12 +896,12 @@ Points for Rice to decide or confirm:
 
 ## Review notes
 
-The code is ready for a technical review; it is not ready for public or large-scale deployment, and the gaps below are the reasons.
+The code is ready for a technical review and has been in public use since the DigitalOcean launch. It is not ready for large-scale deployment, and the gaps below are the reasons.
 
 | Area | Current state | Needed before wider deployment |
 | --- | --- | --- |
-| Run mode | Runs with `npm run dev` or as a production build under systemd on a home network, over plain HTTP with the Secure cookie flag switched off (see "Run the production build"). | For anything beyond a home network: a reverse proxy with HTTPS, the `.env.production` override removed, and security response headers. |
-| Scale | One machine, a handful of test accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
+| Run mode | The public copy runs as a production build under systemd on a DigitalOcean droplet. The author's workstation copy runs with `npm run dev` or as a production build under systemd on a home network, over plain HTTP with the Secure cookie flag switched off (see "Run the production build"). | For anything beyond a home network: a reverse proxy with HTTPS, the `.env.production` override removed, and security response headers. |
+| Scale | One application droplet and a managed PostgreSQL database, with a handful of accounts. No load testing. | Load tests, connection pooling, a hosted or replicated database. |
 | Sign-in | Written for this project: scrypt password hashes, a 30-day session cookie (HTTP-only, SameSite Lax, Secure in production). A password set by someone else is temporary and must be replaced at the next sign-in; people change their own on a My account page. Five wrong passwords for one email in 15 minutes lock that email for 15 minutes. | An independent security review. There is no reset by email, email verification, two-step sign-in or single sign-on. The per-address sign-in limit only works behind a reverse proxy. No security response headers are set. |
 | Roles and access | Admin, Teacher and Student, with an editable entitlements table and per-course assignment. Checks are made on each page and server action. | An independent review of the access checks. The author's own pass over every route found and fixed six gaps, listed under Passwords and sign-in limits. Also an audit log of administrative actions and account deletion. |
 | Lesson images | Served only to signed-in people, with headers that stop an image file running scripts. They are not limited to the courses a person has. | Decide whether media should follow course access. |
