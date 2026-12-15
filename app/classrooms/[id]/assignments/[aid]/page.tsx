@@ -8,6 +8,9 @@ import Banner from "@/app/Banner";
 import RichText from "@/app/RichText";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { classroomView } from "@/app/classrooms/view";
+import RubricView from "@/app/assignments/RubricView";
+import { MAX_COMMENT, rubricLocked } from "@/lib/rubrics";
+import RubricEditor from "./RubricEditor";
 import { deleteAssignment, gradeWork, returnWork, updateAssignment } from "../actions";
 
 type Props = {
@@ -25,7 +28,22 @@ async function Assignment({ params, searchParams }: Props) {
         where: { id: assignmentId, classroomId: classroom.id },
         include: {
           lesson: { select: { id: true, title: true, position: true, module: { select: { position: true, title: true, courseId: true } } } },
-          work: { include: { learner: { select: { id: true, name: true, email: true } }, gradedBy: { select: { name: true } } } },
+          work: {
+            include: {
+              learner: { select: { id: true, name: true, email: true } },
+              gradedBy: { select: { name: true } },
+              rubricScores: { select: { criterionId: true, levelId: true, comment: true } },
+            },
+          },
+          rubric: {
+            orderBy: { position: "asc" },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              levels: { orderBy: { position: "asc" }, select: { id: true, label: true, description: true, points: true } },
+            },
+          },
         },
       })
     : null;
@@ -48,6 +66,8 @@ async function Assignment({ params, searchParams }: Props) {
   const scores = work.map((w) => w.score).filter((s): s is number => s !== null);
   const waiting = work.filter((w) => w.submittedAt !== null && w.score === null).length;
   const lesson = assignment.lesson;
+  const rubric = assignment.rubric;
+  const locked = rubric.length > 0 && (await rubricLocked(assignment.id));
 
   return (
     <>
@@ -81,6 +101,10 @@ async function Assignment({ params, searchParams }: Props) {
           </p>
         </section>
 
+        {(rubric.length > 0 || mayEdit) && (
+          <RubricEditor classroomId={classroom.id} assignmentId={assignment.id} criteria={rubric} mayEdit={mayEdit} locked={locked} />
+        )}
+
         <section aria-labelledby="work-heading" className="space-y-4">
           <h2 id="work-heading" className="text-xl font-bold">Students&rsquo; work</h2>
           {work.map((w) => {
@@ -112,12 +136,54 @@ async function Assignment({ params, searchParams }: Props) {
                     {w.gradedBy ? ` by ${w.gradedBy.name}` : ""}
                   </p>
                 )}
+                {!mayEdit && w.score !== null && rubric.length > 0 && w.rubricScores.length > 0 && (
+                  <div className="mt-3">
+                    <RubricView criteria={rubric} picks={w.rubricScores} />
+                  </div>
+                )}
                 {mayEdit ? (
                   <div className="mt-4 flex flex-wrap items-end gap-3">
                     <form action={gradeWork} className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
                       <input type="hidden" name="classroomId" value={classroom.id} />
                       <input type="hidden" name="assignmentId" value={assignment.id} />
                       <input type="hidden" name="learnerId" value={w.learnerId} />
+                      {rubric.length > 0 ? (
+                        <div className="w-full space-y-3">
+                          {rubric.map((c) => {
+                            const pick = w.rubricScores.find((p) => p.criterionId === c.id);
+                            return (
+                              <fieldset key={c.id} className="rounded border border-line p-3">
+                                <legend className="px-1 text-sm font-semibold">{c.title}</legend>
+                                {c.description && <p className="text-xs text-muted">{c.description}</p>}
+                                <div className="mt-2 grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+                                  {c.levels.map((l) => (
+                                    <label
+                                      key={l.id}
+                                      className="ui-choice flex cursor-pointer flex-col px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent-soft"
+                                    >
+                                      <span className="flex items-center gap-2">
+                                        <input type="radio" name={`level-${c.id}`} value={l.id} required defaultChecked={pick?.levelId === l.id} />
+                                        <span className="font-semibold">{l.label}</span>
+                                        <span className="text-xs text-muted">{l.points} pt</span>
+                                      </span>
+                                      {l.description && <span className="mt-1 text-xs text-muted">{l.description}</span>}
+                                    </label>
+                                  ))}
+                                </div>
+                                <input
+                                  name={`comment-${c.id}`}
+                                  maxLength={MAX_COMMENT}
+                                  defaultValue={pick?.comment ?? ""}
+                                  placeholder="Comment on this criterion (optional)"
+                                  aria-label={`Comment on ${c.title} for ${w.learner.name}`}
+                                  className="ui-input mt-2 text-sm"
+                                />
+                              </fieldset>
+                            );
+                          })}
+                          <p className="text-xs text-muted">The grade is worked out from the levels you pick.</p>
+                        </div>
+                      ) : (
                       <label className="block text-sm">
                         <span className="ui-label">Grade (%)</span>
                         <input
@@ -132,6 +198,7 @@ async function Assignment({ params, searchParams }: Props) {
                           aria-label={`Grade for ${w.learner.name}, percent`}
                         />
                       </label>
+                      )}
                       <label className="block min-w-0 flex-1 text-sm">
                         <span className="ui-label">Feedback for the student</span>
                         <textarea

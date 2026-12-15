@@ -130,7 +130,7 @@ async function Assignments({ params, searchParams }: Props) {
             <h2 id="new-heading" className="text-xl font-bold">Set an assignment</h2>
             <p className="mt-1 text-sm text-muted">
               Choose the lesson it comes from, write what the student should do, and tick who it is for. Students
-              type their answer on the site and you grade it as a percent.
+              type their answer on the site and you grade it as a percent, or with a rubric.
             </p>
             {classroom.students.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Register students on the Roster page first.</p>
@@ -188,6 +188,15 @@ async function Assignments({ params, searchParams }: Props) {
                     ))}
                   </div>
                 </fieldset>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="rubric" className="mt-1" />
+                  <span>
+                    Grade with a rubric
+                    <span className="block text-xs text-muted">
+                      After you set it, you are taken to the assignment&rsquo;s rubric to add its criteria. You can also add a rubric later.
+                    </span>
+                  </span>
+                </label>
                 <button className="ui-btn">Set assignment</button>
               </form>
             )}

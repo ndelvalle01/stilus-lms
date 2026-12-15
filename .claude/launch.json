@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "stilus-dev",
+      "runtimeExecutable": "/home/ndelvalle/.nvm/versions/node/v26.15.0/bin/npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "env": { "PATH": "/home/ndelvalle/.nvm/versions/node/v26.15.0/bin:/usr/bin:/bin" }
+    }
+  ]
+}

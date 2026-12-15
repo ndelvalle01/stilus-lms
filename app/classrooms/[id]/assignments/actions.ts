@@ -7,6 +7,7 @@ import { can, type Action } from "@/lib/entitlements";
 import { ownClassrooms } from "@/lib/classrooms";
 import { MAX_WEIGHT } from "@/lib/gradebook";
 import { MAX_FEEDBACK, MAX_INSTRUCTIONS, MAX_TITLE, parseMoment } from "@/lib/assignments";
+import { MAX_COMMENT, MAX_CRITERIA, parseCriterion, rubricLocked, rubricPercent } from "@/lib/rubrics";
 
 const text = (v: FormDataEntryValue | null, max: number) => String(v ?? "").replace(/\r\n/g, "\n").trim().slice(0, max);
 
@@ -80,11 +81,11 @@ export async function createAssignment(formData: FormData) {
       work: { create: d.students.map((learnerId) => ({ learnerId })) },
     },
   });
-  done(
-    `${list}/${assignment.id}`,
-    "ok",
-    `Assignment set for ${d.students.length} ${d.students.length === 1 ? "student" : "students"}.`
-  );
+  const set = `Assignment set for ${d.students.length} ${d.students.length === 1 ? "student" : "students"}.`;
+  // Ticked "Grade with a rubric": go straight to the rubric builder.
+  if (formData.get("rubric") === "on")
+    redirect(`${list}/${assignment.id}?ok=${encodeURIComponent(`${set} Now add the rubric's criteria.`)}#rubric`);
+  done(`${list}/${assignment.id}`, "ok", set);
 }
 
 // Changes an assignment's wording, dates, weight or who it is assigned to. A
@@ -121,24 +122,140 @@ export async function deleteAssignment(formData: FormData) {
   done(list, "ok", `Deleted “${assignment.title}” with its students' work and grades.`);
 }
 
-// Records the teacher's grade, a percent from 0 to 100, and any feedback for one student.
+// Records the teacher's grade and any feedback for one student. Without a
+// rubric the grade is a percent from 0 to 100 typed by the teacher; with one,
+// the teacher picks a level for every criterion and the percent is worked out.
 export async function gradeWork(formData: FormData) {
   const { me, classroom, list } = await gate(formData);
   const assignment = await assignmentOf(formData, classroom.id, list);
   const learnerId = Number(formData.get("learnerId"));
   const path = `${list}/${assignment.id}`;
-  const back = (kind: "ok" | "error", message: string): never => done(path, kind, message);
+  const back: (kind: "ok" | "error", message: string) => never = (kind, message) =>
+    redirect(`${path}?${kind}=${encodeURIComponent(message)}#work-${learnerId}`);
   if (!assignment.work.some((w) => w.learnerId === learnerId)) back("error", "That student is not assigned this work.");
-  const raw = String(formData.get("score") ?? "").trim();
-  const score = Number(raw);
-  if (raw === "" || !Number.isFinite(score) || score < 0 || score > 100) back("error", "The grade must be a number from 0 to 100.");
   const feedback = text(formData.get("feedback"), MAX_FEEDBACK) || null;
-  const row = await prisma.assignmentWork.update({
-    where: { assignmentId_learnerId: { assignmentId: assignment.id, learnerId } },
-    data: { score: Math.round(score * 10) / 10, feedback, gradedAt: new Date(), gradedById: me.id },
-    select: { learner: { select: { name: true } } },
+  const criteria = await prisma.rubricCriterion.findMany({
+    where: { assignmentId: assignment.id },
+    orderBy: { position: "asc" },
+    select: { id: true, title: true, levels: { select: { id: true, points: true } } },
   });
-  redirect(`${path}?ok=${encodeURIComponent(`Graded ${row.learner.name}: ${Math.round(score * 10) / 10}%.`)}#work-${learnerId}`);
+
+  let score: number;
+  let picks: { criterionId: number; levelId: number; comment: string | null }[] = [];
+  if (criteria.length > 0) {
+    const picked = new Map(criteria.map((c) => [c.id, Number(formData.get(`level-${c.id}`))]));
+    const missing = criteria.find((c) => !c.levels.some((l) => l.id === picked.get(c.id)));
+    if (missing) back("error", `Pick a level for “${missing.title}”.`);
+    const percent = rubricPercent(criteria, picked);
+    if (percent === null) back("error", "This rubric cannot be scored. Check that its criteria have levels worth points.");
+    score = percent;
+    picks = criteria.map((c) => ({
+      criterionId: c.id,
+      levelId: picked.get(c.id)!,
+      comment: text(formData.get(`comment-${c.id}`), MAX_COMMENT) || null,
+    }));
+  } else {
+    const raw = String(formData.get("score") ?? "").trim();
+    score = Number(raw);
+    if (raw === "" || !Number.isFinite(score) || score < 0 || score > 100) back("error", "The grade must be a number from 0 to 100.");
+    score = Math.round(score * 10) / 10;
+  }
+
+  const where = { assignmentId_learnerId: { assignmentId: assignment.id, learnerId } };
+  const work = await prisma.assignmentWork.findUniqueOrThrow({ where, select: { id: true } });
+  const [row] = await prisma.$transaction([
+    prisma.assignmentWork.update({
+      where,
+      data: { score, feedback, gradedAt: new Date(), gradedById: me.id },
+      select: { learner: { select: { name: true } } },
+    }),
+    // A rubric grade replaces any earlier picks; a typed grade keeps none.
+    prisma.rubricScore.deleteMany({ where: { workId: work.id } }),
+    prisma.rubricScore.createMany({ data: picks.map((p) => ({ ...p, workId: work.id })) }),
+  ]);
+  back("ok", `Graded ${row.learner.name}: ${score}%.`);
+}
+
+// Adds a criterion to an assignment's rubric, or changes one, with its levels.
+export async function saveCriterion(formData: FormData) {
+  const { classroom, list } = await gate(formData);
+  const assignment = await assignmentOf(formData, classroom.id, list);
+  const path = `${list}/${assignment.id}`;
+  const back: (kind: "ok" | "error", message: string) => never = (kind, message) =>
+    redirect(`${path}?${kind}=${encodeURIComponent(message)}#rubric`);
+  if (await rubricLocked(assignment.id))
+    back("error", "Work has already been graded with this rubric, so its criteria and points can no longer change.");
+  const c = parseCriterion(formData);
+  if (typeof c === "string") back("error", c);
+  const levels = c.levels.map((l, i) => ({ ...l, position: i + 1 }));
+  const raw = formData.get("criterionId");
+
+  if (raw) {
+    const criterionId = Number(raw);
+    const criterion = Number.isInteger(criterionId)
+      ? await prisma.rubricCriterion.findFirst({ where: { id: criterionId, assignmentId: assignment.id }, select: { id: true } })
+      : null;
+    if (!criterion) back("error", "That criterion no longer exists.");
+    // The levels are written afresh; picks made with the old ones, on work
+    // that was returned ungraded, go with them.
+    await prisma.$transaction([
+      prisma.rubricLevel.deleteMany({ where: { criterionId: criterion.id } }),
+      prisma.rubricCriterion.update({
+        where: { id: criterion.id },
+        data: { title: c.title, description: c.description, levels: { create: levels } },
+      }),
+    ]);
+    back("ok", `Saved “${c.title}”.`);
+  }
+
+  const count = await prisma.rubricCriterion.count({ where: { assignmentId: assignment.id } });
+  if (count >= MAX_CRITERIA) back("error", `A rubric can have at most ${MAX_CRITERIA} criteria.`);
+  const last = await prisma.rubricCriterion.aggregate({ where: { assignmentId: assignment.id }, _max: { position: true } });
+  await prisma.rubricCriterion.create({
+    data: {
+      assignmentId: assignment.id,
+      position: (last._max.position ?? 0) + 1,
+      title: c.title,
+      description: c.description,
+      levels: { create: levels },
+    },
+  });
+  back("ok", count === 0 ? `Rubric started with “${c.title}”. Grades for this assignment now come from the rubric.` : `Added “${c.title}” to the rubric.`);
+}
+
+// Removes a criterion from an assignment's rubric. Removing the last one
+// takes the rubric away, and grades are typed as a percent again.
+export async function deleteCriterion(formData: FormData) {
+  const { classroom, list } = await gate(formData);
+  const assignment = await assignmentOf(formData, classroom.id, list);
+  const path = `${list}/${assignment.id}`;
+  const back: (kind: "ok" | "error", message: string) => never = (kind, message) =>
+    redirect(`${path}?${kind}=${encodeURIComponent(message)}#rubric`);
+  if (await rubricLocked(assignment.id))
+    back("error", "Work has already been graded with this rubric, so its criteria can no longer be removed.");
+  const criterionId = Number(formData.get("criterionId"));
+  const criterion = Number.isInteger(criterionId)
+    ? await prisma.rubricCriterion.findFirst({ where: { id: criterionId, assignmentId: assignment.id }, select: { id: true, title: true } })
+    : null;
+  if (!criterion) back("error", "That criterion no longer exists.");
+  await prisma.rubricCriterion.delete({ where: { id: criterion.id } });
+  const rest = await prisma.rubricCriterion.findMany({ where: { assignmentId: assignment.id }, orderBy: { position: "asc" }, select: { id: true } });
+  await prisma.$transaction(rest.map((r, i) => prisma.rubricCriterion.update({ where: { id: r.id }, data: { position: i + 1 } })));
+  back("ok", rest.length === 0 ? `Removed “${criterion.title}”. This assignment no longer has a rubric.` : `Removed “${criterion.title}”.`);
+}
+
+// Moves a criterion one place up or down the rubric. The order changes no grade.
+export async function moveCriterion(formData: FormData) {
+  const { classroom, list } = await gate(formData);
+  const assignment = await assignmentOf(formData, classroom.id, list);
+  const path = `${list}/${assignment.id}#rubric`;
+  const criteria = await prisma.rubricCriterion.findMany({ where: { assignmentId: assignment.id }, orderBy: { position: "asc" }, select: { id: true } });
+  const at = criteria.findIndex((c) => c.id === Number(formData.get("criterionId")));
+  const to = at + (formData.get("direction") === "up" ? -1 : 1);
+  if (at < 0 || to < 0 || to >= criteria.length) redirect(path);
+  [criteria[at], criteria[to]] = [criteria[to], criteria[at]];
+  await prisma.$transaction(criteria.map((c, i) => prisma.rubricCriterion.update({ where: { id: c.id }, data: { position: i + 1 } })));
+  redirect(path);
 }
 
 // Takes a grade back so the student can change their answer and hand it in again. The feedback stays.
