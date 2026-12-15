@@ -4,7 +4,7 @@ Logical and physical models of the Stilus LMS database. Both are generated from 
 
 | Baseline | Migrations | Tables | Columns | Foreign keys | Enum types | Engine |
 |---|---|---|---|---|---|---|
-| non_commercial_courses migration, 5 Dec 2026 | 26 | 36 | 257 | 73 | 5 | PostgreSQL via Prisma 7 |
+| non_commercial_courses migration, 5 Dec 2026 | 27 | 39 | 273 | 78 | 5 | PostgreSQL via Prisma 7 |
 
 © 2026 Stilus Technologies LLC. Data model design. Distributed with Stilus LMS under the GNU AGPL 3.0. Each diagram carries the same notice.
 
@@ -19,7 +19,7 @@ A browsable copy of both models on one page is in [`data-model/index.html`](data
 
 ## Logical data model
 
-The logical model names the things Stilus keeps track of and how they relate, without database detail. The 36 entities fall into six subject areas.
+The logical model names the things Stilus keeps track of and how they relate, without database detail. The 39 entities fall into six subject areas.
 
 ![Six subject areas and the foreign keys that cross between them](data-model/subject-areas.svg)
 
@@ -89,7 +89,7 @@ What each learner does inside a lesson: progress, place, highlights, bookmarks a
 
 ### Classroom
 
-One run of one course: roster, gradebook weights, assignments, syllabus, announcements and forum.
+One run of one course: roster, gradebook weights, assignments and their rubrics, syllabus, announcements and forum.
 
 ![Classroom logical diagram](data-model/logical-classroom.svg)
 
@@ -100,6 +100,9 @@ One run of one course: roster, gradebook weights, assignments, syllabus, announc
 | Classroom Exam Weight | How much one exam counts toward the grade in one classroom. |
 | Assignment | Written work a teacher sets from a lesson, with open and due dates. |
 | Assignment Work | One student's answer to an assignment, with grade and feedback. |
+| Rubric Criterion | One thing an assignment's rubric judges, in order. |
+| Rubric Level | One scoring level of a rubric criterion, with its points. |
+| Rubric Score | The level a teacher gave one criterion when grading one student's work. |
 | Syllabus | The teacher-written parts of a classroom's syllabus. |
 | Announcement | A notice a teacher posts to a classroom. |
 | Forum Thread | A topic in a classroom's forum, which may be tagged to a chapter. |
@@ -174,6 +177,11 @@ Each organization's roll-up above a course: department, college, university.
 | Assignment | collects | Assignment Work | one to zero or many | Classroom |
 | Learner | hands in | Assignment Work | one to zero or many | Classroom |
 | Learner | grades | Assignment Work | zero or one to zero or many | Classroom |
+| Assignment | is graded by | Rubric Criterion | one to zero or many | Classroom |
+| Rubric Criterion | is scored in | Rubric Level | one to zero or many | Classroom |
+| Assignment Work | is scored by | Rubric Score | one to zero or many | Classroom |
+| Rubric Criterion | is given for | Rubric Score | one to zero or many | Classroom |
+| Rubric Level | is picked in | Rubric Score | one to zero or many | Classroom |
 | Classroom | publishes | Syllabus | one to zero or one | Classroom |
 | Learner | edits | Syllabus | zero or one to zero or many | Classroom |
 | Classroom | posts | Announcement | one to zero or many | Classroom |
@@ -774,6 +782,60 @@ Indexes:
 - `AssignmentWork_assignmentId_learnerId_key` unique (assignmentId, learnerId)
 - `AssignmentWork_learnerId_idx` index (learnerId)
 - `AssignmentWork_gradedById_idx` index (gradedById)
+
+#### RubricCriterion
+
+One thing an assignment's rubric judges, in order.
+
+| Column | Type | Null | Default | Key | Note |
+|---|---|---|---|---|---|
+| `id` | `serial` | no |  | PK |  |
+| `assignmentId` | `integer` | no |  | FK → Assignment.id, on delete CASCADE |  |
+| `position` | `integer` | no |  |  | order on the page, from 1 |
+| `title` | `text` | no |  |  |  |
+| `description` | `text` | no | `''` |  |  |
+
+Indexes:
+
+- `RubricCriterion_pkey` primary key (id)
+- `RubricCriterion_assignmentId_idx` index (assignmentId)
+
+#### RubricLevel
+
+One scoring level of a rubric criterion, with its points.
+
+| Column | Type | Null | Default | Key | Note |
+|---|---|---|---|---|---|
+| `id` | `serial` | no |  | PK |  |
+| `criterionId` | `integer` | no |  | FK → RubricCriterion.id, on delete CASCADE |  |
+| `position` | `integer` | no |  |  | order on the page, from 1 |
+| `label` | `text` | no |  |  |  |
+| `description` | `text` | no | `''` |  |  |
+| `points` | `double precision` | no |  |  |  |
+
+Indexes:
+
+- `RubricLevel_pkey` primary key (id)
+- `RubricLevel_criterionId_idx` index (criterionId)
+
+#### RubricScore
+
+The level a teacher gave one criterion when grading one student's work.
+
+| Column | Type | Null | Default | Key | Note |
+|---|---|---|---|---|---|
+| `id` | `serial` | no |  | PK |  |
+| `workId` | `integer` | no |  | FK → AssignmentWork.id, on delete CASCADE |  |
+| `criterionId` | `integer` | no |  | FK → RubricCriterion.id, on delete CASCADE |  |
+| `levelId` | `integer` | no |  | FK → RubricLevel.id, on delete CASCADE |  |
+| `comment` | `text` | yes |  |  |  |
+
+Indexes:
+
+- `RubricScore_pkey` primary key (id)
+- `RubricScore_workId_criterionId_key` unique (workId, criterionId)
+- `RubricScore_criterionId_idx` index (criterionId)
+- `RubricScore_levelId_idx` index (levelId)
 
 #### Syllabus
 

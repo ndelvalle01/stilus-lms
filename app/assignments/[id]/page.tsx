@@ -8,6 +8,7 @@ import Banner from "@/app/Banner";
 import RichText from "@/app/RichText";
 import { PanelsSkeleton } from "@/app/Skeletons";
 import { saveWork } from "../actions";
+import RubricView from "../RubricView";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> };
 
@@ -20,8 +21,18 @@ async function MyAssignment({ params, searchParams }: Props) {
     // Only their own copy, and only while they still sit in the classroom.
     where: { assignmentId: id, learnerId: me.id, assignment: { classroom: { students: { some: { learnerId: me.id } } } } },
     include: {
+      rubricScores: { select: { criterionId: true, levelId: true, comment: true } },
       assignment: {
         include: {
+          rubric: {
+            orderBy: { position: "asc" },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              levels: { orderBy: { position: "asc" }, select: { id: true, label: true, description: true, points: true } },
+            },
+          },
           lesson: { select: { id: true, title: true, module: { select: { position: true } } } },
           classroom: { select: { name: true, status: true, courseId: true, teacher: { select: { name: true } }, course: { select: { title: true, slug: true } } } },
         },
@@ -69,11 +80,23 @@ async function MyAssignment({ params, searchParams }: Props) {
           )}
           <h2 className="mt-6 font-semibold">What to do</h2>
           <div className="ui-prose-block mt-2"><RichText text={a.instructions} /></div>
+          {a.rubric.length > 0 && !graded && (
+            <>
+              <h2 className="mt-6 font-semibold">How it will be graded</h2>
+              <p className="mt-1 text-sm text-muted">
+                Your teacher will pick a level for each criterion. Your grade is the points you earn as a percent of the most possible.
+              </p>
+              <div className="mt-3"><RubricView criteria={a.rubric} /></div>
+            </>
+          )}
         </section>
 
         {graded && (
           <section aria-labelledby="grade-heading" className="ui-card p-6">
             <h2 id="grade-heading" className="text-xl font-bold">Your grade: {work.score}%</h2>
+            {a.rubric.length > 0 && work.rubricScores.length > 0 && (
+              <div className="mt-4"><RubricView criteria={a.rubric} picks={work.rubricScores} /></div>
+            )}
             {work.feedback ? (
               <>
                 <p className="mt-3 text-sm font-semibold">Feedback from your teacher</p>

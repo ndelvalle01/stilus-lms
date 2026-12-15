@@ -630,6 +630,7 @@ model Assignment {
   lesson       Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   createdBy    Learner?  @relation("AssignmentAuthor", fields: [createdById], references: [id], onDelete: SetNull)
   work         AssignmentWork[]
+  rubric       RubricCriterion[] // the assignment's rubric, if it has one; grading by rubric needs at least one criterion
 
   @@index([classroomId])
   @@index([lessonId])
@@ -652,10 +653,57 @@ model AssignmentWork {
   assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   learner      Learner    @relation("AssignmentStudent", fields: [learnerId], references: [id], onDelete: Cascade)
   gradedBy     Learner?   @relation("AssignmentGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+  rubricScores RubricScore[]
 
   @@unique([assignmentId, learnerId])
   @@index([learnerId])
   @@index([gradedById])
+}
+
+// One thing an assignment's rubric judges, such as "Accuracy" or "Use of
+// evidence", with the levels a teacher picks from when grading it.
+model RubricCriterion {
+  id           Int           @id @default(autoincrement())
+  assignmentId Int
+  position     Int // order on the page, from 1
+  title        String
+  description  String        @default("")
+  assignment   Assignment    @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  levels       RubricLevel[]
+  scores       RubricScore[]
+
+  @@index([assignmentId])
+}
+
+// One level of a criterion, such as "Excellent, 4 points".
+model RubricLevel {
+  id          Int             @id @default(autoincrement())
+  criterionId Int
+  position    Int // order on the page, from 1
+  label       String
+  description String          @default("")
+  points      Float
+  criterion   RubricCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  scores      RubricScore[]
+
+  @@index([criterionId])
+}
+
+// The level a teacher picked for one criterion when grading one student's
+// work, with an optional comment. The work's score is worked out from these.
+model RubricScore {
+  id          Int             @id @default(autoincrement())
+  workId      Int
+  criterionId Int
+  levelId     Int
+  comment     String?
+  work        AssignmentWork  @relation(fields: [workId], references: [id], onDelete: Cascade)
+  criterion   RubricCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  level       RubricLevel     @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([workId, criterionId])
+  @@index([criterionId])
+  @@index([levelId])
 }
 
 // A department groups courses, such as the Science Department. Classrooms belong
