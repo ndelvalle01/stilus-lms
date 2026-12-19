@@ -8,7 +8,7 @@ import Logo from "./Logo";
 import NavLinks from "./NavLinks";
 import ThemePicker from "./ThemePicker";
 import { CAMPUS, campusLinks } from "@/lib/campus";
-import { ADMINISTRATION, TEACHING, adminLinks, teachingLinks } from "@/lib/menus";
+import { ADMINISTRATION, TEACHER_GUIDE, TEACHING, adminLinks, showsTeacherGuide, teachingLinks } from "@/lib/menus";
 
 async function AccountBar() {
   const learner = await getCurrentLearner();
@@ -55,7 +55,8 @@ function MenuGroup({ parent, links }: { parent: { href: string; label: string };
 }
 
 // A second, slim bar for teachers and the Admin, with the pages only they use,
-// grouped under three parents: Teaching, Campus and Administration.
+// grouped under three parents: Teaching, Campus and Administration, and a link
+// to the teacher guide, which opens on the company site in a new tab.
 async function StaffBar() {
   const learner = await getCurrentLearner();
   if (!learner) return null;
@@ -64,7 +65,8 @@ async function StaffBar() {
     campusLinks(learner),
     adminLinks(learner),
   ]);
-  if (teaching.length + campus.length + administration.length === 0) return null;
+  const guide = showsTeacherGuide(learner);
+  if (teaching.length + campus.length + administration.length === 0 && !guide) return null;
   return (
     <nav aria-label="Teaching and administration" className="ui-staff">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-6 py-1.5 text-sm">
@@ -72,6 +74,12 @@ async function StaffBar() {
         <MenuGroup parent={TEACHING} links={teaching} />
         <MenuGroup parent={CAMPUS} links={campus} />
         <MenuGroup parent={ADMINISTRATION} links={administration} />
+        {guide && (
+          <a className="ui-top-link" href={TEACHER_GUIDE.href} target="_blank" rel="noopener noreferrer">
+            {TEACHER_GUIDE.label}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
       </div>
     </nav>
   );

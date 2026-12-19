@@ -1,6 +1,7 @@
 import { prisma, system } from "./db";
 import { isPlatformAdmin, peopleScope } from "./org";
-import { RESOURCES, can } from "./entitlements";
+import { RESOURCES, asRole, can } from "./entitlements";
+import { TEACHER_GUIDE_URL } from "./site";
 import { courseIdsFor, onlyCourses } from "./access";
 
 // The staff bar groups its pages under parents. Campus is in lib/campus.ts;
@@ -44,6 +45,12 @@ const ENTITLEMENTS: MenuLink = {
   label: "Entitlements",
   note: "What each role may create, read, update, delete and assign.",
 };
+
+// The teacher guide, on the company site. Every role but Student sees it: the
+// leadership roles and the Admin can do what a Teacher can. An unknown role
+// counts as Student, so it is left out.
+export const TEACHER_GUIDE = { href: TEACHER_GUIDE_URL, label: "Teacher guide" } as const;
+export const showsTeacherGuide = (me: { role: unknown }) => asRole(me.role) !== "LEARNER";
 
 // The Teaching pages this person may open. Same rules as the pages themselves.
 export async function teachingLinks(me: Person): Promise<MenuLink[]> {
